@@ -3,14 +3,16 @@ SƠ ĐỒ CỦA DỰ ÁN – DANH SÁCH VÀ CHUẨN TRÌNH BÀY
 Mỗi sơ đồ một thư mục: .mmd (nguồn Mermaid, sửa ở đây), .svg (ảnh xuất từ nguồn), .txt (bài diễn giải và nguồn của
 từng phần trong hình).
 
-Sơ đồ                         Kích thước .svg (px)   Dùng ở slide
-system-overview               1105 x  91            Tổng quan hệ thống
-use-case                       825 x 319            Use case
-class                          857 x 592            Kiến trúc 4 tầng (slide chỉ có tiêu đề, không chữ)
-activity-main-loop             577 x 561            Một vòng lặp (nửa trái slide, chữ nửa phải)
-sequence/sequence-1-arm        804 x 415            Mở khóa
-sequence/sequence-2-drive      871 x 524            Lái và dừng khẩn
-state                         1008 x 453            Trạng thái kết nối và lái
+Sơ đồ                         Kích thước .svg (px)   Nội dung
+system-overview               1121 x  85            Tổng quan hệ thống
+use-case                       897 x 423            Use case
+class                          935 x 840            Kiến trúc 4 tầng
+activity-main-loop             688 x 640            Một vòng lặp của app
+sequence/sequence-1-arm        804 x 458            Tuần tự: mở khóa
+sequence/sequence-2-drive      871 x 567            Tuần tự: lái và dừng khẩn
+state                          870 x 623            Trạng thái kết nối và lái
+Các .svg trong repo xuất bằng extension Mermaid Viewer trong VS Code (đường nối vuông góc, bo góc).
+Bản dùng cho slide xuất riêng cho vừa khung (mục 3 dưới đây), nên kích thước có thể khác bảng trên.
 
 CHUẨN ĐỂ CHỮ TRÊN MỌI SLIDE CÙNG CỠ VÀ ĐỦ TO
 --------------------------------------------
@@ -29,7 +31,4 @@ CÁCH XUẤT .svg
 --------------
 Mở file .mmd bằng extension xem Mermaid trong VS Code, hoặc dán vào https://mermaid.live, rồi xuất SVG.
 Phiên bản Mermaid khác nhau có thể làm kích thước lệch vài px; đo lại bằng thuộc tính width / height ở dòng đầu file .svg.
-Các file .svg hiện tại xuất bằng Mermaid 11.17.2.
-Đường nối dùng curve: rounded (đoạn thẳng, bo tròn chỗ gấp). Mermaid 11.17.2 có lỗi với kiểu này: đường nào bắt đầu bằng
-một đoạn rất ngắn đi ngược chiều thì đầu mũi tên bị quay ngược, trôi khỏi ô (gặp ở mũi tên MavlinkVehicleLink -> VehicleLink
-của sơ đồ lớp). Các .svg hiện tại đã sửa bằng cách bỏ đoạn ngắn đó; xuất lại bằng extension thì kiểm tra lại chỗ này.
+Kiểm tra sau khi xuất: mũi tên tam giác (hiện thực interface) phải gắn vào ô interface ở tầng 3, không lệch khỏi ô.
