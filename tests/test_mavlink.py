@@ -2,9 +2,11 @@
 
 import time
 
+import pytest
+
 from pymavlink .dialects .v20 import common as mavlink
 
-from rover .core .model import ArmAck, Heartbeat, VehicleInfo
+from rover .core .model import ArmAck, Attitude, Heartbeat, LocalPosition, VehicleInfo
 from rover .drivers .mavlink import MavlinkVehicleLink, parse_heartbeat
 from tests .mavlink_sim import (
     GCS_HEARTBEAT,
@@ -255,7 +257,7 @@ def test_11_poll_decodes_arm_command_ack_and_ignores_other_commands ():
 
         # Mong đợi: trong kết quả có đúng [ArmAck (True), ArmAck (False)] theo thứ tự, bỏ qua ACK của lệnh 176 (phục vụ AC3).
         acks = [ev for ev in events if isinstance (ev, ArmAck)]
-        assert acks == [ArmAck (True), ArmAck (False)]
+        assert acks == [ArmAck (True, mavlink .MAV_RESULT_ACCEPTED), ArmAck (False, mavlink .MAV_RESULT_DENIED)]
     finally:
         link .close ()
 
@@ -331,5 +333,33 @@ def test_15_send_manual_mode_sends_set_mode_command ():
         assert cmds [0] .param2 == 1
         assert cmds [0] .target_system == 1
         assert cmds [0] .target_component == 1
+    finally:
+        link .close ()
+
+
+def test_16_poll_decodes_raw_heartbeat_position_attitude_and_counts_packets ():
+    # Đầu vào: giả lập xe gửi HEARTBEAT (base_mode 193), LOCAL_POSITION_NED và ATTITUDE, mỗi loại trong 0.2 s; thêm HEARTBEAT của QGroundControl.
+    sender = mavlink .MAVLink (file = None, srcSystem = 1, srcComponent = 1)
+    position = bytes (sender .local_position_ned_encode (0, 1.5, -2.0, 0.0, 0.3, 0.0, 0.0) .pack (sender))
+    attitude = bytes (sender .attitude_encode (0, 0.0, 0.0, 0.785, 0.0, 0.0, 0.1) .pack (sender))
+    armed = heartbeat_bytes (1, 1, mavlink .MAV_AUTOPILOT_PX4, mavlink .MAV_TYPE_GROUND_ROVER, base_mode = 193)
+    port = find_free_port ()
+    link = MavlinkVehicleLink (url = f"udpin:127.0.0.1:{port}")
+    try:
+        with HeartbeatSimulator (port, [(armed, 0.2), (position, 0.2), (attitude, 0.2), (GCS_HEARTBEAT, 0.2)]):
+            time .sleep (0.9)
+            events = link .poll ()
+
+        # Mong đợi: HEARTBEAT giữ trường gốc; vị trí và tư thế đúng giá trị gửi; bộ đếm tính cả gói QGroundControl bị bỏ qua.
+        heartbeats = [ev for ev in events if isinstance (ev, Heartbeat)]
+        assert heartbeats [0] .base_mode == 193
+        assert heartbeats [0] .system_status == mavlink .MAV_STATE_STANDBY
+        positions = [ev for ev in events if isinstance (ev, LocalPosition)]
+        attitudes = [ev for ev in events if isinstance (ev, Attitude)]
+        # MAVLink lưu số thực 32 bit nên so gần đúng.
+        assert (positions [0] .x, positions [0] .y) == (1.5, -2.0)
+        assert positions [0] .vx == pytest .approx (0.3)
+        assert attitudes [0] .yaw == pytest .approx (0.785)
+        assert link .packets_received > len (events)
     finally:
         link .close ()

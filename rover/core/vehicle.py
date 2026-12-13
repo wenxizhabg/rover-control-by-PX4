@@ -1,8 +1,10 @@
-"""Tầng 2 – trạng thái của xe: kết nối (theo nhịp HEARTBEAT) và mở / khóa xe."""
+"""Tầng 2 – trạng thái của xe: kết nối (theo nhịp HEARTBEAT), mở / khóa xe và bộ lái (ga, lái tăng giảm mượt như xe trong game)."""
 
 from __future__ import annotations
 
-from rover .core .model import Action, ArmAck, LinkState
+from dataclasses import dataclass
+
+from rover .core .model import ArmAck, LinkState
 
 # Ngưỡng thời gian mất kết nối (giây); quá 3.0 s không có HEARTBEAT thì coi là mất kết nối.
 LINK_TIMEOUT_S: float = 3.0
@@ -82,59 +84,104 @@ class ArmControl:
         return f"Xe từ chối lệnh {action_text}"
 
 
-# Thời gian xe chạy cho mỗi lần bấm phím lái (giây).
-DRIVE_DURATION_S: float = 1.0
-# Mức ga tiến / lùi và mức lái quay trong khoảng [0.0, 1.0].
-DRIVE_SPEED: float = 0.5
-TURN_SPEED: float = 0.5
+# Giữ W / S giống đạp ga: ga tăng dần tới mức tối đa MAX_THROTTLE với tốc độ ACCEL_PER_S (0 -> hết ga trong khoảng 1.25 s).
+# Đo (2026-12-12): gz_rover_ackermann ga 0.3 -> 0.83 m/s, ga 1.0 -> 2.94 m/s; gz_r1_rover ga 0.3 -> khoảng 0.8 m/s, ga 1.0 -> khoảng 2.1 m/s.
+MAX_THROTTLE: float = 1.0
+ACCEL_PER_S: float = 0.8
+# Nhả ga: ga tự giảm về 0 với tốc độ này (xe trôi chậm dần như nhả chân ga).
+COAST_DECEL_PER_S: float = 1.5
+# Đang chạy một chiều mà bấm chiều ngược lại (ví dụ đang tiến bấm S): phanh về 0 nhanh hơn rồi mới đổi chiều.
+REVERSE_BRAKE_PER_S: float = 3.0
+# Bước thời gian lớn nhất cho một lần update: nếu app bị khựng lâu, ga không nhảy vọt trong một vòng.
+MAX_DT_S: float = 0.2
+
+
+@dataclass (frozen = True)
+class VehicleProfile:
+    """Thông số lái riêng của từng loại xe. Cần vì cùng một mức lái (kênh y của MANUAL_CONTROL) có nghĩa khác nhau:
+    xe vi sai hiểu là tốc độ quay, xe ackermann hiểu là góc bẻ bánh trước. HEARTBEAT của cả hai đều báo GROUND_ROVER,
+    nên app không tự phân biệt được: người dùng chọn khi chạy (python -m rover <tên hồ sơ>)."""
+
+    name: str                # tên hồ sơ, cũng là tham số dòng lệnh
+    sim_target: str          # lệnh make của PX4 bật đúng xe này
+    max_steer: float         # mức lái tối đa khi giữ A / D, trong (0, 1]
+    steer_rate_per_s: float  # tốc độ đánh lái / trả lái (đơn vị lái mỗi giây)
+
+
+PROFILES: dict [str, VehicleProfile] = {
+    # Xe lái như ô tô: bánh trước bẻ lái tối đa 30 độ, không quay tại chỗ được.
+    # Đo (2026-12-12), ga 0.5: lái 0.15 -> 0.24 rad/s, 0.5 -> 0.72 rad/s, 1.0 -> 1.31 rad/s (bán kính khoảng 1 m); đứng yên lái 1.0 -> không quay.
+    # Lái tối đa 1.0 (bẻ hết lái như ô tô); 0.5 giây từ thẳng tới hết lái.
+    "ackermann": VehicleProfile ("ackermann", "gz_rover_ackermann", max_steer = 1.0, steer_rate_per_s = 2.0),
+    # Xe vi sai (như xe tăng), quay tại chỗ được.
+    # Đo (2026-12-12), quay tại chỗ: lái 0.5 -> 3.5 rad/s, 0.25 -> 2.3 rad/s, 0.15 -> 1.5 rad/s (khoảng 87 độ/s).
+    # Lái tối đa 0.15: mức lớn hơn quay quá nhanh, khó dừng đúng hướng.
+    "r1": VehicleProfile ("r1", "gz_r1_rover", max_steer = 0.15, steer_rate_per_s = 2.5),
+}
+# Hồ sơ khi chạy python -m rover không kèm tham số: xe ackermann vì lái giống ô tô nhất.
+DEFAULT_PROFILE: str = "ackermann"
+
+
+def _approach (current: float, target: float, rate_per_s: float, dt: float) -> float:
+    """Đưa current tiến về target, mỗi giây thay đổi tối đa rate_per_s; không vượt quá target."""
+    step = rate_per_s * dt
+    if current < target:
+        return min (current + step, target)
+    return max (current - step, target)
 
 
 class DriveController:
-    """Máy trạng thái điều khiển lái theo thời gian; trả mức lái (forward, turn) trong [-1.0, 1.0]."""
+    """Bộ lái kiểu game: nhận phím đang giữ mỗi vòng lặp, trả mức (ga, lái) trong [-1, 1] để gửi cho xe.
 
-    def __init__ (
-        self,
-        duration_s: float = DRIVE_DURATION_S,
-        drive_speed: float = DRIVE_SPEED,
-        turn_speed: float = TURN_SPEED,
-    ) -> None:
-        self .duration_s = duration_s
-        self .drive_speed = drive_speed
-        self .turn_speed = turn_speed
-        self ._action: Action | None = None
-        self ._expires_at: float = 0.0
+    - Giữ W / S: ga tăng dần như đạp ga (tiến / lùi), tới MAX_THROTTLE. Nhả: ga giảm dần về 0.
+    - Đang tiến mà giữ S (hoặc ngược lại): phanh về 0 nhanh rồi mới chạy chiều kia, giống xe trong game.
+    - Giữ A / D: đánh lái dần sang trái / phải tới mức tối đa của hồ sơ xe; nhả thì trả lái về thẳng. Giữ W + A thì vừa tiến vừa rẽ.
+    - Giữ Space: phanh, ga và lái về 0 ngay lập tức.
+    Lớp này không đọc đồng hồ: app truyền dt (số giây từ vòng trước) để test kiểm được chính xác.
+    """
 
-    def start (self, action: Action, now: float) -> None:
-        """Bắt đầu chạy theo hướng action trong duration_s giây tính từ mốc now."""
-        self ._action = action
-        self ._expires_at = now + self .duration_s
+    def __init__ (self, profile: VehicleProfile = PROFILES [DEFAULT_PROFILE]) -> None:
+        self .profile = profile
+        self ._throttle: float = 0.0  # dương là tiến, âm là lùi
+        self ._steer: float = 0.0     # dương là rẽ phải, âm là rẽ trái
+        self ._braking: bool = False
+
+    @property
+    def braking (self) -> bool:
+        """True nếu ở vòng update gần nhất người lái đang giữ phanh."""
+        return self ._braking
 
     def stop (self) -> None:
-        """Dừng xe ngay lập tức."""
-        self ._action = None
-        self ._expires_at = 0.0
+        """Dừng ngay: ga và lái về 0 (dùng khi phanh khẩn, mất kết nối hoặc xe bị khóa)."""
+        self ._throttle = 0.0
+        self ._steer = 0.0
 
-    def active_action (self, now: float) -> Action | None:
-        """Hướng lái đang chạy; trả về None nếu đã hết thời gian hoặc đang đứng yên."""
-        if self ._action is None or now >= self ._expires_at:
-            return None
-        return self ._action
+    def update (self, throttle_dir: int, steer_dir: int, brake: bool, dt: float) -> None:
+        """Cập nhật ga và lái sau dt giây.
 
-    def remaining_s (self, now: float) -> float:
-        """Thời gian chạy còn lại tính bằng giây; trả về 0.0 nếu xe đang đứng yên."""
-        if self ._action is None or now >= self ._expires_at:
-            return 0.0
-        return self ._expires_at - now
+        throttle_dir: +1 đang giữ W, -1 đang giữ S, 0 không giữ (hoặc giữ cả hai).
+        steer_dir   : +1 đang giữ D, -1 đang giữ A, 0 không giữ (hoặc giữ cả hai).
+        brake       : True nếu đang giữ Space.
+        """
+        dt = max (0.0, min (dt, MAX_DT_S))
+        self ._braking = brake
+        if brake:
+            self .stop ()
+            return
 
-    def setpoint (self, now: float) -> tuple [float, float]:
-        """Trả về mức lái (forward, turn); trả (0.0, 0.0) nếu hết thời gian hoặc dừng."""
-        action = self .active_action (now)
-        if action == Action .FORWARD:
-            return (self .drive_speed, 0.0)
-        if action == Action .BACKWARD:
-            return (-self .drive_speed, 0.0)
-        if action == Action .TURN_LEFT:
-            return (0.0, -self .turn_speed)
-        if action == Action .TURN_RIGHT:
-            return (0.0, self .turn_speed)
-        return (0.0, 0.0)
+        target = throttle_dir * MAX_THROTTLE
+        if throttle_dir == 0:
+            # Nhả ga: trôi chậm dần về 0.
+            self ._throttle = _approach (self ._throttle, 0.0, COAST_DECEL_PER_S, dt)
+        elif self ._throttle * target < 0:
+            # Đang chạy ngược chiều phím đang giữ: phanh về 0 trước, vòng sau mới tăng ga chiều mới.
+            self ._throttle = _approach (self ._throttle, 0.0, REVERSE_BRAKE_PER_S, dt)
+        else:
+            # Đang giữ ga cùng chiều: tăng dần.
+            self ._throttle = _approach (self ._throttle, target, ACCEL_PER_S, dt)
+
+        self ._steer = _approach (self ._steer, steer_dir * self .profile .max_steer, self .profile .steer_rate_per_s, dt)
+
+    def setpoint (self) -> tuple [float, float]:
+        """Mức (ga, lái) hiện tại để gửi cho xe qua VehicleLink .send_drive."""
+        return (self ._throttle, self ._steer)

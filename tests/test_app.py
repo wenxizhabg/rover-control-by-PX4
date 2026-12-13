@@ -1,287 +1,276 @@
-"""Kiểm tra tầng 1 – vòng lặp RoverApp bằng terminal, đồng hồ và kênh xe giả lập (US-04/T4, US-02/T3, US-03a/T3, US-03b/T6, US-03b/T3)."""
+"""Kiểm tra tầng 1 – vòng lặp RoverApp bằng màn hình, đồng hồ và kênh xe giả lập (không cần cửa sổ thật, không cần PX4)."""
 
-from rover.app import RoverApp
-from rover .core .model import ArmAck, Heartbeat, VehicleInfo
-from rover .core .vehicle import DRIVE_SPEED
-from tests.fakes import FakeClock, FakeTerminal, FakeVehicleLink
+import pytest
+
+from rover.app import RoverApp, run_app
+from rover .core .model import ArmAck, Attitude, Heartbeat, InputState, LocalPosition, VehicleInfo
+from rover .core .vehicle import MAX_THROTTLE, PROFILES
+from tests.fakes import FakeClock, FakeScreen, FakeVehicleLink, hold, press
+
+ROVER = VehicleInfo (system_id = 1, component_id = 1, autopilot = "PX4", vehicle_type = "GROUND_ROVER")
 
 
-def test_vong_dau_ve_khung_mac_dinh ():
-    terminal = FakeTerminal ()
-    app = RoverApp (terminal, FakeClock ())
+def _heartbeat (armed: bool = False) -> Heartbeat:
+    """Một HEARTBEAT giả lập của xe với trạng thái khóa armed (base_mode có hoặc không có bit 128)."""
+    return Heartbeat (info = ROVER, armed = armed, base_mode = 193 if armed else 65, custom_mode = 0x10000, system_status = 3)
 
+
+def _armed_app (inputs: list [InputState]):
+    """App đã kết nối và xe đã mở khóa ở vòng đầu; inputs là phím cho các vòng tiếp theo."""
+    screen = FakeScreen ([InputState (), *inputs])
+    clock = FakeClock ()
+    link = FakeVehicleLink ()
+    app = RoverApp (screen, clock, link)
+    link .push (_heartbeat (armed = True))
     assert app .step () is True
-    assert not any ("Kết nối" in line for line in terminal .last_lines)
-    assert "H: hướng dẫn   Q: thoát" in terminal .last_lines
+    return app, screen, clock, link
 
 
-def test_bam_h_hai_lan_an_hien_huong_dan ():
-    terminal = FakeTerminal (["h", "h"])
-    app = RoverApp (terminal, FakeClock ())
+def _run (app: RoverApp, clock: FakeClock, steps: int) -> None:
+    """Chạy steps vòng, mỗi vòng 0.05 s như app thật (không tự gửi HEARTBEAT: mỗi lần gọi nên dưới 3 s để còn kết nối)."""
+    for _ in range (steps):
+        clock .advance (0.05)
+        app .step ()
 
+
+# ---------------------------------------------------------------- khung app (US-04)
+
+def test_first_frame_shows_waiting_and_no_data ():
+    # Đầu vào: chưa có gói nào từ xe; gọi step () lần đầu.
+    screen = FakeScreen ()
+    app = RoverApp (screen, FakeClock (), FakeVehicleLink ())
+
+    # Mong đợi: WAITING, chưa có HEARTBEAT, không gửi lệnh lái (US-04 AC1, US-02 AC4).
     assert app .step () is True
-    assert "Q  thoát app" in terminal .last_lines
-
-    assert app .step () is True
-    assert "Q  thoát app" not in terminal .last_lines
+    assert "WAITING" in screen .text ()
+    assert "HEARTBEAT  -" in screen .lines
 
 
-def test_bam_q_dong_terminal_va_tra_ma_0 ():
-    terminal = FakeTerminal (["q"])
-    app = RoverApp (terminal, FakeClock ())
+def test_header_shows_vehicle_profile ():
+    # Đầu vào: app chạy với hồ sơ r1.
+    screen = FakeScreen ()
+    RoverApp (screen, FakeClock (), FakeVehicleLink (), PROFILES ["r1"]) .step ()
 
-    assert app .run () == 0
-    assert terminal .closed is True
+    # Mong đợi: dòng tiêu đề ghi hồ sơ xe đang dùng.
+    assert "hồ sơ xe: r1" in screen .lines [0]
 
 
-def test_ctrl_c_dong_terminal_va_tra_ma_0 ():
-    class InterruptingTerminal (FakeTerminal):
-        def read_key (self) -> str | None:
+def test_run_app_rejects_unknown_profile (capsys):
+    # Đầu vào: python -m rover xe_la, và python -m rover r1 thua.
+    # Mong đợi: trả mã 2, in cách dùng kèm lệnh bật mô phỏng của từng xe; không mở cửa sổ hay cổng UDP.
+    assert run_app (["xe_la"]) == 2
+    assert run_app (["r1", "thua"]) == 2
+    assert "make px4_sitl gz_rover_ackermann" in capsys .readouterr () .out
+
+
+def test_press_q_or_close_window_quits_and_closes_everything ():
+    # Đầu vào: (a) bấm Q; (b) bấm nút đóng cửa sổ.
+    for keys in (press ("q"), InputState (closed = True)):
+        screen = FakeScreen ([keys])
+        link = FakeVehicleLink ()
+
+        # Mong đợi: run () trả 0, đóng cửa sổ và kết nối (US-04 AC3).
+        assert RoverApp (screen, FakeClock (), link) .run () == 0
+        assert screen .closed is True
+        assert link .closed is True
+
+
+def test_ctrl_c_closes_screen_and_returns_0 ():
+    class InterruptingScreen (FakeScreen):
+        def read_input (self) -> InputState:
             raise KeyboardInterrupt
 
-    terminal = InterruptingTerminal ()
-    app = RoverApp (terminal, FakeClock ())
-
-    assert app .run () == 0
-    assert terminal .closed is True
+    screen = InterruptingScreen ()
+    assert RoverApp (screen, FakeClock (), FakeVehicleLink ()) .run () == 0
+    assert screen .closed is True
 
 
-def test_link_status_is_waiting_before_first_heartbeat ():
-    # Đầu vào: FakeVehicleLink chưa có sự kiện nào; gọi step () lần đầu.
-    terminal = FakeTerminal ()
-    app = RoverApp (terminal, FakeClock (), FakeVehicleLink ())
+# ---------------------------------------------------------------- kết nối và số liệu thô (US-02)
 
-    # Mong đợi: dòng trạng thái hiển thị "ĐANG CHỜ XE" (phục vụ AC4).
-    assert app .step () is True
-    assert "Kết nối  : ĐANG CHỜ XE" in terminal .last_lines
-
-
-def test_link_status_counts_received_heartbeat ():
-    # Đầu vào: push một Heartbeat vào FakeVehicleLink; gọi step ().
-    terminal = FakeTerminal ()
+def test_link_connected_lost_and_reconnected_are_logged ():
+    # Đầu vào: HEARTBEAT -> step; 3.5 s không có gói -> step; HEARTBEAT lại -> step.
+    screen = FakeScreen ()
     clock = FakeClock ()
     link = FakeVehicleLink ()
-    link .push (
-        Heartbeat (
-            info = VehicleInfo (
-                system_id = 1,
-                component_id = 1,
-                autopilot = "PX4",
-                vehicle_type = "GROUND_ROVER",
-            ),
-            armed = False,
-        )
-    )
-    app = RoverApp (terminal, clock, link)
+    app = RoverApp (screen, clock, link)
 
-    # Mong đợi: dòng trạng thái có "ĐÃ KẾT NỐI" và tăng đếm "HEARTBEAT: 1" (phục vụ AC1).
-    assert app .step () is True
-    assert any ("ĐÃ KẾT NỐI" in line for line in terminal .last_lines)
-    assert any ("HEARTBEAT: 1" in line for line in terminal .last_lines)
+    link .push (_heartbeat ())
+    app .step ()
+    # Mong đợi 1: CONNECTED, in trường gốc của HEARTBEAT (US-02 AC1).
+    assert "CONNECTED" in screen .text ()
+    assert "sys=1 comp=1 autopilot=PX4 type=GROUND_ROVER" in screen .text ()
 
-
-def test_link_status_changes_to_lost_and_reconnected ():
-    # Đầu vào: push Heartbeat -> step () -> advance 3.5 s -> step () -> push Heartbeat -> step ().
-    terminal = FakeTerminal ()
-    clock = FakeClock ()
-    link = FakeVehicleLink ()
-    heartbeat = Heartbeat (
-        info = VehicleInfo (
-            system_id = 1,
-            component_id = 1,
-            autopilot = "PX4",
-            vehicle_type = "GROUND_ROVER",
-        ),
-        armed = False,
-    )
-    link .push (heartbeat)
-    app = RoverApp (terminal, clock, link)
-
-    assert app .step () is True
-    assert any ("ĐÃ KẾT NỐI" in line for line in terminal .last_lines)
-
-    # Mong đợi lần 2: sau 3.5 s không có gói mới -> hiển thị "MẤT KẾT NỐI" (phục vụ AC2).
     clock .advance (3.5)
-    assert app .step () is True
-    assert any ("MẤT KẾT NỐI" in line for line in terminal .last_lines)
+    app .step ()
+    # Mong đợi 2: quá 3 s không có HEARTBEAT -> LOST, có dòng nhật ký (US-02 AC2).
+    assert "kết nối CONNECTED -> LOST" in screen .text ()
 
-    # Mong đợi lần 3: nhận lại Heartbeat -> hiển thị "ĐÃ KẾT NỐI" và "HEARTBEAT: 2" (phục vụ AC3).
-    link .push (heartbeat)
-    assert app .step () is True
-    assert any ("ĐÃ KẾT NỐI" in line for line in terminal .last_lines)
-    assert any ("HEARTBEAT: 2" in line for line in terminal .last_lines)
-
-
-def _make_heartbeat (armed: bool = False) -> Heartbeat:
-    """Tạo một Heartbeat giả lập với trạng thái khóa armed."""
-    return Heartbeat (
-        info = VehicleInfo (
-            system_id = 1,
-            component_id = 1,
-            autopilot = "PX4",
-            vehicle_type = "GROUND_ROVER",
-        ),
-        armed = armed,
-    )
+    link .push (_heartbeat ())
+    app .step ()
+    # Mong đợi 3: nhận lại HEARTBEAT -> CONNECTED, đếm 2 (US-02 AC3).
+    assert "kết nối LOST -> CONNECTED" in screen .text ()
+    assert "heartbeat=2" in screen .text ()
 
 
-def test_press_r_when_connected_sends_arm_and_updates_status ():
-    # Đầu vào: push Heartbeat (armed = False) -> step () -> bấm "r" -> step () -> push Heartbeat (armed = True) -> step ().
-    terminal = FakeTerminal ([None, "r"])
+def test_position_and_attitude_are_shown_raw ():
+    # Đầu vào: xe gửi LOCAL_POSITION_NED và ATTITUDE.
+    screen = FakeScreen ()
     link = FakeVehicleLink ()
-    app = RoverApp (terminal, FakeClock (), link)
+    app = RoverApp (screen, FakeClock (), link)
+    link .push (_heartbeat ())
+    link .push (LocalPosition (1.5, -2.0, 0.0, 0.3, 0.0, 0.0))
+    link .push (Attitude (0.0, 0.0, 0.785, 0.1))
+    app .step ()
 
-    link .push (_make_heartbeat (armed = False))
-    assert app .step () is True
-    assert any ("ĐÃ KHÓA" in line for line in terminal .last_lines)
+    # Mong đợi: in đúng giá trị gốc; bộ đếm gói tăng theo số gói nhận.
+    assert "x=  +1.500 y=  -2.000" in screen .text ()
+    assert "yaw=+0.785 rad" in screen .text ()
+    assert "gói=3" in screen .text ()
 
-    assert app .step () is True
-    # Mong đợi ở bước bấm R: đã gửi lệnh mở khóa và hiện thông báo "Đã gửi lệnh mở khóa" (phục vụ US-03a AC1).
+
+# ---------------------------------------------------------------- mở / khóa xe (US-03a)
+
+def test_press_r_when_connected_sends_arm_and_logs_ack ():
+    # Đầu vào: HEARTBEAT (khóa) -> bấm R -> ACK chấp nhận + HEARTBEAT (mở khóa).
+    screen = FakeScreen ([InputState (), press ("r")])
+    link = FakeVehicleLink ()
+    app = RoverApp (screen, FakeClock (), link)
+
+    link .push (_heartbeat (armed = False))
+    app .step ()
+    app .step ()
+    # Mong đợi 1: đã yêu cầu chế độ Manual rồi gửi lệnh mở khóa, nhật ký ghi lệnh gửi (US-03a AC1).
+    assert link .manual_mode_requests == 1
     assert link .sent_arm == [True]
-    assert any ("Đã gửi lệnh mở khóa" in line for line in terminal .last_lines)
+    assert "gửi COMMAND_LONG 400 param1=1" in screen .text ()
 
-    link .push (_make_heartbeat (armed = True))
-    assert app .step () is True
-    # Mong đợi ở bước sau khi nhận HEARTBEAT mới: khung cuối hiện "ĐÃ MỞ KHÓA" (phục vụ US-03a AC1).
-    assert any ("ĐÃ MỞ KHÓA" in line for line in terminal .last_lines)
+    link .push (ArmAck (True, 0))
+    link .push (_heartbeat (armed = True))
+    app .step ()
+    # Mong đợi 2: nhật ký có ACK result=0 và cờ armed đổi 0 -> 1; base_mode có bit armed (US-03a AC1).
+    assert "nhận COMMAND_ACK 400 result=0: Xe chấp nhận lệnh mở khóa" in screen .text ()
+    assert "HEARTBEAT armed 0 -> 1" in screen .text ()
+    assert "armed=1" in screen .text ()
 
 
-def test_arm_ack_rejected_shows_message ():
-    # Đầu vào: đã kết nối -> bấm "r" -> step () -> push ArmAck (False) -> step () -> advance 0.5 s -> step ().
-    # Cập nhật theo US-03b/T6: MessageBoard giữ thông báo "Đã gửi lệnh mở khóa" tối thiểu 0.5 s trước khi chuyển sang ACK từ chối.
-    terminal = FakeTerminal ([None, "r"])
-    clock = FakeClock ()
+def test_rejected_arm_shows_raw_result ():
+    # Đầu vào: đã kết nối -> bấm R -> xe trả ACK result = 2 (DENIED).
+    screen = FakeScreen ([InputState (), press ("r")])
     link = FakeVehicleLink ()
-    app = RoverApp (terminal, clock, link)
+    app = RoverApp (screen, FakeClock (), link)
+    link .push (_heartbeat ())
+    app .step ()
+    app .step ()
+    link .push (ArmAck (False, 2))
+    app .step ()
 
-    link .push (_make_heartbeat (armed = False))
-    assert app .step () is True
-    assert app .step () is True
-
-    link .push (ArmAck (False))
-    assert app .step () is True
-
-    clock .advance (0.5)
-    assert app .step () is True
-
-    # Mong đợi: vùng thông báo hiện "Xe từ chối lệnh mở khóa" (phục vụ US-03a AC3).
-    assert any ("Xe từ chối lệnh mở khóa" in line for line in terminal .last_lines)
+    # Mong đợi: nhật ký ghi result gốc và lời giải thích (US-03a AC3).
+    assert "nhận COMMAND_ACK 400 result=2: Xe từ chối lệnh mở khóa" in screen .text ()
 
 
 def test_press_r_when_not_connected_does_not_send ():
-    # Đầu vào: chưa có Heartbeat; người dùng bấm "r"; gọi step ().
-    terminal = FakeTerminal (["r"])
+    # Đầu vào: chưa có HEARTBEAT; bấm R.
+    screen = FakeScreen ([press ("r")])
     link = FakeVehicleLink ()
-    app = RoverApp (terminal, FakeClock (), link)
+    RoverApp (screen, FakeClock (), link) .step ()
 
-    assert app .step () is True
-
-    # Mong đợi: không gửi lệnh nào và khung hiện "Chưa kết nối xe" (phục vụ US-03a AC4).
+    # Mong đợi: không gửi lệnh, nhật ký ghi lý do (US-03a AC4).
     assert link .sent_arm == []
-    assert any ("Chưa kết nối xe" in line for line in terminal .last_lines)
+    assert "không gửi lệnh mở khóa: Chưa kết nối xe" in screen .text ()
 
 
-def test_message_board_holds_sent_message_before_showing_ack ():
-    # Đầu vào: Heartbeat (armed = False) -> step () -> bấm "r" -> step () -> push ArmAck (True) -> advance 0.05 -> step () -> advance 0.5 -> step ().
-    terminal = FakeTerminal ([None, "r"])
-    clock = FakeClock ()
-    link = FakeVehicleLink ()
-    app = RoverApp (terminal, clock, link)
+# ---------------------------------------------------------------- lái xe kiểu game (US-03b)
 
-    link .push (_make_heartbeat (armed = False))
-    assert app .step () is True
-    assert app .step () is True
+def test_holding_w_drives_forward_and_release_stops ():
+    # Đầu vào: xe đã mở khóa; bấm và giữ W 40 vòng (2 s), rồi nhả 40 vòng.
+    inputs = [hold ("w", pressed = ("w",))] + [hold ("w")] * 39 + [InputState ()] * 40
+    app, screen, clock, link = _armed_app (inputs)
 
-    link .push (ArmAck (True))
-    clock .advance (0.05)
-    assert app .step () is True
-    # Mong đợi 1: khung ngay sau vòng có ACK vẫn giữ "Đã gửi lệnh mở khóa" đủ thời gian đọc (phục vụ US-03b AC5a).
-    assert any ("Đã gửi lệnh mở khóa" in line for line in terminal .last_lines)
-
-    clock .advance (0.5)
-    assert app .step () is True
-    # Mong đợi 2: sau khi đủ 0.5 s mới hiện "Xe chấp nhận lệnh mở khóa" (phục vụ US-03b AC5a).
-    assert any ("Xe chấp nhận lệnh mở khóa" in line for line in terminal .last_lines)
-
-
-def test_message_board_keeps_last_message_after_long_idle ():
-    # Đầu vào: chưa có Heartbeat -> bấm "r" -> step () -> advance 10.0 s -> step ().
-    terminal = FakeTerminal (["r"])
-    clock = FakeClock ()
-    link = FakeVehicleLink ()
-    app = RoverApp (terminal, clock, link)
-
-    assert app .step () is True
-    clock .advance (10.0)
-    assert app .step () is True
-
-    # Mong đợi: không có thông báo mới nên khung cuối vẫn giữ "Chưa kết nối xe" (phục vụ US-03b AC5c).
-    assert any ("Chưa kết nối xe" in line for line in terminal .last_lines)
-
-
-def test_press_w_when_armed_sends_drive_and_stops_after_timeout ():
-    # Đầu vào: Heartbeat (armed = True) -> bấm "w" -> step () -> advance 0.5 -> step () -> advance 0.6 -> step ().
-    terminal = FakeTerminal (["w"])
-    clock = FakeClock ()
-    link = FakeVehicleLink ()
-    app = RoverApp (terminal, clock, link)
-
-    link .push (_make_heartbeat (armed = True))
-    assert app .step () is True
-    # Mong đợi 1: khung lần 1 hiển thị đang TIẾN và đã yêu cầu chuyển chế độ Manual.
+    _run (app, clock, 40)
+    # Mong đợi 1: chuyển chế độ Manual một lần khi vừa bấm; ga tăng tới hết ga (US-03b AC1).
     assert link .manual_mode_requests == 1
-    assert any ("TIẾN" in line for line in terminal .last_lines)
+    assert link .sent_drive [-1] == pytest .approx ((MAX_THROTTLE, 0.0))
+    assert "giữ=[w]" in screen .text ()
+    assert "send_drive (forward=+1.000, turn=+0.000)" in screen .text ()
 
-    clock .advance (0.5)
-    assert app .step () is True
-
-    clock .advance (0.6)
-    assert app .step () is True
-
-    # Mong đợi 2: 2 vòng đầu gửi (DRIVE_SPEED, 0.0), vòng cuối hết 1 s tự trả (0.0, 0.0) và hiện "ĐỨNG YÊN" (phục vụ US-03b AC1).
-    assert link .sent_drive == [(DRIVE_SPEED, 0.0), (DRIVE_SPEED, 0.0), (0.0, 0.0)]
-    assert any ("ĐỨNG YÊN" in line for line in terminal .last_lines)
-
-
-def test_press_space_while_driving_stops_immediately ():
-    # Đầu vào: xe đã mở khóa -> bấm "w", step () -> bấm " ", step ().
-    terminal = FakeTerminal (["w", " "])
-    link = FakeVehicleLink ()
-    app = RoverApp (terminal, FakeClock (), link)
-
-    link .push (_make_heartbeat (armed = True))
-    assert app .step () is True
-    assert app .step () is True
-
-    # Mong đợi: lần gửi cuối là (0.0, 0.0) và khung hiện "ĐỨNG YÊN" (phục vụ US-03b AC3).
+    link .push (_heartbeat (armed = True))
+    _run (app, clock, 40)
+    # Mong đợi 2: nhả phím -> ga giảm về 0 (US-03b AC1).
     assert link .sent_drive [-1] == (0.0, 0.0)
-    assert any ("ĐỨNG YÊN" in line for line in terminal .last_lines)
 
 
-def test_press_w_when_disarmed_does_not_drive_and_shows_message ():
-    # Đầu vào: Heartbeat (armed = False); bấm "w"; gọi step ().
-    terminal = FakeTerminal (["w"])
+def test_holding_w_and_a_drives_and_turns_together ():
+    # Đầu vào: xe đã mở khóa; giữ W + A 2 s.
+    app, screen, clock, link = _armed_app ([hold ("w", "a")] * 40)
+    _run (app, clock, 40)
+
+    # Mong đợi: gửi đồng thời ga dương và lái âm (rẽ trái) (phản hồi khách hàng Sprint 03).
+    forward, turn = link .sent_drive [-1]
+    assert forward > 0 and turn < 0
+
+
+def test_space_brakes_immediately ():
+    # Đầu vào: giữ W 1 s, rồi giữ W + Space.
+    app, screen, clock, link = _armed_app ([hold ("w")] * 20 + [hold ("w", "space")])
+    _run (app, clock, 21)
+
+    # Mong đợi: ngay vòng giữ Space gửi (0, 0), cờ phanh = 1 (US-03b AC3).
+    assert link .sent_drive [-1] == (0.0, 0.0)
+    assert "phanh=1" in screen .text ()
+
+
+def test_emergency_stop_zeroes_throttle_sends_disarm_and_latches ():
+    # Đầu vào: giữ W 1 s, bấm X, giữ tiếp W thêm 10 vòng (xe chưa kịp báo đã khóa), rồi bấm R và giữ W.
+    inputs = [hold ("w")] * 20 + [hold ("w", pressed = ("x",))] + [hold ("w")] * 10 + [hold ("w", pressed = ("r",))] * 5
+    app, screen, clock, link = _armed_app (inputs)
+    _run (app, clock, 31)
+
+    # Mong đợi 1: từ vòng bấm X ga và lái bằng 0 dù vẫn giữ W, đã gửi lệnh khóa, cờ dừng khẩn = 1.
+    assert link .sent_drive [-11:] == [(0.0, 0.0)] * 11
+    assert link .sent_arm == [False]
+    assert "dừng_khẩn=1" in screen .text ()
+
+    _run (app, clock, 5)
+    # Mong đợi 2: bấm R thì bỏ chốt dừng khẩn và lái lại được.
+    assert link .sent_arm [-1] is True
+    assert link .sent_drive [-1] [0] > 0
+
+
+def test_drive_key_when_disarmed_does_not_drive_and_explains ():
+    # Đầu vào: HEARTBEAT (khóa); bấm và giữ W.
+    screen = FakeScreen ([hold ("w", pressed = ("w",))])
     link = FakeVehicleLink ()
-    app = RoverApp (terminal, FakeClock (), link)
+    app = RoverApp (screen, FakeClock (), link)
+    link .push (_heartbeat (armed = False))
+    app .step ()
 
-    link .push (_make_heartbeat (armed = False))
-    assert app .step () is True
-
-    # Mong đợi: chính sách mới vẫn giữ luồng (0.0, 0.0) khi đã kết nối nhưng không gửi lệnh lái khác (0.0, 0.0), không đổi Manual và báo "Xe chưa mở khóa" (phục vụ US-03b AC4a).
+    # Mong đợi: vẫn gửi (0, 0) để giữ kết nối điều khiển, không đổi Manual, nhật ký ghi lý do (US-03b AC4a).
+    assert link .sent_drive == [(0.0, 0.0)]
     assert link .manual_mode_requests == 0
-    assert all (command == (0.0, 0.0) for command in link .sent_drive)
-    assert any ("Xe chưa mở khóa" in line for line in terminal .last_lines)
+    assert "bỏ qua phím W: xe chưa mở khóa (bấm R)" in screen .text ()
 
 
-def test_press_w_when_not_connected_does_not_send_and_shows_message ():
-    # Đầu vào: chưa có Heartbeat; bấm "w"; gọi step ().
-    terminal = FakeTerminal (["w"])
+def test_drive_key_when_not_connected_sends_nothing ():
+    # Đầu vào: chưa có HEARTBEAT; bấm và giữ W.
+    screen = FakeScreen ([hold ("w", pressed = ("w",))])
     link = FakeVehicleLink ()
-    app = RoverApp (terminal, FakeClock (), link)
+    RoverApp (screen, FakeClock (), link) .step ()
 
-    assert app .step () is True
-
-    # Mong đợi: chưa kết nối thì không gửi gì và báo "Chưa kết nối xe" (phục vụ US-03b AC4b).
+    # Mong đợi: không gửi gì, nhật ký ghi lý do (US-03b AC4b).
     assert link .sent_drive == []
-    assert link .manual_mode_requests == 0
-    assert any ("Chưa kết nối xe" in line for line in terminal .last_lines)
+    assert "bỏ qua phím W: chưa kết nối xe" in screen .text ()
+
+
+def test_losing_link_while_driving_resets_throttle ():
+    # Đầu vào: giữ W 1 s, rồi xe im lặng 3.5 s (vẫn giữ W), rồi xe gửi lại HEARTBEAT.
+    app, screen, clock, link = _armed_app ([hold ("w")] * 25)
+    _run (app, clock, 20)
+    clock .advance (3.5)
+    app .step ()
+    sent_before = len (link .sent_drive)
+    link .push (_heartbeat (armed = True))
+    app .step ()
+
+    # Mong đợi: khi mất kết nối không gửi gì; có lại kết nối thì ga bắt đầu lại từ 0, xe không vọt lên.
+    assert len (link .sent_drive) == sent_before + 1
+    assert link .sent_drive [-1] [0] < 0.05

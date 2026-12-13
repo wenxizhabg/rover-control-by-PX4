@@ -1,4 +1,4 @@
-"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, Terminal, Clock). Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, curses hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
+"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, Screen, Clock). Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, pygame hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
 
 # Cho phép ghi kiểu ở dạng chuỗi được đánh giá muộn (ví dụ list [VehicleEvent]) mà không cần đúng thứ tự khai báo.
 from __future__ import annotations
@@ -6,14 +6,19 @@ from __future__ import annotations
 # Protocol: khai báo interface chỉ gồm chữ ký hàm. Lớp nào có đủ các hàm đúng tên và tham số thì dùng thay được, không cần kế thừa; giống một struct gồm các con trỏ hàm trong C.
 from typing import Protocol
 
-from rover .core .model import VehicleEvent
+from rover .core .model import InputState, VehicleEvent
 
 
 class VehicleLink (Protocol):
     """Kênh nói chuyện với xe. Hiện thực thật: MavlinkVehicleLink (US-02/T2, US-03a/T2, US-03b/T2); giả lập trong test: FakeVehicleLink."""
 
     def poll (self) -> list [VehicleEvent]:
-        """Đọc mọi gói đang chờ, không chờ gói mới; chỉ trả gói của xe (bỏ gói autopilot = INVALID như QGroundControl); không có gói nào thì trả danh sách rỗng."""
+        """Đọc mọi gói đang chờ, không chờ gói mới; chỉ trả gói của xe (bỏ HEARTBEAT autopilot = INVALID như QGroundControl): Heartbeat, ArmAck, LocalPosition, Attitude; không có gói nào thì trả danh sách rỗng."""
+        ...
+
+    @property
+    def packets_received (self) -> int:
+        """Tổng số gói MAVLink đã nhận từ lúc mở cổng (mọi loại, kể cả gói không phải của xe)."""
         ...
 
     def send_arm (self, arm: bool) -> None:
@@ -33,24 +38,24 @@ class VehicleLink (Protocol):
         ...
 
 
-class Terminal (Protocol):
-    """Màn hình và bàn phím. Hiện thực thật: CursesTerminal (US-04/T3); giả lập trong test: FakeTerminal."""
+class Screen (Protocol):
+    """Cửa sổ hiển thị và bàn phím. Hiện thực thật: PygameScreen (drivers/screen.py); giả lập trong test: FakeScreen."""
 
-    def read_key (self) -> str | None:
-        """Trả phím vừa bấm (một ký tự, ví dụ "h"); chờ tối đa 50 ms, không có phím thì trả None."""
+    def read_input (self) -> InputState:
+        """Đọc bàn phím một lần: phím đang giữ, phím vừa bấm từ lần đọc trước, và người dùng có đóng cửa sổ không. Hàm này cũng giữ nhịp vòng lặp (khoảng 30 vòng / giây)."""
         ...
 
     def draw (self, lines: list [str]) -> None:
-        """Xóa và vẽ lại toàn bộ khung bằng các dòng lines; dòng dài hơn màn hình thì cắt bớt."""
+        """Xóa và vẽ lại toàn bộ cửa sổ bằng các dòng chữ lines (font đơn cách, mỗi phần tử một dòng)."""
         ...
 
     def close (self) -> None:
-        """Trả terminal về bình thường: hiện con trỏ, chữ gõ hiện lại lên màn hình."""
+        """Đóng cửa sổ; gọi nhiều lần không gây lỗi."""
         ...
 
 
 class Clock (Protocol):
-    """Đồng hồ. Hiện thực thật: SystemClock (US-04/T3); giả lập trong test: FakeClock."""
+    """Đồng hồ. Hiện thực thật: SystemClock (drivers/screen.py); giả lập trong test: FakeClock."""
 
     def now (self) -> float:
         """Thời điểm hiện tại tính bằng giây, chỉ tăng (không lùi khi đổi giờ hệ thống)."""
