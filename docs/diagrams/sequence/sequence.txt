@@ -1,0 +1,15 @@
+SƠ ĐỒ TUẦN TỰ – MỞ KHÓA, LÁI, DỪNG KHẨN
+======================================
+File nguồn : docs/diagrams/sequence/sequence.mmd (Mermaid sequenceDiagram)
+File ảnh   : docs/diagrams/sequence/sequence.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
+Phiên bản  : Sprint 4, khớp code commit 78c7206. Thay cho sequence-arm và sequence-drive của Sprint 3.
+
+Một kịch bản trọn vẹn, đúng như khi demo:
+1–10.  Bấm R: app gửi lệnh đổi chế độ Manual (COMMAND_LONG 176), rồi lệnh mở khóa (COMMAND_LONG 400, param1 = 1).
+       PX4 trả COMMAND_ACK (result = 0 là chấp nhận) và HEARTBEAT kế tiếp có armed = 1. App ghi cả hai vào nhật ký.
+11–18. Giữ W: mỗi vòng lặp app tăng dần mức ga và gửi MANUAL_CONTROL. PX4 lái xe trong Gazebo và gửi về vị trí, tư thế;
+       app in số liệu thô đó ra màn hình. (Khi không giữ phím, app vẫn gửi MANUAL_CONTROL với ga = 0: PX4 cần dòng lệnh liên tục.)
+19–25. Bấm X: ga, lái về 0 ngay, bộ lái bị chốt (giữ W cũng không chạy) và app gửi lệnh khóa (param1 = 0).
+       Muốn chạy lại phải bấm R.
+
+Ký hiệu: mũi tên liền = gọi hàm / gửi gói; mũi tên đứt = dữ liệu trả về; A->>A = xử lý bên trong RoverApp.

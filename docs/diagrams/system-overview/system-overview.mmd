@@ -1,21 +1,21 @@
 ---
-title: Tổng quan hệ thống – rút gọn 4 khối
+title: Tổng quan hệ thống
 config:
   flowchart:
     curve: linear
 ---
 flowchart LR
     user["Người vận hành"]
-    app["App rover<br/>(Terminal B)"]
-    px4["PX4 SITL - autopilot<br/>(Terminal A)"]
-    gz["Gazebo - xe r1_rover<br/>(Terminal A)"]
+    app["App rover<br/>(cửa sổ pygame)"]
+    px4["PX4 SITL<br/>(autopilot)"]
+    gz["Gazebo<br/>(xe rover_ackermann)"]
 
-    user <-->|"phím / màn hình"| app
-    app <-->|"MAVLink 2 qua UDP 14540:<br/>HEARTBEAT, COMMAND_ACK về app;<br/>lệnh mở / khóa, lệnh lái tới PX4"| px4
+    user <-->|"bàn phím / màn hình"| app
+    app <-->|"MAVLink 2, UDP 14540<br/>lệnh: COMMAND_LONG, MANUAL_CONTROL<br/>về: HEARTBEAT, COMMAND_ACK, vị trí, tư thế"| px4
     px4 <-->|"cảm biến / động cơ"| gz
 
-    classDef done fill:#cfe2ff,stroke:#000,stroke-width:2px,color:#000
+    classDef ours fill:#cfe2ff,stroke:#000,stroke-width:2px,color:#000
     classDef ext fill:#ffe8a3,stroke:#000,stroke-width:2px,color:#000
 
-    class app done
+    class app ours
     class user,px4,gz ext

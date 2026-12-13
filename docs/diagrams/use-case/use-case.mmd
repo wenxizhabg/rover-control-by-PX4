@@ -1,37 +1,36 @@
 ---
-title: Sơ đồ Use Case – Ứng dụng điều khiển Rover (App rover)
+title: Sơ đồ Use Case – App điều khiển rover
 config:
   flowchart:
     curve: linear
 ---
 flowchart LR
-    user["Người vận hành<br/>(Actor chính)"]
-    px4["PX4 SITL<br/>(Actor phụ)"]
+    user["Người vận hành<br/>(actor chính)"]
+    px4["PX4 SITL<br/>(actor phụ)"]
 
     subgraph sys ["Hệ thống: App rover"]
         direction TB
-        uc_open(["Mở app<br/>(US-04)"])
-        uc_conn(["Kết nối tới xe<br/>(Tự động khi mở app)"])
-        uc_monitor(["Quan sát tình trạng kết nối<br/>(US-02)"])
-        uc_arm(["Mở / khóa xe<br/>(US-03a)"])
-        uc_drive(["Điều khiển cơ bản: tiến, lùi, quay, dừng<br/>(US-03b)"])
+        uc1(["UC1 Quan sát kết nối và trạng thái xe"])
+        uc2(["UC2 Mở khóa / khóa xe"])
+        uc3(["UC3 Lái xe"])
+        uc4(["UC4 Dừng khẩn cấp"])
 
-        uc_monitor -.->|"<<include>>"| uc_conn
-        uc_arm -.->|"<<include>>"| uc_conn
-        uc_drive -.->|"<<include>>"| uc_conn
+        uc2 -.->|"«include»"| uc1
+        uc3 -.->|"«include»"| uc1
+        uc4 -.->|"«extend»"| uc3
     end
 
-    user --- uc_open
-    user --- uc_monitor
-    user --- uc_arm
-    user --- uc_drive
+    user --- uc1
+    user --- uc2
+    user --- uc3
+    user --- uc4
 
-    uc_conn --- px4
-    uc_arm --- px4
-    uc_drive --- px4
+    uc1 --- px4
+    uc2 --- px4
+    uc3 --- px4
 
     classDef actor fill:#ffe8a3,stroke:#000,stroke-width:2px,color:#000
     classDef usecase fill:#cfe2ff,stroke:#000,stroke-width:2px,color:#000
 
     class user,px4 actor
-    class uc_open,uc_conn,uc_monitor,uc_arm,uc_drive usecase
+    class uc1,uc2,uc3,uc4 usecase

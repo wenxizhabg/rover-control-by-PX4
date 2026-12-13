@@ -14,7 +14,9 @@ Quy tắc:
 2       | US-04  | Khung app điều khiển bằng bàn phím                 |  5   |  S2    | XONG       | US-04.txt
 3       | US-02  | Thấy tình trạng kết nối với xe liên tục            |  3   |  S2    | XONG       | US-02.txt
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
-5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | DANG_LAM   | US-03b.txt
+5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
+6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | DANG_LAM   | US-05.txt
+7       | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
@@ -31,8 +33,22 @@ Ghi chú sprint review Sprint 02 (2026-11-12)
 - US-03b vào Sprint 03, kèm spike có giới hạn nửa ngày ở đầu sprint; ước lượng lại sau spike.
 - Khách hàng: thông báo gửi lệnh trôi quá nhanh, không kịp đọc. Đưa vào US-03b thành AC5: mỗi thông báo giữ trên màn hình ít nhất 0.5 s.
 
+Ghi chú sprint review Sprint 03 (2026-11-13)
+--------------------------------------------
+- US-03b đạt toàn bộ AC1–AC5 (docs/acceptance/US-03b-acceptance.txt); kiểm hồi quy sau refactor đạt.
+- Khách hàng: thao tác điều khiển còn thô, mỗi lúc chỉ một lệnh, muốn vừa tiến vừa rẽ -> US-05.
+- Khách hàng: muốn xem chất lượng kết nối Wi-Fi, ví dụ tỷ lệ gói tin bị rớt -> phần số liệu thô (số gói, thời gian từ HEARTBEAT cuối) vào US-05; tỷ lệ rớt gói tách thành US-06.
+
+Ghi chú refinement (2026-12-12)
+-------------------------------
+- US-05: lái kiểu game cần biết lúc nhả phím, terminal không làm được -> đổi sang cửa sổ pygame. Màn hình in số liệu thô, không xử lý hậu kỳ.
+- US-05: thử "hộp số" 3 cấp rồi bỏ (chỉ giới hạn tốc độ tối đa, không giống xe thật). Thêm xe gz_rover_ackermann lái như ô tô.
+- US-06: cần đếm số thứ tự (seq) của gói MAVLink để tính gói mất; chưa ước lượng.
+
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-12  Thêm US-05 (MOI -> SAN_SANG -> DANG_LAM, Sprint 04) và US-06 (MOI) từ phản hồi khách hàng ở sprint review Sprint 03.
+2026-11-13  Sprint review Sprint 03: US-03b: DANG_LAM -> XONG (AC1–AC5 Đạt).
 2026-11-12  Phản hồi khách hàng (thông báo trôi quá nhanh) đưa vào refinement US-03b thành AC5 (mỗi thông báo giữ ít nhất 0.5 s); US-03b: 8 -> 10 điểm.
 2026-11-12  US-03b: MOI -> SAN_SANG (refinement: AC, task chốt; ước lượng lại sau spike) -> DANG_LAM (bắt đầu Sprint 03, 2026-11-12 – 2026-11-13).
 2026-11-12  Sprint review Sprint 02: US-04, US-02, US-03a: DANG_LAM -> XONG (toàn bộ AC Đạt). Quyết định bỏ lệnh connect của US-01 (phản hồi khách hàng).

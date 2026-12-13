@@ -1,0 +1,42 @@
+---
+title: Sơ đồ tuần tự – mở khóa (R), lái (giữ W), dừng khẩn (X)
+---
+sequenceDiagram
+    autonumber
+    actor U as Người vận hành
+    participant S as PygameScreen
+    participant A as RoverApp
+    participant L as MavlinkVehicleLink
+    participant P as PX4 SITL
+
+    Note over A,P: Đã CONNECTED (đang nhận HEARTBEAT), xe đang khóa (armed=0)
+
+    U->>S: bấm R
+    S->>A: read_input() có "r"
+    A->>L: send_manual_mode()
+    L->>P: COMMAND_LONG 176 (Manual)
+    A->>L: send_arm(True)
+    L->>P: COMMAND_LONG 400 param1=1
+    P-->>L: COMMAND_ACK result=0
+    P-->>L: HEARTBEAT armed=1
+    L-->>A: poll() trả ArmAck, Heartbeat
+    A->>S: draw(): nhật ký "COMMAND_ACK 400 result=0", "armed 0 -> 1"
+
+    loop mỗi vòng (~30 lần/giây) khi giữ W
+        U->>S: giữ W
+        S->>A: read_input() held có "w"
+        A->>A: DriveController.update(): ga tăng dần
+        A->>L: send_drive(forward, turn)
+        L->>P: MANUAL_CONTROL
+        P-->>L: LOCAL_POSITION_NED, ATTITUDE
+        L-->>A: poll()
+        A->>S: draw(): vị trí, tư thế đổi
+    end
+
+    U->>S: bấm X
+    S->>A: read_input() có "x"
+    A->>A: ga, lái = 0, chốt dừng khẩn
+    A->>L: send_arm(False)
+    L->>P: COMMAND_LONG 400 param1=0
+    P-->>L: COMMAND_ACK, HEARTBEAT armed=0
+    A->>S: draw(): "DỪNG KHẨN", "armed 1 -> 0"

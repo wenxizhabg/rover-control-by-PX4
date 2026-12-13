@@ -197,18 +197,6 @@ def test_15_holding_s_reverses_and_w_plus_a_drives_and_turns ():
     assert combo .setpoint () == pytest .approx ((MAX_THROTTLE, -combo .profile .max_steer))
 
 
-def test_19_profile_sets_steering_limit ():
-    # Đầu vào: giữ D 2 s với hồ sơ r1 và với hồ sơ ackermann.
-    r1 = DriveController (PROFILES ["r1"])
-    ackermann = DriveController (PROFILES ["ackermann"])
-    _drive (r1, 2.0, steer_dir = 1)
-    _drive (ackermann, 2.0, steer_dir = 1)
-
-    # Mong đợi: mỗi xe dừng ở mức lái tối đa của hồ sơ của nó (r1 0.15, ackermann 1.0, theo số đo trên PX4).
-    assert r1 .setpoint () [1] == pytest .approx (0.15)
-    assert ackermann .setpoint () [1] == pytest .approx (1.0)
-
-
 def test_16_space_brakes_to_zero_immediately ():
     # Đầu vào: giữ W + D 2 s, rồi giữ Space một vòng (0.05 s).
     ctrl = DriveController ()
@@ -237,3 +225,15 @@ def test_18_large_dt_is_clamped ():
 
     # Mong đợi: ga chỉ tăng như một bước 0.2 s, không nhảy vọt lên tối đa.
     assert ctrl .setpoint () [0] == pytest .approx (ACCEL_PER_S * 0.2)
+
+
+def test_19_profile_sets_steering_limit ():
+    # Đầu vào: giữ D 2 s với hồ sơ r1 và với hồ sơ ackermann.
+    r1 = DriveController (PROFILES ["r1"])
+    ackermann = DriveController (PROFILES ["ackermann"])
+    _drive (r1, 2.0, steer_dir = 1)
+    _drive (ackermann, 2.0, steer_dir = 1)
+
+    # Mong đợi: mỗi xe dừng ở mức lái tối đa của hồ sơ của nó (r1 0.15, ackermann 1.0, theo số đo trên PX4).
+    assert r1 .setpoint () [1] == pytest .approx (0.15)
+    assert ackermann .setpoint () [1] == pytest .approx (1.0)

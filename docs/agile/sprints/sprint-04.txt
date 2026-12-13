@@ -1,0 +1,55 @@
+SPRINT 04
+Thời gian    : 2026-12-12 – 2026-12-14
+=========
+Mục tiêu     : Người vận hành lái xe như trong game (giữ phím, vừa tiến vừa rẽ, phanh, dừng khẩn) trên xe lái như ô tô (gz_rover_ackermann),
+               màn hình in số liệu thô của xe; tài liệu (story, use case, sơ đồ, kiểm thử chấp nhận) khớp với bản code cuối để làm báo cáo và trình bày.
+Story chọn   : US-05 (8 điểm). Chi tiết: docs/agile/user-stories/US-05.txt
+Không chọn   : US-06 (tỷ lệ gói tin bị rớt) – chưa ước lượng, để sau nếu còn thời gian trước hạn nộp 2026-12-26.
+
+PHÂN CÔNG
+---------
+Thành viên             | Việc                                           | Lý do
+-----------------------+------------------------------------------------+-----------------------------------------------------------
+Trương Nhật Hoàng      | US-05/T1–T5, S04/DOC                           | Viết khung app, driver lái và spike ở các sprint trước
+Cả nhóm                | US-05/T6 (kiểm hồi quy + kiểm thử chấp nhận)   | Một người kiểm, một người ghi; người không viết code kiểm
+
+CẢI TIẾN TỪ RETROSPECTIVE SPRINT 03
+-----------------------------------
+1. Đổi giao diện sang cửa sổ pygame để có sự kiện nhả phím (US-05/T1).
+2. Lỗi tìm thấy khi chạy với PX4 thật đã ghi bug-log (B01–B04) kèm commit sửa.
+3. Mã commit điền vào bảng dưới khi task DONE.
+4. Số đo trên PX4 thật ghi cạnh hằng số trong code (rover/core/vehicle.py) và trong US-05.txt mục 5.
+
+SPRINT BACKLOG (cập nhật trạng thái mỗi khi task đổi trạng thái)
+---------------------------------------------------------------
+Task         | Người   | Mô tả ngắn                                              | Test tự động       | Phụ thuộc      | Trạng thái | Commit
+-------------+---------+---------------------------------------------------------+--------------------+----------------+------------+-------
+US-05/T1     | Hoàng   | Cửa sổ, bàn phím pygame (Screen, InputState)            | có (5 test)        | –              | DONE       | 78c7206
+US-05/T2     | Hoàng   | DriveController giữ phím (ga, lái, phanh)               | có (8 test)        | –              | DONE       | 78c7206
+US-05/T3     | Hoàng   | Nối bộ lái, dừng khẩn vào app                           | có (7 test)        | T1, T2         | DONE       | 78c7206
+US-05/T4     | Hoàng   | Số liệu thô: telemetry, EventLog, render                | có (10 test)       | T1             | DONE       | 78c7206
+US-05/T5     | Hoàng   | Hồ sơ xe ackermann / r1, đo trên PX4                    | có (2 test)        | T2             | DONE       | 78c7206
+S04/DOC      | Hoàng   | Story, use case, sơ đồ, bug-log, kiểm thử chấp nhận    | không              | T1–T5          | DONE       | (commit tài liệu)
+US-05/T6     | cả nhóm | Kiểm hồi quy + kiểm thử chấp nhận US-05                 | không              | S04/DOC        | TODO       |
+
+Ghi chú: T1–T5 một người làm liền nhau trên nhánh s04/ui-pygame nên nằm chung một commit.
+Số test cuối sprint: 67 passed (73 cuối Sprint 03; bỏ test của curses, kiểu lái 1 s, MessageBoard, phím H; thêm test mới).
+
+DAILY SCRUM
+-----------
+2026-12-12 : Hoàng – làm cửa sổ pygame và lái giữ phím; chạy với PX4 thật thấy B01–B04, sửa luôn. Trở ngại: app báo "ĐANG CHỜ XE" một lần,
+             chạy lại thì kết nối bình thường (không tái hiện được); thêm bộ đếm gói lên màn hình để lần sau thấy ngay cổng có dữ liệu không.
+2026-12-13 : Hoàng – bỏ 3 mức giới hạn ga (không giống xe thật); viết US-05, use case, bug-log, kiểm thử chấp nhận, rút gọn sơ đồ còn 6 (gộp 2 sơ đồ tuần tự làm một, bỏ MessageBoard khỏi sơ đồ trạng thái), xóa tools/spike_drive.py. Tiếp theo: xuất lại .svg từ .mmd (mermaid.live), cả nhóm chạy US-05/T6.
+
+SPRINT REVIEW (điền khi kết thúc sprint)
+----------------------------------------
+Kiểm hồi quy (US-02, US-03a, US-04 trên giao diện mới):
+Kết quả kiểm thử chấp nhận US-05: AC1:      AC2:      AC3:      AC4:      AC5:      AC6:      AC7:
+Story đạt:
+Phản hồi của khách hàng:
+
+SPRINT RETROSPECTIVE (điền khi kết thúc sprint)
+-----------------------------------------------
+Điều làm tốt:
+Điều cần cải thiện:
+Hành động cho sprint sau:

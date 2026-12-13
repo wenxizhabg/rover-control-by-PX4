@@ -1,47 +1,24 @@
-TỔNG QUAN HỆ THỐNG – CHÚ THÍCH SƠ ĐỒ (RÚT GỌN 4 KHỐI)
-=====================================================
-File nguồn : docs/diagrams/system-overview/system-overview.mmd (Mermaid, sửa sơ đồ ở file này)
-File ảnh   : docs/diagrams/system-overview/system-overview.svg (xuất từ file nguồn)
-Cách xuất  : dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG; hoặc dùng mmdc (Mermaid CLI).
-Phiên bản  : Sprint 3 (rút gọn mức kiến trúc 4 khối tổng quan). Kiến trúc chi tiết các lớp: docs/diagrams/class/.
+TỔNG QUAN HỆ THỐNG – CHÚ THÍCH
+=============================
+File nguồn : docs/diagrams/system-overview/system-overview.mmd
+File ảnh   : docs/diagrams/system-overview/system-overview.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
+Phiên bản  : Sprint 4. Chi tiết các lớp: docs/diagrams/class/.
 
-1. MÔI TRƯỜNG CHẠY
-------------------
-Toàn bộ hệ thống chạy trên một máy Ubuntu (hoặc môi trường Linux tương đương), các thành phần kết nối với nhau qua localhost:
-- Terminal A: Chạy mô phỏng bằng lệnh "make px4_sitl gz_r1_rover" (PX4 SITL kết hợp Gazebo mô phỏng xe r1_rover).
-- Terminal B: Chạy ứng dụng điều khiển rover bằng lệnh "python -m rover" (giao diện terminal curses tự cập nhật chu kỳ 50 ms).
+Cách chạy (một máy Ubuntu, các phần nói chuyện qua localhost):
+- Terminal A: make px4_sitl gz_rover_ackermann   (PX4 SITL + Gazebo, xe lái bánh trước kiểu ô tô)
+              hoặc make px4_sitl gz_r1_rover      (xe quay tại chỗ, chạy app với: python -m rover r1)
+- Terminal B: python -m rover                     (mở cửa sổ app)
 
-2. KÝ HIỆU 4 KHỐI CHÍNH
------------------------
-- Người vận hành: Người dùng tương tác trực tiếp bằng bàn phím và theo dõi thông tin trên màn hình terminal.
-- App rover (Terminal B): Ứng dụng phần mềm do nhóm phát triển, chạy trên terminal để nhận phím bấm của người dùng, giao tiếp MAVLink với xe, và hiển thị trạng thái lên màn hình.
-- PX4 SITL - autopilot (Terminal A): Hệ thống lái tự động PX4 chạy ở chế độ mô phỏng Software-in-the-Loop, nhận lệnh điều khiển và điều hướng xe.
-- Gazebo - xe r1_rover (Terminal A): Môi trường mô phỏng vật lý 3D, mô phỏng thế giới thực, địa hình và động lực học của xe rover.
+Khối:
+- Xanh : phần nhóm viết (App rover).
+- Vàng : người dùng và phần có sẵn (PX4 SITL, Gazebo).
 
-Màu sắc khối:
-- Khối nền xanh, viền đen: Thành phần phần mềm do nhóm phát triển (App rover).
-- Khối nền vàng, viền đen: Thành phần bên ngoài và người dùng (Người vận hành, PX4 SITL, Gazebo).
+Luồng dữ liệu:
+- Người vận hành <-> App: giữ W/S/A/D để lái, Space phanh; bấm R mở khóa, F khóa, X dừng khẩn, Q thoát.
+  Màn hình in số liệu thô nhận từ xe và nhật ký lệnh đã gửi / nhận.
+- App <-> PX4 (MAVLink 2 qua UDP, app nghe cổng 14540):
+  App gửi : COMMAND_LONG 176 (đổi chế độ Manual), COMMAND_LONG 400 (mở / khóa), MANUAL_CONTROL (ga, lái; gửi liên tục mỗi vòng).
+  PX4 gửi : HEARTBEAT (~1 lần/giây, có cờ armed), COMMAND_ACK, LOCAL_POSITION_NED (vị trí), ATTITUDE (tư thế).
+- PX4 <-> Gazebo: PX4 điều khiển động cơ, bánh lái; Gazebo trả dữ liệu cảm biến ảo (IMU, GPS, ...).
 
-3. CÁC LUỒNG TRAO ĐỔI DỮ LIỆU
------------------------------
-(1) Người vận hành <--> App rover:
-    - Bàn phím: Người dùng gửi phím điều khiển (H: hướng dẫn, R: mở khóa, F: khóa xe, W/S/A/D: tiến/lùi/quay trái/quay phải, Space: dừng, Q: thoát).
-    - Màn hình: App cập nhật liên tục giao diện trực quan hiển thị trạng thái kết nối, trạng thái khóa xe, hướng lái hiện tại và bảng thông báo người dùng (MessageBoard).
-
-(2) App rover <--> PX4 SITL:
-    Giao tiếp hai chiều bằng giao thức MAVLink 2 qua giao vận UDP (cổng nhận 14540 của App, cổng 14580 của PX4):
-    - PX4 SITL -> App rover:
-      + HEARTBEAT (chu kỳ 1 Hz): Thông báo xe còn hoạt động, chế độ bay/chạy hiện tại và cờ an toàn (armed / disarmed).
-      + COMMAND_ACK: Phản hồi xác nhận xe đã chấp nhận hay từ chối các lệnh mở/khóa.
-    - App rover -> PX4 SITL:
-      + Lệnh mở / khóa (COMMAND_LONG: MAV_CMD_COMPONENT_ARM_DISARM).
-      + Lệnh lái di chuyển (SET_POSITION_TARGET_LOCAL_NED hoặc lệnh setpoint tốc độ theo chế độ lái).
-
-(3) PX4 SITL <--> Gazebo:
-    - PX4 SITL -> Gazebo: Tín hiệu điều khiển động cơ, tốc độ bánh xe (actuator motor commands) để xe di chuyển trong mô phỏng vật lý.
-    - Gazebo -> PX4 SITL: Dữ liệu mô phỏng từ các cảm biến ảo (IMU, con quay hồi chuyển, gia tốc kế, GPS, odometry) phản hồi lại cho thuật toán ước lượng trạng thái của autopilot.
-
-4. QUY TẮC CẬP NHẬT
--------------------
-- Khi có thay đổi kiến trúc mức hệ thống: sửa file nguồn system-overview.mmd, cập nhật chú thích file này.
-- Giữ sơ đồ ở mức tổng quan 4 khối, không đưa tên file mã nguồn cụ thể hay đánh số chi tiết từng bước (chi tiết các bước trao đổi xem sơ đồ tuần tự sequence-arm, sequence-drive trong docs/diagrams/).
+Các bước trao đổi chi tiết: docs/diagrams/sequence/.

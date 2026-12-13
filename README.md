@@ -21,7 +21,8 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 3 – US-03b: Lái xe tiến, lùi, quay bằng phím; sắp lại code theo 4 tầng.
+Sprint 4 – US-05: lái giữ phím kiểu game trong cửa sổ pygame, dừng khẩn, màn hình số liệu thô. Code đã xong, còn kiểm thử chấp nhận với xe mô phỏng.
+Tóm tắt 4 use case cho buổi trình bày: [docs/agile/use-cases.txt](docs/agile/use-cases.txt).
 
 ## Tổng quan hệ thống
 ![Tổng quan hệ thống](docs/diagrams/system-overview/system-overview.svg)
@@ -106,7 +107,13 @@ Thư mục `docs/` chia theo người đọc:
 | `docs/agile/user-stories/US-xx.txt` | Chi tiết từng story: tiêu chí chấp nhận, task, yêu cầu test |
 | `docs/agile/sprints/sprint-xx.txt` | Mục tiêu sprint, sprint backlog, kết quả review và retrospective |
 | `docs/acceptance/US-xx-acceptance.txt` | Thủ tục kiểm thử chấp nhận từng story: lệnh chạy, kết quả mong đợi cho từng AC |
-| `docs/diagrams/system-overview/` | Sơ đồ tổng quan hệ thống và chú thích |
+| `docs/agile/use-cases.txt` | 4 use case gom từ các story: luồng chính, tiêu chí đang áp dụng, test tương ứng |
+| `docs/diagrams/system-overview/` | Sơ đồ tổng quan hệ thống |
+| `docs/diagrams/use-case/` | Sơ đồ use case |
+| `docs/diagrams/class/` | Sơ đồ lớp theo 4 tầng; `class.txt` là hợp đồng API đầy đủ |
+| `docs/diagrams/activity-main-loop/` | Sơ đồ hoạt động một vòng lặp của app |
+| `docs/diagrams/sequence/` | Sơ đồ tuần tự: mở khóa, lái, dừng khẩn |
+| `docs/diagrams/state/` | Sơ đồ trạng thái kết nối và lái xe |
 
 ## Môi trường
 - Ubuntu, VS Code

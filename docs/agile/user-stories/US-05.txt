@@ -1,0 +1,144 @@
+USER STORY US-05 – Lái xe như trong game và xem số liệu thô của xe
+==================================================================
+Yêu cầu gốc của khách hàng (sprint review Sprint 03, 2026-11-13):
+  - "Thao tác điều khiển còn thô quá, chỉ cho 1 lệnh chứ không cùng lúc kiểu vừa tiến vừa rẽ."
+  - "Muốn xem tình trạng chất lượng kết nối bằng wifi như tỷ lệ gói tin bị rớt ..."
+Làm rõ ở refinement 2026-12-12: lái kiểu xe trong game 3D (giữ phím thì chạy, nhả thì chậm dần, giữ hai phím để vừa chạy vừa rẽ);
+màn hình hiện số liệu thô nhận từ xe và gửi tới xe, không xử lý hậu kỳ thành nhãn hay hình vẽ.
+Phần "tỷ lệ gói tin bị rớt" chưa làm trong story này (cần đếm số thứ tự gói MAVLink), tách thành US-06 trong product backlog.
+Người làm  : Trương Nhật Hoàng
+Điểm       : 8
+Sprint     : S4
+
+1. STORY
+--------
+Là người vận hành, tôi giữ phím để lái xe như trong game (vừa tiến vừa rẽ, nhả phím thì xe chậm dần, phanh và dừng khẩn khi cần),
+và thấy số liệu thô của xe (gói nhận, vị trí, tư thế, lệnh đang gửi, nhật ký sự kiện), để điều khiển xe tự nhiên hơn và biết chính xác app đang nhận / gửi gì.
+
+Thay đổi so với các story trước (các AC dưới đây thay cho AC cũ; AC cũ giữ trong file của story đó làm lịch sử):
+  - US-03b AC1, AC2, AC3 (mỗi lần bấm chạy 1 s) -> AC1, AC2, AC3 của story này (giữ phím để chạy).
+  - US-03b AC5 (mỗi thông báo giữ 0.5 s) -> AC6 (nhật ký sự kiện giữ 8 dòng gần nhất, có mốc thời gian).
+  - US-04 AC1, AC2 (màn hình terminal, phím H bật hướng dẫn) -> AC6 (cửa sổ riêng, dòng nhắc phím luôn hiện ở cuối).
+Vì sao đổi terminal sang cửa sổ: terminal chỉ nhận ký tự vừa gõ, không báo lúc NHẢ phím, nên không làm được "giữ để chạy" (lý do PO chọn kiểu 1 s ở US-03b ngày 2026-11-10).
+
+Ngoài phạm vi: tỷ lệ gói tin bị rớt (US-06); hộp số / chế độ tốc độ (đã thử ở refinement rồi bỏ, xem mục 4); tay cầm chơi game; lái theo lộ trình.
+
+2. TIÊU CHÍ CHẤP NHẬN (khách hàng tự kiểm, thủ tục: docs/acceptance/US-05-acceptance.txt)
+---------------------------------------------------------------------------------------
+AC1  Giữ để chạy, nhả để dừng dần
+     Cách kiểm : app hiện CONNECTED, bấm R, chờ armed=1; giữ W khoảng 2 s rồi nhả
+     Đạt khi   : xe tiến, tốc độ tăng dần; dòng GỬI có forward tăng dần tới +1.000; nhả W thì forward giảm dần về 0 và xe chậm dần rồi dừng
+
+AC2  Vừa chạy vừa rẽ, lùi
+     Cách kiểm : giữ W + A khoảng 2 s; sau đó giữ S
+     Đạt khi   : xe vừa tiến vừa rẽ trái (forward > 0 và turn < 0 cùng lúc); giữ S khi đang tiến thì forward giảm về 0 trước rồi mới âm (xe phanh rồi lùi)
+
+AC3  Phanh
+     Cách kiểm : giữ W cho xe chạy, rồi giữ thêm Space
+     Đạt khi   : ngay khi giữ Space, dòng GỬI về forward=+0.000, turn=+0.000 và dòng PHÍM có phanh=1; xe dừng
+
+AC4  Dừng khẩn
+     Cách kiểm : giữ W cho xe chạy, bấm X (vẫn giữ W); sau đó bấm R và giữ W
+     Đạt khi   : ngay khi bấm X, forward về 0, dừng_khẩn=1, nhật ký có "DỪNG KHẨN" và "gửi COMMAND_LONG 400 param1=0", xe khóa (armed=0); giữ W lúc này xe không chạy; bấm R thì dừng_khẩn=0 và lái lại được
+
+AC5  Chưa mở khóa hoặc chưa kết nối
+     Cách kiểm : (a) xe armed=0, bấm W; (b) tắt mô phỏng, chờ LOST, bấm W
+     Đạt khi   : (a) nhật ký "bỏ qua phím W: xe chưa mở khóa (bấm R)", xe không chạy; (b) nhật ký "bỏ qua phím W: chưa kết nối xe", dòng GỬI báo không gửi
+
+AC6  Số liệu thô và nhật ký
+     Cách kiểm : mở app khi mô phỏng đang chạy; bấm R; lái một đoạn
+     Đạt khi   : màn hình hiện các trường gốc của HEARTBEAT (sys, comp, autopilot, type, base_mode, custom_mode, system_status), số gói đã nhận tăng liên tục,
+                 LOCAL_POSITION_NED (x, y, z, vx, vy, vz) và ATTITUDE (roll, pitch, yaw, yawspeed) đổi theo xe trong Gazebo, dòng GỬI đúng phím đang giữ;
+                 nhật ký có mốc thời gian, gồm lệnh gửi, COMMAND_ACK kèm result, đổi trạng thái kết nối và cờ armed
+
+AC7  Xe lái như ô tô
+     Cách kiểm : bật make px4_sitl gz_rover_ackermann, chạy python -m rover; khi xe đứng yên giữ A; sau đó giữ W + A
+     Đạt khi   : đứng yên giữ A thì xe không quay tại chỗ (chỉ bẻ bánh); W + A thì xe ôm cua như ô tô. Chạy python -m rover r1 với gz_r1_rover thì giữ A xe quay tại chỗ
+
+3. TASK – YÊU CẦU TEST
+----------------------
+Trạng thái task: TODO | DOING | DONE
+Một người làm cả story nên các task code nằm chung một commit (78c7206); kiểm thử chấp nhận (T6) cả nhóm làm.
+
+T1  Cửa sổ và bàn phím bằng pygame (tầng 4) – thay CursesTerminal
+    File code   : rover/core/model.py (InputState), rover/hal.py (Screen thay Terminal), rover/drivers/screen.py (PygameScreen, SystemClock)
+    File test   : tests/test_screen.py (5 test, SDL "dummy": không mở cửa sổ thật)
+      1. test_keydown_events_become_pressed_keys_in_order      phím vừa bấm theo đúng thứ tự, "[2]" của bàn phím số thành "2"
+      2. test_window_close_event_sets_closed                   bấm nút đóng cửa sổ -> closed = True (AC thoát của US-04)
+      3. test_draw_lines_does_not_fail                         vẽ được chữ tiếng Việt hai dấu, dòng rỗng, dòng thừa
+      4. test_close_twice_is_safe
+      5. test_system_clock_uses_monotonic_time
+    Trạng thái  : DONE
+
+T2  Bộ lái giữ phím (tầng 2)
+    File code   : rover/core/vehicle.py (DriveController: update (throttle_dir, steer_dir, brake, dt), stop, setpoint)
+    File test   : tests/test_vehicle.py test 12–19 (thời gian giả lập, không cần PX4)
+      12 starts_idle                          mở app xe đứng yên (AC1)
+      13 holding_w_ramps_up_like_a_pedal       giữ W ga tăng 0.8 / s tới 1.0 (AC1)
+      14 releasing_w_coasts_down_to_zero       nhả W ga giảm 1.5 / s về 0 (AC1)
+      15 holding_s_reverses_and_w_plus_a...    S lùi; W + A vừa tiến vừa rẽ (AC2)
+      16 space_brakes_to_zero_immediately      Space về 0 ngay (AC3)
+      17 pressing_opposite_direction...        đang tiến giữ S thì phanh trước khi lùi (AC2)
+      18 large_dt_is_clamped                   app khựng lâu thì ga không nhảy vọt
+      19 profile_sets_steering_limit           mức lái tối đa theo hồ sơ xe (AC7)
+    Trạng thái  : DONE
+
+T3  Nối bộ lái và dừng khẩn vào app (tầng 1)
+    File code   : rover/app.py
+    File test   : tests/test_app.py (FakeScreen, FakeClock, FakeVehicleLink)
+      test_holding_w_drives_forward_and_release_stops            AC1
+      test_holding_w_and_a_drives_and_turns_together             AC2
+      test_space_brakes_immediately                              AC3
+      test_emergency_stop_zeroes_throttle_sends_disarm_and_latches  AC4
+      test_drive_key_when_disarmed_does_not_drive_and_explains   AC5 (a)
+      test_drive_key_when_not_connected_sends_nothing            AC5 (b)
+      test_losing_link_while_driving_resets_throttle             mất kết nối khi đang lái thì ga về 0, có lại kết nối xe không vọt
+    Trạng thái  : DONE
+
+T4  Số liệu thô và nhật ký (tầng 2, 4)
+    File code   : rover/core/model.py (Heartbeat thêm base_mode, custom_mode, system_status; ArmAck thêm result; LocalPosition, Attitude),
+                  rover/drivers/mavlink.py (giải mã LOCAL_POSITION_NED, ATTITUDE; đếm packets_received),
+                  rover/core/view.py (EventLog, Snapshot, render), rover/app.py (ghi nhật ký)
+    File test   : tests/test_view.py test 4–8; tests/test_mavlink.py test 16;
+                  tests/test_app.py test_link_connected_lost_and_reconnected_are_logged, test_position_and_attitude_are_shown_raw,
+                  test_press_r_when_connected_sends_arm_and_logs_ack, test_rejected_arm_shows_raw_result (AC6)
+    Trạng thái  : DONE
+
+T5  Hồ sơ xe và đo trên PX4 (tầng 1, 2)
+    File code   : rover/core/vehicle.py (VehicleProfile, PROFILES), rover/app.py (run_app đọc tham số), rover/__main__.py
+    File test   : tests/test_app.py test_header_shows_vehicle_profile, test_run_app_rejects_unknown_profile
+    Kiểm tay    : đo bằng script trên gz_rover_ackermann và gz_r1_rover, kết quả ở mục 5
+    Trạng thái  : DONE
+
+T6  Kiểm hồi quy + kiểm thử chấp nhận US-05
+    File        : docs/acceptance/US-05-acceptance.txt
+    Người làm   : cả nhóm (một người kiểm, một người ghi)
+    Trạng thái  : TODO
+
+Tổng test tự động: 73 (cuối Sprint 03) -> 67 passed (bỏ test của curses, kiểu lái 1 s, MessageBoard, phím H; thêm các test ở trên).
+
+4. GHI CHÚ / QUYẾT ĐỊNH CỦA PO
+------------------------------
+- 2026-12-12: Đổi terminal (curses) sang cửa sổ pygame, vì lái giữ phím cần sự kiện nhả phím.
+- 2026-12-12: Bản đầu có bảng điều khiển màu (ô trạng thái, mũi tên, hình xe). PO đánh giá "xử lý hậu kỳ nhiều", chọn màn hình chữ đơn cách in số liệu thô. Bỏ luôn bảng hướng dẫn phím H: dòng nhắc phím luôn hiện ở cuối.
+- 2026-12-12: Thử "hộp số" 3 cấp (phím 1, 2, 3 giới hạn ga 30 %, 60 %, 100 %). PO bỏ: xe PX4 chạy mô-tơ điện, app chỉ gửi được một mức ga nên không đổi được lực kéo như hộp số thật; giới hạn tốc độ tối đa không giống xe thật. Giữ W giờ giống đạp ga: tăng dần tới hết ga.
+- 2026-12-12: Thêm xe gz_rover_ackermann (bánh trước bẻ lái tối đa 30 độ, không quay tại chỗ) làm xe mặc định vì lái giống ô tô nhất; giữ gz_r1_rover qua tham số "r1".
+- 2026-12-12: Bản đồ rover.sdf chỉ có mặt phẳng, không có dốc; không làm phần leo dốc.
+
+5. KẾT QUẢ ĐO TRÊN PX4 (2026-12-12, PX4-Autopilot v1.18.0-beta1, máy Hoàng)
+---------------------------------------------------------------------------
+Đo bằng LOCAL_POSITION_NED (tốc độ) và ATTITUDE (yawspeed) mà PX4 gửi về cổng 14540, lấy trung bình nửa sau của mỗi pha 2–2.5 s.
+
+gz_rover_ackermann
+  ga 0.3 -> 0.83 m/s; ga 1.0 -> 2.94 m/s; ga -0.5 -> 1.24 m/s (lùi)
+  ga 0.5: lái 0.15 -> 0.24 rad/s; lái 0.5 -> 0.72 rad/s; lái 1.0 -> 1.31 rad/s (bán kính quay khoảng 1 m)
+  đứng yên, lái 1.0 -> 0.00 rad/s (không quay tại chỗ)
+  Khởi động ở AUTO.LOITER (custom_mode = 0x03040000); sau lệnh đổi Manual thì custom_mode = 0x00010000.
+  => Hồ sơ "ackermann": lái tối đa 1.0, tốc độ đánh lái 2.0 / s.
+
+gz_r1_rover
+  ga 0.3 -> khoảng 0.8 m/s; ga 1.0 -> khoảng 2.1 m/s
+  quay tại chỗ: lái 0.5 -> 3.5 rad/s; 0.25 -> 2.3 rad/s; 0.15 -> 1.5 rad/s (khoảng 87 độ/s)
+  => Hồ sơ "r1": lái tối đa 0.15 (mức 0.5 của US-03b quay quá nhanh khi giữ phím liên tục), tốc độ đánh lái 2.5 / s.
+
+Lỗi tìm thấy khi chạy với PX4 thật: xem docs/agile/bug-log.txt (B01–B04).
