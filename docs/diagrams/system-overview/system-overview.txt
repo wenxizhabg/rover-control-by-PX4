@@ -1,24 +1,19 @@
 TỔNG QUAN HỆ THỐNG – CHÚ THÍCH
 =============================
 File nguồn : docs/diagrams/system-overview/system-overview.mmd
-File ảnh   : docs/diagrams/system-overview/system-overview.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
-Phiên bản  : Sprint 4. Chi tiết các lớp: docs/diagrams/class/.
+File ảnh   : docs/diagrams/system-overview/system-overview.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
+Phiên bản  : Sprint 4. Chi tiết các lớp: docs/diagrams/class/; các bước trao đổi: docs/diagrams/sequence/.
 
-Cách chạy (một máy Ubuntu, các phần nói chuyện qua localhost):
-- Terminal A: make px4_sitl gz_rover_ackermann   (PX4 SITL + Gazebo, xe lái bánh trước kiểu ô tô)
-              hoặc make px4_sitl gz_r1_rover      (xe quay tại chỗ, chạy app với: python -m rover r1)
-- Terminal B: python -m rover                     (mở cửa sổ app)
+Khối xanh là phần nhóm viết; khối vàng là người dùng và phần có sẵn.
 
-Khối:
-- Xanh : phần nhóm viết (App rover).
-- Vàng : người dùng và phần có sẵn (PX4 SITL, Gazebo).
-
-Luồng dữ liệu:
-- Người vận hành <-> App: giữ W/S/A/D để lái, Space phanh; bấm R mở khóa, F khóa, X dừng khẩn, Q thoát.
-  Màn hình in số liệu thô nhận từ xe và nhật ký lệnh đã gửi / nhận.
-- App <-> PX4 (MAVLink 2 qua UDP, app nghe cổng 14540):
-  App gửi : COMMAND_LONG 176 (đổi chế độ Manual), COMMAND_LONG 400 (mở / khóa), MANUAL_CONTROL (ga, lái; gửi liên tục mỗi vòng).
-  PX4 gửi : HEARTBEAT (~1 lần/giây, có cờ armed), COMMAND_ACK, LOCAL_POSITION_NED (vị trí), ATTITUDE (tư thế).
-- PX4 <-> Gazebo: PX4 điều khiển động cơ, bánh lái; Gazebo trả dữ liệu cảm biến ảo (IMU, GPS, ...).
-
-Các bước trao đổi chi tiết: docs/diagrams/sequence/.
+NGUỒN CỦA TỪNG PHẦN
+-------------------
+Người vận hành <-> App      | phím: rover/core/view.py KEY_BINDINGS, KEY_HINT; rover/drivers/screen.py HELD_KEYS
+App rover (python -m rover) | rover/__main__.py; cách chạy trong README mục chạy app
+PX4 SITL + Gazebo           | lệnh make px4_sitl gz_rover_ackermann trong README; xe khác: gz_r1_rover (rover/core/vehicle.py PROFILES)
+UDP 14540                   | rover/drivers/mavlink.py DEFAULT_URL = "udpin:0.0.0.0:14540"
+gửi COMMAND_LONG 176        | rover/drivers/mavlink.py send_manual_mode (đổi chế độ Manual)
+gửi COMMAND_LONG 400        | rover/drivers/mavlink.py send_arm (mở / khóa)
+gửi MANUAL_CONTROL          | rover/drivers/mavlink.py send_drive
+nhận HEARTBEAT, COMMAND_ACK,| rover/drivers/mavlink.py poll (các gói khác bị bỏ qua)
+LOCAL_POSITION_NED, ATTITUDE|

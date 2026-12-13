@@ -1,20 +1,18 @@
 SƠ ĐỒ USE CASE – CHÚ THÍCH
 =========================
 File nguồn : docs/diagrams/use-case/use-case.mmd
-File ảnh   : docs/diagrams/use-case/use-case.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
-Phiên bản  : Sprint 4. Luồng chính, tiêu chí chấp nhận, test của từng use case: docs/agile/use-cases.txt.
+File ảnh   : docs/diagrams/use-case/use-case.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
+Phiên bản  : Sprint 4.
 
-Actor:
-- Người vận hành (chính): dùng bàn phím, xem màn hình app.
-- PX4 SITL (phụ): autopilot của xe trong Gazebo, nhận lệnh và gửi trạng thái qua MAVLink.
+NGUỒN
+-----
+Mọi use case, actor và quan hệ lấy từ docs/agile/use-cases.txt (luồng chính, tiêu chí chấp nhận, test của từng use case).
+UC1 Quan sát kết nối và trạng thái xe | US-01, US-02, US-04, US-05 AC6
+UC2 Mở khóa / khóa xe                 | US-03a
+UC3 Lái xe                            | US-03b, US-05
+UC4 Dừng khẩn cấp                     | US-05 AC4
+PX4 SITL là actor phụ                 | use-cases.txt phần đầu (nhận lệnh, gửi trạng thái qua MAVLink)
 
-Use case:
-- UC1 Quan sát kết nối và trạng thái xe (US-01, US-02, US-04, US-05): WAITING / CONNECTED / LOST, số liệu thô.
-- UC2 Mở khóa / khóa xe (US-03a): R mở khóa, F khóa.
-- UC3 Lái xe (US-03b, US-05): giữ W/S/A/D, Space phanh.
-- UC4 Dừng khẩn cấp (US-05): X.
-
-Quan hệ:
-- UC2, UC3 «include» UC1: chưa kết nối thì không gửi lệnh. (UC4 gửi lệnh khóa qua UC2 nên cũng cần kết nối.)
-- UC4 «extend» UC3: chỉ xảy ra khi đang lái.
-- UC3 cần UC2 làm trước (xe phải mở khóa mới lái được).
+Quan hệ (use-cases.txt mục "Quan hệ giữa các use case"):
+- UC2, UC3 «include» UC1: chưa CONNECTED thì không gửi lệnh (rover/core/vehicle.py ArmControl.request, rover/app.py _can_drive).
+- UC4 «extend» UC3: dừng khẩn xảy ra khi đang lái.

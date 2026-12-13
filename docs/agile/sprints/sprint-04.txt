@@ -39,7 +39,7 @@ DAILY SCRUM
 -----------
 2026-12-12 : Hoàng – làm cửa sổ pygame và lái giữ phím; chạy với PX4 thật thấy B01–B04, sửa luôn. Trở ngại: app báo "ĐANG CHỜ XE" một lần,
              chạy lại thì kết nối bình thường (không tái hiện được); thêm bộ đếm gói lên màn hình để lần sau thấy ngay cổng có dữ liệu không.
-2026-12-13 : Hoàng – bỏ 3 mức giới hạn ga (không giống xe thật); viết US-05, use case, bug-log, kiểm thử chấp nhận, rút gọn sơ đồ còn 6 (gộp 2 sơ đồ tuần tự làm một, bỏ MessageBoard khỏi sơ đồ trạng thái), xóa tools/spike_drive.py. Tiếp theo: xuất lại .svg từ .mmd (mermaid.live), cả nhóm chạy US-05/T6.
+2026-12-13 : Hoàng – bỏ 3 mức giới hạn ga (không giống xe thật); viết US-05, use case, bug-log, kiểm thử chấp nhận, rút gọn sơ đồ còn 6 (gộp 2 sơ đồ tuần tự làm một, bỏ MessageBoard khỏi sơ đồ trạng thái), xóa tools/spike_drive.py. Tiếp theo: xuất lại .svg từ .mmd, cả nhóm chạy US-05/T6.
 
 SPRINT REVIEW (điền khi kết thúc sprint)
 ----------------------------------------

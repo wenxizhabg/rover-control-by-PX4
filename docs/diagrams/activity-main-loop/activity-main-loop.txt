@@ -1,14 +1,24 @@
 SƠ ĐỒ HOẠT ĐỘNG – MỘT VÒNG LẶP CHÍNH (RoverApp.step)
 ===================================================
 File nguồn : docs/diagrams/activity-main-loop/activity-main-loop.mmd (Mermaid flowchart)
-File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
-Phiên bản  : Sprint 4, khớp code commit 78c7206 (rover/app.py).
+File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
+Phiên bản  : Sprint 4, khớp code commit 78c7206.
 
-App chạy một vòng lặp khoảng 30 lần / giây (nhịp do cửa sổ pygame giữ). Mỗi vòng:
-1. Đọc mọi gói MAVLink đang chờ, không đợi gói mới: HEARTBEAT (kết nối, cờ armed), COMMAND_ACK (kết quả mở / khóa), LOCAL_POSITION_NED, ATTITUDE.
-2. Tính trạng thái kết nối: chưa có HEARTBEAT là WAITING, quá 3 s không có là LOST, còn lại CONNECTED.
-3. Đọc bàn phím: phím ĐANG GIỮ (W, A, S, D, Space) dùng để lái; phím VỪA BẤM (R, F, X, Q) là lệnh một lần.
-4. Q hoặc đóng cửa sổ thì thoát. R, F gửi lệnh mở / khóa (R gửi đổi chế độ Manual trước). X dừng khẩn: ga về 0, chốt bộ lái, gửi lệnh khóa.
-5. Chỉ khi CONNECTED, xe đã mở khóa và không đang dừng khẩn thì ga, lái thay đổi theo phím giữ (tăng / giảm dần); không thì ga, lái = 0.
-6. Khi CONNECTED, luôn gửi MANUAL_CONTROL mỗi vòng, kể cả khi ga, lái = 0: PX4 cần dòng lệnh liên tục, ngừng quá 0.5 s thì coi là mất tay điều khiển.
-7. In số liệu thô và nhật ký lên màn hình, rồi sang vòng kế.
+NGUỒN CỦA TỪNG KHỐI
+-------------------
+Khối trên sơ đồ                         | Lấy từ
+----------------------------------------+-------------------------------------------------------------
+Đọc mọi gói đang chờ từ xe              | rover/app.py RoverApp.step (bước 1); rover/drivers/mavlink.py MavlinkVehicleLink.poll
+Tính trạng thái kết nối                 | rover/core/vehicle.py LinkMonitor.state (LINK_TIMEOUT_S = 3.0)
+Chờ tới nhịp 30 FPS, đọc bàn phím       | rover/drivers/screen.py FPS = 30, PygameScreen.read_input
+Đóng cửa sổ?                            | rover/app.py step: keys.closed
+Xử lý lần lượt phím vừa bấm, Có Q?      | rover/app.py RoverApp._handle_key, _request_arm
+CONNECTED, armed=1, không dừng khẩn?    | rover/app.py RoverApp._can_drive
+DriveController.update / stop           | rover/core/vehicle.py DriveController
+CONNECTED? -> send_drive (MANUAL_CONTROL)| rover/app.py step; rover/drivers/mavlink.py send_drive
+render() rồi draw()                     | rover/core/view.py render; rover/drivers/screen.py PygameScreen.draw
+
+GHI CHÚ
+-------
+- Khi CONNECTED, app gửi MANUAL_CONTROL mỗi vòng, kể cả lúc ga, lái = 0. PX4 cần dòng lệnh liên tục;
+  ngừng quá 0.5 s thì PX4 coi là mất tay điều khiển (nguồn: comment trong rover/app.py step, kết quả spike US-03b/T0).

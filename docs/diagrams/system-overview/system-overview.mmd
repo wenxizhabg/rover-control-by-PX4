@@ -6,16 +6,14 @@ config:
 ---
 flowchart LR
     user["Người vận hành"]
-    app["App rover<br/>(cửa sổ pygame)"]
-    px4["PX4 SITL<br/>(autopilot)"]
-    gz["Gazebo<br/>(xe rover_ackermann)"]
+    app["App rover<br/>python -m rover"]
+    sim["PX4 SITL + Gazebo<br/>make px4_sitl gz_rover_ackermann"]
 
-    user <-->|"bàn phím / màn hình"| app
-    app <-->|"MAVLink 2, UDP 14540<br/>lệnh: COMMAND_LONG, MANUAL_CONTROL<br/>về: HEARTBEAT, COMMAND_ACK, vị trí, tư thế"| px4
-    px4 <-->|"cảm biến / động cơ"| gz
+    user <-->|"bàn phím / cửa sổ pygame"| app
+    app <-->|"MAVLink 2, UDP 14540<br/>gửi: COMMAND_LONG 176, 400; MANUAL_CONTROL<br/>nhận: HEARTBEAT, COMMAND_ACK, LOCAL_POSITION_NED, ATTITUDE"| sim
 
     classDef ours fill:#cfe2ff,stroke:#000,stroke-width:2px,color:#000
     classDef ext fill:#ffe8a3,stroke:#000,stroke-width:2px,color:#000
 
     class app ours
-    class user,px4,gz ext
+    class user,sim ext

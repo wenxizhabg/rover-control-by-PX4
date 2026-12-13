@@ -1,17 +1,17 @@
 SƠ ĐỒ TRẠNG THÁI – KẾT NỐI VÀ LÁI XE
 ===================================
 File nguồn : docs/diagrams/state/state.mmd (Mermaid stateDiagram-v2)
-File ảnh   : docs/diagrams/state/state.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
+File ảnh   : docs/diagrams/state/state.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
 Phiên bản  : Sprint 4, khớp code commit 78c7206.
 
-1. Kết nối (rover/core/vehicle.py, LinkMonitor)
-   WAITING   : chưa nhận HEARTBEAT nào từ lúc mở app.
+1. KẾT NỐI – nguồn: rover/core/vehicle.py LinkMonitor.state, LINK_TIMEOUT_S = 3.0; rover/core/model.py LinkState
+   WAITING   : chưa nhận HEARTBEAT nào.
    CONNECTED : HEARTBEAT gần nhất cách đây không quá 3 s.
-   LOST      : quá 3 s không có HEARTBEAT; có lại thì về CONNECTED.
+   LOST      : quá 3 s không có HEARTBEAT.
 
-2. Lái xe (rover/app.py, RoverApp._can_drive; mức ga, lái trong DriveController)
-   XE KHÓA      : chưa kết nối hoặc armed = 0. Phím lái bị bỏ qua (nhật ký ghi lý do), ga, lái = 0.
-   SẴN SÀNG LÁI : CONNECTED và armed = 1. Giữ W/S thì ga tăng dần, nhả thì giảm dần; A/D tương tự cho lái; Space đưa về 0 ngay.
-   DỪNG KHẨN    : sau khi bấm X. Ga, lái = 0, app gửi lệnh khóa; giữ phím lái cũng không chạy tới khi bấm R.
-
-Trong mọi trạng thái, khi CONNECTED app vẫn gửi MANUAL_CONTROL mỗi vòng (ga, lái = 0 nếu không được lái).
+2. LÁI XE – nguồn: rover/app.py RoverApp._can_drive, _handle_key, step (bước 3)
+   Trạng thái suy ra từ 3 điều kiện trong _can_drive: kết nối CONNECTED, armed (ArmControl.armed), cờ _emergency.
+   LÁI ĐƯỢC         : CONNECTED, armed=1, không dừng khẩn -> DriveController.update theo phím giữ.
+   KHÔNG LÁI ĐƯỢC   : thiếu CONNECTED hoặc armed=1 -> DriveController.stop.
+   DỪNG KHẨN        : bấm X đặt _emergency = True, gọi stop và gửi lệnh khóa (_handle_key nhánh EMERGENCY_STOP).
+   Bấm R            : đặt _emergency = False rồi gửi lệnh mở khóa (_handle_key nhánh ARM); lái được hay không tùy armed.

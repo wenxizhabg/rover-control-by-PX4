@@ -9,15 +9,16 @@ stateDiagram-v2
         LOST --> CONNECTED: nhận HEARTBEAT
     }
 
-    state "2. Lái xe (RoverApp + DriveController)" as drive_sm {
+    state "2. Lái xe (RoverApp._can_drive)" as drive_sm {
         [*] --> LOCKED
-        LOCKED: XE KHÓA (ga, lái = 0)
-        READY: SẴN SÀNG LÁI
-        ESTOP: DỪNG KHẨN (chốt, ga = 0)
+        LOCKED: KHÔNG LÁI ĐƯỢC (ga, lái = 0)
+        READY: LÁI ĐƯỢC
+        ESTOP: DỪNG KHẨN (ga, lái = 0)
 
-        LOCKED --> READY: HEARTBEAT armed=1 (sau khi bấm R)
-        READY --> READY: giữ W/S/A/D đổi ga, lái; Space phanh
-        READY --> LOCKED: bấm F / armed=0 / mất kết nối
+        LOCKED --> READY: CONNECTED và armed=1
+        READY --> LOCKED: armed=0 hoặc hết CONNECTED
         READY --> ESTOP: bấm X
-        ESTOP --> READY: bấm R và armed=1
+        LOCKED --> ESTOP: bấm X
+        ESTOP --> READY: bấm R, đang CONNECTED và armed=1
+        ESTOP --> LOCKED: bấm R, chưa đủ điều kiện lái
     }

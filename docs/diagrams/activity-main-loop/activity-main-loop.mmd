@@ -1,27 +1,30 @@
 ---
-title: Sơ đồ hoạt động – một vòng lặp RoverApp.step() (khoảng 30 lần / giây)
+title: Sơ đồ hoạt động – một vòng lặp RoverApp.step()
 config:
   flowchart:
     curve: linear
 ---
 flowchart TD
     start(["Bắt đầu vòng lặp"])
-    poll["Đọc mọi gói từ xe<br/>HEARTBEAT, COMMAND_ACK, vị trí, tư thế"]
+    poll["Đọc mọi gói đang chờ từ xe<br/>HEARTBEAT, COMMAND_ACK, LOCAL_POSITION_NED, ATTITUDE"]
     link["Tính trạng thái kết nối<br/>WAITING / CONNECTED / LOST"]
-    keys["Đọc bàn phím<br/>phím đang giữ + phím vừa bấm"]
-    closed{"Q hoặc đóng cửa sổ?"}
+    keys["Chờ tới nhịp 30 FPS, đọc bàn phím<br/>phím đang giữ + phím vừa bấm"]
+    closed{"Đóng cửa sổ?"}
     quit(["Thoát app"])
-    cmd["Xử lý phím vừa bấm<br/>R mở khóa, F khóa, X dừng khẩn"]
-    can{"CONNECTED, đã mở khóa,<br/>không dừng khẩn?"}
-    drive["Cập nhật ga, lái theo phím giữ<br/>W/S ga, A/D lái, Space phanh"]
-    zero["Ga, lái = 0"]
+    cmd["Xử lý lần lượt phím vừa bấm<br/>R mở khóa, F khóa, X dừng khẩn<br/>W/S/A/D: gửi đổi Manual hoặc ghi lý do bỏ qua"]
+    isq{"Có Q?"}
+    can{"CONNECTED, armed=1,<br/>không dừng khẩn?"}
+    drive["DriveController.update()<br/>W/S ga, A/D lái, Space phanh"]
+    zero["DriveController.stop()<br/>ga, lái = 0"]
     conn{"CONNECTED?"}
-    send["Gửi MANUAL_CONTROL (ga, lái)"]
-    draw["In số liệu thô và nhật ký lên màn hình"]
+    send["send_drive(): gửi MANUAL_CONTROL"]
+    draw["render() rồi draw(): số liệu thô và nhật ký"]
 
     start --> poll --> link --> keys --> closed
     closed -- có --> quit
-    closed -- không --> cmd --> can
+    closed -- không --> cmd --> isq
+    isq -- có --> quit
+    isq -- không --> can
     can -- có --> drive --> conn
     can -- không --> zero --> conn
     conn -- có --> send --> draw

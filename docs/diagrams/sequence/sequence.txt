@@ -1,15 +1,20 @@
 SƠ ĐỒ TUẦN TỰ – MỞ KHÓA, LÁI, DỪNG KHẨN
 ======================================
 File nguồn : docs/diagrams/sequence/sequence.mmd (Mermaid sequenceDiagram)
-File ảnh   : docs/diagrams/sequence/sequence.svg (dán file nguồn vào https://mermaid.live rồi chọn Actions > SVG)
+File ảnh   : docs/diagrams/sequence/sequence.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
 Phiên bản  : Sprint 4, khớp code commit 78c7206. Thay cho sequence-arm và sequence-drive của Sprint 3.
 
-Một kịch bản trọn vẹn, đúng như khi demo:
-1–10.  Bấm R: app gửi lệnh đổi chế độ Manual (COMMAND_LONG 176), rồi lệnh mở khóa (COMMAND_LONG 400, param1 = 1).
-       PX4 trả COMMAND_ACK (result = 0 là chấp nhận) và HEARTBEAT kế tiếp có armed = 1. App ghi cả hai vào nhật ký.
-11–18. Giữ W: mỗi vòng lặp app tăng dần mức ga và gửi MANUAL_CONTROL. PX4 lái xe trong Gazebo và gửi về vị trí, tư thế;
-       app in số liệu thô đó ra màn hình. (Khi không giữ phím, app vẫn gửi MANUAL_CONTROL với ga = 0: PX4 cần dòng lệnh liên tục.)
-19–25. Bấm X: ga, lái về 0 ngay, bộ lái bị chốt (giữ W cũng không chạy) và app gửi lệnh khóa (param1 = 0).
-       Muốn chạy lại phải bấm R.
+NGUỒN CỦA TỪNG BƯỚC (số theo số thứ tự trên sơ đồ)
+-------------------------------------------------
+1–2    bấm R, read_input            | rover/drivers/screen.py PygameScreen.read_input; rover/core/view.py KEY_BINDINGS
+3–6    đổi Manual rồi mở khóa       | rover/app.py RoverApp._request_arm; rover/drivers/mavlink.py send_manual_mode, send_arm
+7–9    ACK, HEARTBEAT, nhật ký      | rover/drivers/mavlink.py poll; rover/app.py RoverApp._on_event (chữ nhật ký đúng như code)
+10–12  bấm W lần đầu -> đổi Manual  | rover/app.py RoverApp._handle_key (nhánh phím lái)
+13–19  vòng giữ W                   | rover/app.py RoverApp.step bước 3; rover/core/vehicle.py DriveController.update;
+                                      rover/drivers/mavlink.py send_drive (MANUAL_CONTROL), poll (LOCAL_POSITION_NED, ATTITUDE)
+20–25  bấm X                        | rover/app.py RoverApp._handle_key (nhánh EMERGENCY_STOP) và _request_arm
 
-Ký hiệu: mũi tên liền = gọi hàm / gửi gói; mũi tên đứt = dữ liệu trả về; A->>A = xử lý bên trong RoverApp.
+GHI CHÚ
+-------
+- PX4 cũng trả COMMAND_ACK cho lệnh 176; driver bỏ qua ACK này (rover/drivers/mavlink.py poll chỉ nhận ACK của lệnh 400), nên không vẽ.
+- Ký hiệu: mũi tên liền = gọi hàm / gửi gói; mũi tên đứt = dữ liệu trả về; A->>A = xử lý bên trong RoverApp.
