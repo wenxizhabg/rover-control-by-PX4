@@ -1,96 +1,93 @@
 ---
-title: Sơ đồ lớp – kiến trúc 4 tầng (kiểu dữ liệu và API chi tiết ở class.txt)
+# Chuẩn chung cho slide (xem docs/diagrams/README.txt): chữ 20 px, phông Arial, nhãn dạng SVG thuần, không co giãn.
+config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+  themeVariables:
+    fontFamily: Arial, Liberation Sans, sans-serif
+    fontSize: 20px
+  flowchart:
+    subGraphTitleMargin:
+      top: 0
+      bottom: 15
+    htmlLabels: false
+    useMaxWidth: false
+    curve: linear
+    wrappingWidth: 400
+    nodeSpacing: 30
+    rankSpacing: 30
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    actorMargin: 30
+    actorFontSize: 20
+    messageFontSize: 20
+    noteFontSize: 20
+    actorFontFamily: Arial, Liberation Sans, sans-serif
+    messageFontFamily: Arial, Liberation Sans, sans-serif
+    noteFontFamily: Arial, Liberation Sans, sans-serif
+  state:
+    useMaxWidth: false
+    nodeSpacing: 30
+    rankSpacing: 30
+  class:
+    useMaxWidth: false
+    hideEmptyMembersBox: true
 ---
 classDiagram
     direction TB
 
-    namespace Tang1_app {
-        class RoverApp {
-            +step() bool
-            +run() int
-        }
-        class run_app {
-            <<function app.py>>
-            tạo driver, chọn hồ sơ xe
+    namespace Tang2_core {
+        class LinkMonitor
+        class ArmControl
+        class DriveController
+        class EventLog
+        class view {
+            <<module>>
         }
     }
 
-    namespace Tang2_core {
-        class LinkMonitor {
-            +on_heartbeat(now)
-            +state(now) LinkState
-        }
-        class ArmControl {
-            +armed: bool
-            +request(arm, link_state)
-            +on_ack(ack) str
-        }
-        class DriveController {
-            +update(throttle_dir, steer_dir, brake, dt)
-            +stop()
-            +setpoint() tuple
-        }
-        class VehicleProfile {
-            <<dataclass>>
-            ackermann | r1
-        }
-        class EventLog {
-            +add(now, text)
-        }
-        class view {
-            <<module>>
-            +action_for(key) Action
-            +render(snapshot) list~str~
-        }
+    namespace Tang1_app {
+        class RoverApp
     }
 
     namespace Tang3_hal {
         class VehicleLink {
             <<interface>>
-            +poll() list~event~
-            +send_arm(arm)
-            +send_drive(forward, turn)
+            +poll()
+            +send_arm()
+            +send_drive()
             +send_manual_mode()
         }
         class Screen {
             <<interface>>
-            +read_input() InputState
-            +draw(lines)
+            +read_input()
+            +draw()
         }
         class Clock {
             <<interface>>
-            +now() float
+            +now()
         }
     }
 
     namespace Tang4_drivers {
-        class MavlinkVehicleLink {
-            pymavlink, UDP 14540
-        }
-        class PygameScreen {
-            pygame
-        }
-        class SystemClock {
-            time.monotonic
-        }
+        class MavlinkVehicleLink
+        class PygameScreen
+        class SystemClock
     }
 
-    run_app ..> RoverApp : tạo
-    run_app ..> MavlinkVehicleLink : tạo
-    run_app ..> PygameScreen : tạo
-    run_app ..> SystemClock : tạo
-
-    RoverApp *-- LinkMonitor
-    RoverApp *-- ArmControl
-    RoverApp *-- DriveController
-    RoverApp *-- EventLog
-    RoverApp ..> view
-    DriveController o-- VehicleProfile
+    LinkMonitor --* RoverApp
+    ArmControl --* RoverApp
+    DriveController --* RoverApp
+    EventLog --* RoverApp
+    view <.. RoverApp
 
     RoverApp o-- VehicleLink
     RoverApp o-- Screen
     RoverApp o-- Clock
 
-    MavlinkVehicleLink ..|> VehicleLink
-    PygameScreen ..|> Screen
-    SystemClock ..|> Clock
+    VehicleLink <|.. MavlinkVehicleLink
+    Screen <|.. PygameScreen
+    Clock <|.. SystemClock

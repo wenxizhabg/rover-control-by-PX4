@@ -1,8 +1,40 @@
 ---
-title: Sơ đồ Use Case – App điều khiển rover
+# Chuẩn chung cho slide (xem docs/diagrams/README.txt): chữ 20 px, phông Arial, nhãn dạng SVG thuần, không co giãn.
 config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+  themeVariables:
+    fontFamily: Arial, Liberation Sans, sans-serif
+    fontSize: 20px
   flowchart:
+    subGraphTitleMargin:
+      top: 0
+      bottom: 15
+    htmlLabels: false
+    useMaxWidth: false
     curve: linear
+    wrappingWidth: 400
+    nodeSpacing: 30
+    rankSpacing: 30
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    actorMargin: 30
+    actorFontSize: 20
+    messageFontSize: 20
+    noteFontSize: 20
+    actorFontFamily: Arial, Liberation Sans, sans-serif
+    messageFontFamily: Arial, Liberation Sans, sans-serif
+    noteFontFamily: Arial, Liberation Sans, sans-serif
+  state:
+    useMaxWidth: false
+    nodeSpacing: 30
+    rankSpacing: 30
+  class:
+    useMaxWidth: false
+    hideEmptyMembersBox: true
 ---
 flowchart LR
     user["Người vận hành<br/>(actor chính)"]

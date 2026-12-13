@@ -10,13 +10,16 @@ Sơ đồ liên quan: một vòng lặp RoverApp .step () ở docs/diagrams/acti
 0. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
 Code của app gồm những lớp nào, xếp vào 4 tầng ra sao, lớp nào tạo / dùng lớp nào.
-Cách đọc nhanh: mỗi khung lớn là một tầng (Tang1_app trên cùng .. Tang4_drivers dưới cùng); mỗi ô là một lớp, liệt kê
-các hàm chính; ký hiệu mũi tên ở mục 2.
+Cách đọc nhanh: mỗi khung vàng là một tầng. Từ trên xuống: Tang2_core (phần xử lý), Tang1_app (RoverApp, vòng lặp chính),
+Tang3_hal (interface), Tang4_drivers (code dùng thư viện). Tầng 2 vẽ trên RoverApp chỉ để sơ đồ vừa khung slide;
+quan hệ vẫn là RoverApp sở hữu các lớp tầng 2 (hình thoi đen nằm ở phía RoverApp).
+Chỉ interface tầng 3 ghi hàm, vì đó là "hợp đồng" giữa các tầng; hàm của các lớp khác và chữ ký đầy đủ ở mục 4.
+run_app (hàm tạo 3 driver rồi tạo RoverApp, rover/app.py) không vẽ, xem mục 4.5. Ký hiệu mũi tên ở mục 2.
 Ý nghĩa với dự án:
 - Phần xử lý (tầng 2) không biết gì về pymavlink hay pygame, nên test được mà không cần PX4 hay cửa sổ thật
   (tests/fakes.py thay tầng 4 bằng bản giả lập).
-- Muốn đổi cách giao tiếp hoặc giao diện (ví dụ cửa sổ curses -> pygame ở Sprint 4) chỉ viết lại driver ở tầng 4,
-  giữ nguyên tầng 1, 2.
+- Đổi cách giao tiếp hoặc giao diện chỉ cần viết driver mới ở tầng 4: ở Sprint 4, đổi terminal (curses) sang cửa sổ pygame
+  nằm gọn trong driver màn hình; tầng 2 có sửa là vì yêu cầu mới (lái giữ phím, số liệu thô), không phải vì đổi giao diện.
 - Mục 4 là chữ ký hàm đầy đủ, lấy đúng từ code; mỗi mục ghi tên file nguồn.
 
 1. QUY ƯỚC

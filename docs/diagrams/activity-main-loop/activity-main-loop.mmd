@@ -1,32 +1,54 @@
 ---
-title: Sơ đồ hoạt động – một vòng lặp RoverApp.step()
+# Chuẩn chung cho slide (xem docs/diagrams/README.txt): chữ 20 px, phông Arial, nhãn dạng SVG thuần, không co giãn.
 config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+  themeVariables:
+    fontFamily: Arial, Liberation Sans, sans-serif
+    fontSize: 20px
   flowchart:
+    subGraphTitleMargin:
+      top: 0
+      bottom: 15
+    htmlLabels: false
+    useMaxWidth: false
     curve: linear
+    wrappingWidth: 400
+    nodeSpacing: 30
+    rankSpacing: 30
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    actorMargin: 30
+    actorFontSize: 20
+    messageFontSize: 20
+    noteFontSize: 20
+    actorFontFamily: Arial, Liberation Sans, sans-serif
+    messageFontFamily: Arial, Liberation Sans, sans-serif
+    noteFontFamily: Arial, Liberation Sans, sans-serif
+  state:
+    useMaxWidth: false
+    nodeSpacing: 30
+    rankSpacing: 30
+  class:
+    useMaxWidth: false
+    hideEmptyMembersBox: true
 ---
 flowchart TD
-    start(["Bắt đầu vòng lặp"])
-    poll["Đọc mọi gói đang chờ từ xe<br/>HEARTBEAT, COMMAND_ACK, LOCAL_POSITION_NED, ATTITUDE"]
-    link["Tính trạng thái kết nối<br/>WAITING / CONNECTED / LOST"]
-    keys["Chờ tới nhịp 30 FPS, đọc bàn phím<br/>phím đang giữ + phím vừa bấm"]
-    closed{"Đóng cửa sổ?"}
-    quit(["Thoát app"])
-    cmd["Xử lý lần lượt phím vừa bấm<br/>R mở khóa, F khóa, X dừng khẩn<br/>W/S/A/D: gửi đổi Manual hoặc ghi lý do bỏ qua"]
-    isq{"Có Q?"}
-    can{"CONNECTED, armed=1,<br/>không dừng khẩn?"}
-    drive["DriveController.update()<br/>W/S ga, A/D lái, Space phanh"]
-    zero["DriveController.stop()<br/>ga, lái = 0"]
-    conn{"CONNECTED?"}
-    send["send_drive(): gửi MANUAL_CONTROL"]
-    draw["render() rồi draw(): số liệu thô và nhật ký"]
+    recv["Nhận gói từ xe, đọc phím"]
+    cmd["Xử lý phím vừa bấm"]
+    quit(["Thoát"])
+    can{"Lái được?"}
+    drive["Ga, lái theo phím giữ"]
+    zero["Ga, lái = 0"]
+    send["Gửi MANUAL_CONTROL nếu CONNECTED<br/>rồi vẽ màn hình"]
 
-    start --> poll --> link --> keys --> closed
-    closed -- có --> quit
-    closed -- không --> cmd --> isq
-    isq -- có --> quit
-    isq -- không --> can
-    can -- có --> drive --> conn
-    can -- không --> zero --> conn
-    conn -- có --> send --> draw
-    conn -- không --> draw
-    draw --> start
+    recv -- đóng cửa sổ --> quit
+    recv --> cmd
+    cmd -- gặp Q --> quit
+    cmd --> can
+    can -- có --> drive --> send
+    can -- không --> zero --> send
+    send -- vòng kế --> recv

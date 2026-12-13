@@ -11,10 +11,13 @@ mọi việc (nhận gói từ xe, đọc phím, gửi lệnh, vẽ màn hình) 
 
 2. CÁCH ĐỌC
 -----------
-- Hình bo tròn hai đầu: bắt đầu / kết thúc.
+- Hình bo tròn hai đầu: kết thúc (thoát app). Vòng lặp bắt đầu ở khối trên cùng.
+- Sơ đồ chỉ ghi tên bước; chi tiết từng bước ở mục 3.
 - Hình chữ nhật: một việc app làm.
 - Hình thoi: câu hỏi; đi theo nhánh "có" hoặc "không".
-- Mũi tên: thứ tự làm. Mũi tên từ khối cuối quay lên đầu: sang vòng kế.
+- Mũi tên: thứ tự làm. Mũi tên "vòng kế" từ khối cuối quay lên đầu.
+- Mũi tên có chữ đi ra từ một khối: lối thoát giữa chừng. "đóng cửa sổ": người dùng bấm nút đóng cửa sổ;
+  "gặp Q": các phím vừa bấm được xử lý theo đúng thứ tự bấm, tới Q thì thoát ngay.
 
 3. DIỄN GIẢI
 ------------
@@ -41,14 +44,14 @@ mọi việc (nhận gói từ xe, đọc phím, gửi lệnh, vẽ màn hình) 
 
 5. NGUỒN
 --------
-Đọc mọi gói đang chờ từ xe              | rover/app.py RoverApp.step (bước 1); rover/drivers/mavlink.py MavlinkVehicleLink.poll
-Tính trạng thái kết nối                 | rover/core/vehicle.py LinkMonitor.state (LINK_TIMEOUT_S = 3.0)
-Chờ tới nhịp 30 FPS, đọc bàn phím       | rover/drivers/screen.py FPS = 30, PygameScreen.read_input
-Đóng cửa sổ?                            | rover/app.py step: keys.closed
-Xử lý lần lượt phím vừa bấm, Có Q?      | rover/app.py RoverApp._handle_key, _request_arm
-CONNECTED, armed=1, không dừng khẩn?    | rover/app.py RoverApp._can_drive
-DriveController.update / stop           | rover/core/vehicle.py DriveController
-CONNECTED? -> send_drive                | rover/app.py step; rover/drivers/mavlink.py send_drive
-render() rồi draw()                     | rover/core/view.py render; rover/drivers/screen.py PygameScreen.draw
+Nhận gói từ xe                          | rover/app.py RoverApp.step (bước 1); rover/drivers/mavlink.py MavlinkVehicleLink.poll;
+                                          tính kết nối: rover/core/vehicle.py LinkMonitor.state (LINK_TIMEOUT_S = 3.0)
+đọc phím (nhịp 30 FPS)                  | rover/drivers/screen.py FPS = 30, PygameScreen.read_input
+đóng cửa sổ                             | rover/app.py step: keys.closed
+Xử lý phím vừa bấm, gặp Q               | rover/app.py RoverApp._handle_key, _request_arm
+Lái được?                               | rover/app.py RoverApp._can_drive (CONNECTED, armed=1, không dừng khẩn)
+Ga, lái theo phím giữ / Ga, lái = 0     | rover/core/vehicle.py DriveController.update / stop
+Gửi MANUAL_CONTROL nếu CONNECTED        | rover/app.py step; rover/drivers/mavlink.py send_drive
+rồi vẽ màn hình                         | rover/core/view.py render; rover/drivers/screen.py PygameScreen.draw
 PX4 cần MANUAL_CONTROL liên tục, 0.5 s  | comment trong rover/app.py step; kết quả spike US-03b/T0 (docs/agile/user-stories/US-03b.txt mục 5)
 Test gọi step() với bản giả lập         | tests/test_app.py, tests/fakes.py

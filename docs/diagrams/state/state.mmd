@@ -1,24 +1,59 @@
 ---
-title: Sơ đồ trạng thái – Kết nối và Lái xe
+# Chuẩn chung cho slide (xem docs/diagrams/README.txt): chữ 20 px, phông Arial, nhãn dạng SVG thuần, không co giãn.
+config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+  themeVariables:
+    fontFamily: Arial, Liberation Sans, sans-serif
+    fontSize: 20px
+  flowchart:
+    subGraphTitleMargin:
+      top: 0
+      bottom: 15
+    htmlLabels: false
+    useMaxWidth: false
+    curve: linear
+    wrappingWidth: 400
+    nodeSpacing: 30
+    rankSpacing: 30
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    actorMargin: 30
+    actorFontSize: 20
+    messageFontSize: 20
+    noteFontSize: 20
+    actorFontFamily: Arial, Liberation Sans, sans-serif
+    messageFontFamily: Arial, Liberation Sans, sans-serif
+    noteFontFamily: Arial, Liberation Sans, sans-serif
+  state:
+    useMaxWidth: false
+    nodeSpacing: 30
+    rankSpacing: 30
+  class:
+    useMaxWidth: false
+    hideEmptyMembersBox: true
 ---
 stateDiagram-v2
-    state "1. Kết nối (LinkMonitor)" as link_sm {
+    state "1. Kết nối" as link_sm {
         [*] --> WAITING
-        WAITING --> CONNECTED: nhận HEARTBEAT
-        CONNECTED --> LOST: quá 3 s không có HEARTBEAT
-        LOST --> CONNECTED: nhận HEARTBEAT
+        WAITING --> CONNECTED: HEARTBEAT
+        CONNECTED --> LOST: quá 3 s<br/>không HEARTBEAT
+        LOST --> CONNECTED: HEARTBEAT
     }
 
-    state "2. Lái xe (RoverApp._can_drive)" as drive_sm {
+    state "2. Lái xe" as drive_sm {
         [*] --> LOCKED
-        LOCKED: KHÔNG LÁI ĐƯỢC (ga, lái = 0)
+        LOCKED: KHÔNG LÁI ĐƯỢC
         READY: LÁI ĐƯỢC
-        ESTOP: DỪNG KHẨN (ga, lái = 0)
+        ESTOP: DỪNG KHẨN
 
-        LOCKED --> READY: CONNECTED và armed=1
-        READY --> LOCKED: armed=0 hoặc hết CONNECTED
-        READY --> ESTOP: bấm X
-        LOCKED --> ESTOP: bấm X
-        ESTOP --> READY: bấm R, đang CONNECTED và armed=1
-        ESTOP --> LOCKED: bấm R, chưa đủ điều kiện lái
+        LOCKED --> READY: CONNECTED<br/>và armed=1
+        READY --> LOCKED: armed=0 hoặc<br/>mất kết nối
+        READY --> ESTOP: X
+        LOCKED --> ESTOP: X
+        ESTOP --> READY: R, đủ điều kiện
+        ESTOP --> LOCKED: R, chưa đủ
     }
