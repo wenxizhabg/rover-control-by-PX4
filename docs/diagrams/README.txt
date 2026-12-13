@@ -7,7 +7,7 @@ Sơ đồ                         Kích thước .svg (px)   Dùng ở slide
 system-overview               1105 x  91            Tổng quan hệ thống
 use-case                       825 x 319            Use case
 class                          872 x 622            Kiến trúc 4 tầng (slide chỉ có tiêu đề, không chữ)
-activity-main-loop             577 x 583            Một vòng lặp (nửa trái slide, chữ nửa phải)
+activity-main-loop             577 x 561            Một vòng lặp (nửa trái slide, chữ nửa phải)
 sequence/sequence-1-arm        804 x 415            Mở khóa
 sequence/sequence-2-drive      871 x 524            Lái và dừng khẩn
 state                         1008 x 453            Trạng thái kết nối và lái

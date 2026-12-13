@@ -14,8 +14,8 @@ config:
       bottom: 15
     htmlLabels: false
     useMaxWidth: false
-    curve: linear
-    wrappingWidth: 400
+    curve: basis
+    wrappingWidth: 600
     nodeSpacing: 30
     rankSpacing: 30
   sequence:
@@ -43,7 +43,7 @@ flowchart TD
     can{"Lái được?"}
     drive["Ga, lái theo phím giữ"]
     zero["Ga, lái = 0"]
-    send["Gửi MANUAL_CONTROL nếu CONNECTED<br/>rồi vẽ màn hình"]
+    send["Gửi MANUAL_CONTROL<br/>nếu CONNECTED, rồi vẽ màn hình"]
 
     recv -- đóng cửa sổ --> quit
     recv --> cmd

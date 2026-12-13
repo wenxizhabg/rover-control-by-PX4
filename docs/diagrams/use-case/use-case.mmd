@@ -14,8 +14,8 @@ config:
       bottom: 15
     htmlLabels: false
     useMaxWidth: false
-    curve: linear
-    wrappingWidth: 400
+    curve: basis
+    wrappingWidth: 600
     nodeSpacing: 30
     rankSpacing: 30
   sequence:
@@ -57,8 +57,8 @@ flowchart LR
     uc2 --- px4
     uc3 --- px4
 
-    classDef actor fill:#ffe8a3,stroke:#000,stroke-width:2px,color:#000
-    classDef usecase fill:#cfe2ff,stroke:#000,stroke-width:2px,color:#000
+    classDef actor fill:#ffe8a3,stroke:#000,stroke-width:1px,color:#000
+    classDef usecase fill:#cfe2ff,stroke:#000,stroke-width:1px,color:#000
 
     class user,px4 actor
     class uc1,uc2,uc3,uc4 usecase
