@@ -10,8 +10,9 @@ Sơ đồ liên quan: một vòng lặp RoverApp .step () ở docs/diagrams/acti
 0. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
 Code của app gồm những lớp nào, xếp vào 4 tầng ra sao, lớp nào tạo / dùng lớp nào.
-Cách đọc nhanh: mỗi khung vàng là một tầng. Từ trên xuống: Tang2_core (phần xử lý), Tang1_app (RoverApp, vòng lặp chính),
-Tang3_hal (interface), Tang4_drivers (code dùng thư viện). Tầng 2 vẽ trên RoverApp chỉ để sơ đồ vừa khung slide;
+Cách đọc nhanh: từ trên xuống: khung Tang2_core (phần xử lý), ô RoverApp ở giữa (tầng 1, vòng lặp chính; tầng này chỉ có
+một lớp nên không vẽ khung), khung Tang3_hal (interface), khung Tang4_drivers (code dùng thư viện).
+Tầng 2 vẽ trên RoverApp chỉ để sơ đồ vừa khung slide;
 quan hệ vẫn là RoverApp sở hữu các lớp tầng 2 (hình thoi đen nằm ở phía RoverApp).
 Chỉ interface tầng 3 ghi hàm, vì đó là "hợp đồng" giữa các tầng; hàm của các lớp khác và chữ ký đầy đủ ở mục 4.
 run_app (hàm tạo 3 driver rồi tạo RoverApp, rover/app.py) không vẽ, xem mục 4.5. Ký hiệu mũi tên ở mục 2.

@@ -6,7 +6,7 @@ từng phần trong hình).
 Sơ đồ                         Kích thước .svg (px)   Dùng ở slide
 system-overview               1105 x  91            Tổng quan hệ thống
 use-case                       825 x 319            Use case
-class                          872 x 622            Kiến trúc 4 tầng (slide chỉ có tiêu đề, không chữ)
+class                          857 x 592            Kiến trúc 4 tầng (slide chỉ có tiêu đề, không chữ)
 activity-main-loop             577 x 561            Một vòng lặp (nửa trái slide, chữ nửa phải)
 sequence/sequence-1-arm        804 x 415            Mở khóa
 sequence/sequence-2-drive      871 x 524            Lái và dừng khẩn
@@ -17,9 +17,12 @@ CHUẨN ĐỂ CHỮ TRÊN MỌI SLIDE CÙNG CỠ VÀ ĐỦ TO
 1. Cùng cấu hình: đầu mỗi file .mmd có cùng một khối "config": phông Arial, chữ 20 px, nhãn dạng SVG thuần
    (htmlLabels: false, vì PowerPoint không hiện chữ dạng HTML trong SVG), không tự co theo khung (useMaxWidth: false).
    Sửa sơ đồ thì giữ nguyên khối này; muốn đổi cỡ chữ thì đổi ở cả 6 sơ đồ.
-2. Chèn đúng 100%: slide 16:9 của PowerPoint (13,33 x 7,5 in) tương đương 1280 x 720 px. Chèn .svg rồi để kích thước
-   gốc (Format > Size > Reset), không kéo to nhỏ. Khi đó chữ 20 px thành 15 pt trên slide, sơ đồ nào cũng như nhau.
-3. Khung tối đa (đã chừa tiêu đề slide và lề): cả slide 1220 x 630 px; nửa slide 600 x 630 px.
+2. Cùng một tỷ lệ chèn: coi bề ngang slide là 1280 px, tức sơ đồ rộng W px thì chiếm W / 1280 bề ngang slide,
+   không kéo to nhỏ khác đi. Slide 13,33 in (khổ mặc định PowerPoint): rộng W / 96 in, chữ 20 px thành 15 pt.
+   Slide 20 in (khổ của Bao_cao_Rover_PX4.pdf và bộ slide cuối kỳ): rộng W / 64 in, chữ thành 22,5 pt.
+   Cả hai trường hợp, chữ trong sơ đồ chiếm cùng một tỷ lệ so với slide, và sơ đồ nào cũng như nhau.
+3. Khung tối đa (quy về slide 1280 x 720, đã chừa tiêu đề và đường kẻ của theme): rộng 1220 px; cao 587 px nếu sơ đồ
+   nằm bên trái dải xanh góc dưới phải (mép phải < 979 px), 541 px nếu phải đè lên vùng dải xanh.
    Sơ đồ vượt khung thì rút gọn hoặc tách sơ đồ, không thu nhỏ.
 
 CÁCH XUẤT .svg

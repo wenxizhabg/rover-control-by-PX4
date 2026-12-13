@@ -15,7 +15,7 @@ Quy tắc:
 3       | US-02  | Thấy tình trạng kết nối với xe liên tục            |  3   |  S2    | XONG       | US-02.txt
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
-6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | DANG_LAM   | US-05.txt
+6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
 7       | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
@@ -47,6 +47,7 @@ Ghi chú refinement (2026-12-12)
 
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-13  Kiểm thử chấp nhận US-05: AC1–AC7 và hồi quy Đạt; US-05: DANG_LAM -> XONG.
 2026-12-12  Thêm US-05 (MOI -> SAN_SANG -> DANG_LAM, Sprint 04) và US-06 (MOI) từ phản hồi khách hàng ở sprint review Sprint 03.
 2026-11-13  Sprint review Sprint 03: US-03b: DANG_LAM -> XONG (AC1–AC5 Đạt).
 2026-11-12  Phản hồi khách hàng (thông báo trôi quá nhanh) đưa vào refinement US-03b thành AC5 (mỗi thông báo giữ ít nhất 0.5 s); US-03b: 8 -> 10 điểm.

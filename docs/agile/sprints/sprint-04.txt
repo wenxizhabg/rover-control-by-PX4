@@ -30,7 +30,7 @@ US-05/T3     | Hoàng   | Nối bộ lái, dừng khẩn vào app               
 US-05/T4     | Hoàng   | Số liệu thô: telemetry, EventLog, render                | có (10 test)       | T1             | DONE       | 78c7206
 US-05/T5     | Hoàng   | Hồ sơ xe ackermann / r1, đo trên PX4                    | có (2 test)        | T2             | DONE       | 78c7206
 S04/DOC      | Hoàng   | Story, use case, sơ đồ, bug-log, kiểm thử chấp nhận    | không              | T1–T5          | DONE       | 7edab20
-US-05/T6     | cả nhóm | Kiểm hồi quy + kiểm thử chấp nhận US-05                 | không              | S04/DOC        | TODO       |
+US-05/T6     | cả nhóm | Kiểm hồi quy + kiểm thử chấp nhận US-05                 | không              | S04/DOC        | DONE       | (kết quả trong US-05-acceptance.txt)
 
 Ghi chú: T1–T5 một người làm liền nhau trên nhánh s04/ui-pygame nên nằm chung một commit.
 Số test cuối sprint: 67 passed (73 cuối Sprint 03; bỏ test của curses, kiểu lái 1 s, MessageBoard, phím H; thêm test mới).
@@ -43,9 +43,9 @@ DAILY SCRUM
 
 SPRINT REVIEW (điền khi kết thúc sprint)
 ----------------------------------------
-Kiểm hồi quy (US-02, US-03a, US-04 trên giao diện mới):
-Kết quả kiểm thử chấp nhận US-05: AC1:      AC2:      AC3:      AC4:      AC5:      AC6:      AC7:
-Story đạt:
+Kiểm hồi quy (US-02, US-03a, US-04 trên giao diện mới): Đạt (2026-12-13)
+Kết quả kiểm thử chấp nhận US-05: AC1: Đạt  AC2: Đạt  AC3: Đạt  AC4: Đạt  AC5: Đạt  AC6: Đạt  AC7: Đạt
+Story đạt: US-05 (8 điểm)
 Phản hồi của khách hàng:
 
 SPRINT RETROSPECTIVE (điền khi kết thúc sprint)

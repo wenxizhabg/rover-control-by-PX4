@@ -35,46 +35,46 @@ CHUẨN BỊ
 PHẦN 1 – KIỂM HỒI QUY
 ---------------------
 Đạt khi:
-    [ ] Cửa sổ app mở, dòng đầu có "hồ sơ xe: ackermann", dòng cuối là dòng nhắc phím                    (US-04 AC1)
-    [ ] Dòng KẾT NỐI chuyển WAITING -> CONNECTED; heartbeat tăng khoảng 1 mỗi giây; gói tăng liên tục       (US-02 AC1)
-    [ ] Dòng HEARTBEAT có autopilot=PX4 type=GROUND_ROVER, armed=0                                         (US-01, US-03a)
-    [ ] Bấm r: nhật ký có "gửi COMMAND_LONG 400 param1=1", rồi "nhận COMMAND_ACK 400 result=0", rồi "HEARTBEAT armed 0 -> 1"   (US-03a AC1)
-    [ ] Bấm f: nhật ký có "param1=0", sau đó "HEARTBEAT armed 1 -> 0"                                      (US-03a AC2)
-    [ ] Terminal A gõ "shutdown": sau khoảng 3 s nhật ký có "kết nối CONNECTED -> LOST"; bấm r: nhật ký "không gửi lệnh mở khóa: Chưa kết nối xe"   (US-02 AC2, US-03a AC4)
-    [ ] Bật lại mô phỏng (bước 5): nhật ký có "kết nối LOST -> CONNECTED"                                  (US-02 AC3)
+    [v] Cửa sổ app mở, dòng đầu có "hồ sơ xe: ackermann", dòng cuối là dòng nhắc phím                    (US-04 AC1)
+    [v] Dòng KẾT NỐI chuyển WAITING -> CONNECTED; heartbeat tăng khoảng 1 mỗi giây; gói tăng liên tục       (US-02 AC1)
+    [v] Dòng HEARTBEAT có autopilot=PX4 type=GROUND_ROVER, armed=0                                         (US-01, US-03a)
+    [v] Bấm r: nhật ký có "gửi COMMAND_LONG 400 param1=1", rồi "nhận COMMAND_ACK 400 result=0", rồi "HEARTBEAT armed 0 -> 1"   (US-03a AC1)
+    [v] Bấm f: nhật ký có "param1=0", sau đó "HEARTBEAT armed 1 -> 0"                                      (US-03a AC2)
+    [v] Terminal A gõ "shutdown": sau khoảng 3 s nhật ký có "kết nối CONNECTED -> LOST"; bấm r: nhật ký "không gửi lệnh mở khóa: Chưa kết nối xe"   (US-02 AC2, US-03a AC4)
+    [v] Bật lại mô phỏng (bước 5): nhật ký có "kết nối LOST -> CONNECTED"                                  (US-02 AC3)
 
 PHẦN 2 – KIỂM AC CỦA US-05
 --------------------------
 
 AC5 (a) – Xe chưa mở khóa (kiểm trước, vì xe đang khóa)
 Bước: bấm w.
-    [ ] Nhật ký "bỏ qua phím W: xe chưa mở khóa (bấm R)"; xe đứng yên; dòng GỬI forward=+0.000
+    [v] Nhật ký "bỏ qua phím W: xe chưa mở khóa (bấm R)"; xe đứng yên; dòng GỬI forward=+0.000
 
 AC1 – Giữ để chạy, nhả để dừng dần
 Bước: bấm r, chờ armed=1. Giữ w khoảng 2 s rồi nhả.
-    [ ] Trong lúc giữ: dòng PHÍM giữ=[w]; forward tăng dần tới +1.000; xe tiến, vx / vy tăng
-    [ ] Sau khi nhả: forward giảm dần về +0.000; xe chậm dần rồi dừng
+    [v] Trong lúc giữ: dòng PHÍM giữ=[w]; forward tăng dần tới +1.000; xe tiến, vx / vy tăng
+    [v] Sau khi nhả: forward giảm dần về +0.000; xe chậm dần rồi dừng
 
 AC2 – Vừa chạy vừa rẽ, lùi
 Bước: giữ w + a khoảng 2 s. Sau đó (vẫn giữ w) giữ thêm s rồi nhả w.
-    [ ] Giữ w + a: forward > 0 và turn < 0 cùng lúc; xe ôm cua sang trái, yaw thay đổi
-    [ ] Giữ s khi đang tiến: forward giảm về 0 trước, sau đó mới âm; xe phanh rồi lùi
+    [v] Giữ w + a: forward > 0 và turn < 0 cùng lúc; xe ôm cua sang trái, yaw thay đổi
+    [v] Giữ s khi đang tiến: forward giảm về 0 trước, sau đó mới âm; xe phanh rồi lùi
 
 AC3 – Phanh
 Bước: giữ w cho xe chạy, rồi giữ thêm space.
-    [ ] Ngay khi giữ space: forward=+0.000, turn=+0.000, phanh=1; xe dừng
+    [v] Ngay khi giữ space: forward=+0.000, turn=+0.000, phanh=1; xe dừng
 
 AC4 – Dừng khẩn
 Bước: giữ w cho xe chạy, bấm x (vẫn giữ w) và giữ w thêm 2 s. Sau đó bấm r và giữ w.
-    [ ] Ngay khi bấm x: forward=+0.000, dừng_khẩn=1; nhật ký "DỪNG KHẨN" và "gửi COMMAND_LONG 400 param1=0"; sau đó armed=0
-    [ ] Giữ w sau khi bấm x: xe không chạy
-    [ ] Bấm r: dừng_khẩn=0, xe mở khóa lại; giữ w thì xe chạy
+    [v] Ngay khi bấm x: forward=+0.000, dừng_khẩn=1; nhật ký "DỪNG KHẨN" và "gửi COMMAND_LONG 400 param1=0"; sau đó armed=0
+    [v] Giữ w sau khi bấm x: xe không chạy
+    [v] Bấm r: dừng_khẩn=0, xe mở khóa lại; giữ w thì xe chạy
 
 AC6 – Số liệu thô và nhật ký
 Bước: quan sát trong suốt các bước trên.
-    [ ] HEARTBEAT có đủ sys, comp, autopilot, type, base_mode, custom_mode, system_status; custom_mode=0x00010000 (Manual) sau khi bấm r
-    [ ] VỊ TRÍ (x, y, z, vx, vy, vz) và TƯ THẾ (roll, pitch, yaw, yawspeed) đổi theo xe trong Gazebo
-    [ ] Nhật ký có mốc thời gian tăng dần; giữ 8 dòng gần nhất
+    [v] HEARTBEAT có đủ sys, comp, autopilot, type, base_mode, custom_mode, system_status; custom_mode=0x00010000 (Manual) sau khi bấm r
+    [v] VỊ TRÍ (x, y, z, vx, vy, vz) và TƯ THẾ (roll, pitch, yaw, yawspeed) đổi theo xe trong Gazebo
+    [v] Nhật ký có mốc thời gian tăng dần; giữ 8 dòng gần nhất
 
 AC7 – Xe lái như ô tô
 Bước: xe đứng yên, đã mở khóa; giữ a khoảng 2 s. Sau đó giữ w + a.
@@ -93,16 +93,16 @@ BẢNG KẾT QUẢ
 ------------
 Phần         | Kết quả (Đạt / Không đạt) | Ghi chú
 -------------+---------------------------+--------
-Hồi quy      |                           |
-AC1          |                           |
-AC2          |                           |
-AC3          |                           |
-AC4          |                           |
-AC5 (a), (b) |                           |
-AC6          |                           |
-AC7          |                           |
+Hồi quy      | Đạt                       | ngày 2026-12-13, xe mô phỏng gz_rover_ackermann
+AC1          | Đạt                       |
+AC2          | Đạt                       |
+AC3          | Đạt                       |
+AC4          | Đạt                       |
+AC5 (a), (b) | Đạt                       |
+AC6          | Đạt                       |
+AC7          | Đạt                       |
 
-Kết luận US-05:
+Kết luận US-05: Đạt toàn bộ AC1–AC7 và hồi quy (nhóm xác nhận ngày 2026-12-13).
 
 LƯU Ý
 -----

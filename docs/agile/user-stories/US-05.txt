@@ -113,7 +113,7 @@ T5  Hồ sơ xe và đo trên PX4 (tầng 1, 2)
 T6  Kiểm hồi quy + kiểm thử chấp nhận US-05
     File        : docs/acceptance/US-05-acceptance.txt
     Người làm   : cả nhóm (một người kiểm, một người ghi)
-    Trạng thái  : TODO
+    Trạng thái  : DONE (2026-12-13, đạt AC1–AC7 và hồi quy)
 
 Tổng test tự động: 73 (cuối Sprint 03) -> 67 passed (bỏ test của curses, kiểu lái 1 s, MessageBoard, phím H; thêm các test ở trên).
 

@@ -90,7 +90,7 @@ US-04  | Khung app điều khiển bằng bàn phím           | S2     |  5   |
 US-02  | Thấy tình trạng kết nối với xe liên tục      | S2     |  3   | UC1      | XONG
 US-03a | Mở khóa / khóa xe bằng phím                  | S2     |  3   | UC2      | XONG
 US-03b | Lái xe tiến, lùi, quay bằng phím             | S3     | 10   | UC3      | XONG
-US-05  | Lái như trong game, xem số liệu thô          | S4     |  8   | UC1,3,4  | DANG_LAM (chờ kiểm thử chấp nhận)
+US-05  | Lái như trong game, xem số liệu thô          | S4     |  8   | UC1,3,4  | XONG
 US-06  | Tỷ lệ gói tin bị rớt                         | –      |  –   | UC1      | MOI
 
 Số test tự động hiện tại: 67 (pytest), chia theo tầng:
