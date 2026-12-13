@@ -27,3 +27,6 @@ CÁCH XUẤT .svg
 Mở file .mmd bằng extension xem Mermaid trong VS Code, hoặc dán vào https://mermaid.live, rồi xuất SVG.
 Phiên bản Mermaid khác nhau có thể làm kích thước lệch vài px; đo lại bằng thuộc tính width / height ở dòng đầu file .svg.
 Các file .svg hiện tại xuất bằng Mermaid 11.17.2.
+Đường nối dùng curve: rounded (đoạn thẳng, bo tròn chỗ gấp). Mermaid 11.17.2 có lỗi với kiểu này: đường nào bắt đầu bằng
+một đoạn rất ngắn đi ngược chiều thì đầu mũi tên bị quay ngược, trôi khỏi ô (gặp ở mũi tên MavlinkVehicleLink -> VehicleLink
+của sơ đồ lớp). Các .svg hiện tại đã sửa bằng cách bỏ đoạn ngắn đó; xuất lại bằng extension thì kiểm tra lại chỗ này.
