@@ -43,7 +43,7 @@ Thứ tự: T0 sau S03/REFACTOR (Hoàng làm cả hai); T1, T2, T5 bắt đầu 
 Hợp đồng API: docs/diagrams/class/class.txt (cập nhật trong S03/REFACTOR và mục 3.5 dưới đây). Tên trong code bằng tiếng Anh, chữ hiện cho người dùng và comment bằng tiếng Việt.
 
 T0  Spike: chọn cách PX4 rover nhận lệnh lái từ app (giới hạn 4 giờ)
-    File        : tools/spike_drive.py (script thử, KHÔNG nằm trong rover/, không cần test); kết quả ghi vào mục 5 của file này
+    File        : tools/spike_drive.py (script thử, KHÔNG nằm trong rover/, không cần test); kết quả ghi vào mục 5 của file này – đã xóa ở Sprint 4 (S04/DOC) vì chỉ dùng một lần; bản cũ còn trong lịch sử git (commit fdb1e32)
     Người làm   : Hoàng
 
     Kiến thức:

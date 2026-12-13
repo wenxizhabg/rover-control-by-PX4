@@ -1,7 +1,10 @@
 NHẬT KÝ LỖI
 ===========
-Mã    | Ngày | Story/Task | Mô tả lỗi (lệnh chạy, kết quả thấy, kết quả mong đợi) | Trạng thái | Commit sửa
-------+------+------------+---------------------------------------------------------+------------+-----------
-(chưa có)
+Mã    | Ngày       | Story/Task | Mô tả lỗi (lệnh chạy, kết quả thấy, kết quả mong đợi) | Trạng thái | Commit sửa
+------+------------+------------+---------------------------------------------------------+------------+-----------
+B01   | 2026-12-12 | US-05/T1   | python -m rover (cửa sổ pygame, font DejaVu Sans Mono): chữ hai dấu hiện sai, "KẾT NỐI" thành "KÊT NÔI", "số" thành "sô´". Mong đợi: hiện đúng tiếng Việt. Nguyên nhân: DejaVu Sans Mono thiếu các chữ hai dấu. Sửa: dùng Liberation Mono (có sẵn trên Ubuntu). | DA_SUA | 78c7206
+B02   | 2026-12-12 | US-05/T5   | gz_r1_rover, giữ A với mức lái 0.5 (TURN_SPEED của US-03b): xe quay tại chỗ khoảng 3.5 rad/s (200 độ/s), không dừng đúng hướng được. Mong đợi: quay vừa phải. Sửa: đo lại, hồ sơ r1 lái tối đa 0.15 (khoảng 1.5 rad/s). | DA_SUA | 78c7206
+B03   | 2026-12-12 | US-05/T3   | Bấm R rồi bấm W ngay (trước khi HEARTBEAT báo armed=1): lệnh đổi Manual bị bỏ qua vì lúc bấm W app thấy xe chưa mở khóa; xe ackermann khởi động ở AUTO.LOITER nên giữ W xe không chạy. Mong đợi: xe chạy. Sửa: bấm R thì gửi lệnh đổi Manual ngay trước lệnh mở khóa. | DA_SUA | 78c7206
+B04   | 2026-12-12 | US-05/T3   | Đang giữ W bấm X (dừng khẩn): ga về 0 một vòng rồi tăng lại, vì xe chỉ báo đã khóa ở HEARTBEAT sau đó (tới 1 s). Phát hiện bằng test tự động. Mong đợi: xe không chạy tiếp. Sửa: chốt bộ lái sau khi bấm X tới khi bấm R. | DA_SUA | 78c7206
 
 Trạng thái: MO (mở) | DANG_SUA | DA_SUA

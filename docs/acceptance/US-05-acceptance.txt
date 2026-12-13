@@ -1,0 +1,112 @@
+KIỂM THỬ CHẤP NHẬN – US-05: Lái xe như trong game và xem số liệu thô của xe
+==========================================================================
+AC gốc: docs/agile/user-stories/US-05.txt (mục 2). File này chỉ ghi cách kiểm và kết quả.
+Sprint 04 thay giao diện terminal bằng cửa sổ, nên lần kiểm gồm 2 phần: kiểm hồi quy (US-02, US-03a, US-04 vẫn đúng trên giao diện mới) rồi mới kiểm AC của US-05.
+Đánh dấu [v] khi đạt, [x] khi không đạt (ghi lý do vào bảng kết quả và docs/agile/bug-log.txt).
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Phiên bản code     :
+
+CHUẨN BỊ
+--------
+1. Mở 2 terminal:
+   - Terminal A: dùng cho mô phỏng.
+   - Terminal B: dùng cho app. Chạy ở thư mục gốc repo:
+       git checkout main && git pull
+       source venv/bin/activate
+       pip install -r requirements.txt        (lần đầu sau Sprint 04: cài pygame)
+2. Kiểm tra test tự động (Terminal B):
+       pytest
+   Kết quả cần thấy: "67 passed", không có "failed".
+3. Dọn mô phỏng cũ (Terminal A):
+       pkill -9 -f "gz sim"; pkill -9 -f px4
+4. Tắt QGroundControl nếu đang mở. Tắt bộ gõ tiếng Việt (ibus / Unikey) để cửa sổ app nhận phím W, A, S, D.
+5. Bật mô phỏng xe ackermann (Terminal A), chờ dấu nhắc "pxh>" và cửa sổ Gazebo hiện xe:
+       cd ~/PX4-Autopilot
+       make px4_sitl gz_rover_ackermann
+6. Chạy app (Terminal B), bấm chuột vào cửa sổ app để cửa sổ nhận phím:
+       python -m rover
+7. Sắp xếp màn hình để nhìn thấy cùng lúc cửa sổ app và cửa sổ Gazebo.
+
+PHẦN 1 – KIỂM HỒI QUY
+---------------------
+Đạt khi:
+    [ ] Cửa sổ app mở, dòng đầu có "hồ sơ xe: ackermann", dòng cuối là dòng nhắc phím                    (US-04 AC1)
+    [ ] Dòng KẾT NỐI chuyển WAITING -> CONNECTED; heartbeat tăng khoảng 1 mỗi giây; gói tăng liên tục       (US-02 AC1)
+    [ ] Dòng HEARTBEAT có autopilot=PX4 type=GROUND_ROVER, armed=0                                         (US-01, US-03a)
+    [ ] Bấm r: nhật ký có "gửi COMMAND_LONG 400 param1=1", rồi "nhận COMMAND_ACK 400 result=0", rồi "HEARTBEAT armed 0 -> 1"   (US-03a AC1)
+    [ ] Bấm f: nhật ký có "param1=0", sau đó "HEARTBEAT armed 1 -> 0"                                      (US-03a AC2)
+    [ ] Terminal A gõ "shutdown": sau khoảng 3 s nhật ký có "kết nối CONNECTED -> LOST"; bấm r: nhật ký "không gửi lệnh mở khóa: Chưa kết nối xe"   (US-02 AC2, US-03a AC4)
+    [ ] Bật lại mô phỏng (bước 5): nhật ký có "kết nối LOST -> CONNECTED"                                  (US-02 AC3)
+
+PHẦN 2 – KIỂM AC CỦA US-05
+--------------------------
+
+AC5 (a) – Xe chưa mở khóa (kiểm trước, vì xe đang khóa)
+Bước: bấm w.
+    [ ] Nhật ký "bỏ qua phím W: xe chưa mở khóa (bấm R)"; xe đứng yên; dòng GỬI forward=+0.000
+
+AC1 – Giữ để chạy, nhả để dừng dần
+Bước: bấm r, chờ armed=1. Giữ w khoảng 2 s rồi nhả.
+    [ ] Trong lúc giữ: dòng PHÍM giữ=[w]; forward tăng dần tới +1.000; xe tiến, vx / vy tăng
+    [ ] Sau khi nhả: forward giảm dần về +0.000; xe chậm dần rồi dừng
+
+AC2 – Vừa chạy vừa rẽ, lùi
+Bước: giữ w + a khoảng 2 s. Sau đó (vẫn giữ w) giữ thêm s rồi nhả w.
+    [ ] Giữ w + a: forward > 0 và turn < 0 cùng lúc; xe ôm cua sang trái, yaw thay đổi
+    [ ] Giữ s khi đang tiến: forward giảm về 0 trước, sau đó mới âm; xe phanh rồi lùi
+
+AC3 – Phanh
+Bước: giữ w cho xe chạy, rồi giữ thêm space.
+    [ ] Ngay khi giữ space: forward=+0.000, turn=+0.000, phanh=1; xe dừng
+
+AC4 – Dừng khẩn
+Bước: giữ w cho xe chạy, bấm x (vẫn giữ w) và giữ w thêm 2 s. Sau đó bấm r và giữ w.
+    [ ] Ngay khi bấm x: forward=+0.000, dừng_khẩn=1; nhật ký "DỪNG KHẨN" và "gửi COMMAND_LONG 400 param1=0"; sau đó armed=0
+    [ ] Giữ w sau khi bấm x: xe không chạy
+    [ ] Bấm r: dừng_khẩn=0, xe mở khóa lại; giữ w thì xe chạy
+
+AC6 – Số liệu thô và nhật ký
+Bước: quan sát trong suốt các bước trên.
+    [ ] HEARTBEAT có đủ sys, comp, autopilot, type, base_mode, custom_mode, system_status; custom_mode=0x00010000 (Manual) sau khi bấm r
+    [ ] VỊ TRÍ (x, y, z, vx, vy, vz) và TƯ THẾ (roll, pitch, yaw, yawspeed) đổi theo xe trong Gazebo
+    [ ] Nhật ký có mốc thời gian tăng dần; giữ 8 dòng gần nhất
+
+AC7 – Xe lái như ô tô
+Bước: xe đứng yên, đã mở khóa; giữ a khoảng 2 s. Sau đó giữ w + a.
+    [ ] Đứng yên giữ a: turn=-1.000 nhưng xe không quay tại chỗ (yawspeed khoảng 0)
+    [ ] Giữ w + a: xe ôm cua
+Bước thêm (xe r1): bấm q; Terminal A "shutdown"; bật make px4_sitl gz_r1_rover; chạy python -m rover r1; bấm r; giữ a.
+    [ ] Dòng đầu có "hồ sơ xe: r1"; giữ a thì xe quay tại chỗ, tốc độ vừa phải (turn tối đa -0.150)
+
+AC5 (b) – Chưa kết nối
+Bước: Terminal A "shutdown", chờ LOST; bấm w.
+    [ ] Nhật ký "bỏ qua phím W: chưa kết nối xe"; dòng GỬI "- (chỉ gửi MANUAL_CONTROL khi CONNECTED)"
+
+Kết thúc: bấm q (hoặc đóng cửa sổ): app thoát, Terminal B không in lỗi.            (US-04 AC3)
+
+BẢNG KẾT QUẢ
+------------
+Phần         | Kết quả (Đạt / Không đạt) | Ghi chú
+-------------+---------------------------+--------
+Hồi quy      |                           |
+AC1          |                           |
+AC2          |                           |
+AC3          |                           |
+AC4          |                           |
+AC5 (a), (b) |                           |
+AC6          |                           |
+AC7          |                           |
+
+Kết luận US-05:
+
+LƯU Ý
+-----
+- PX4 có thể tự khóa lại xe sau khoảng 10 s đã mở khóa mà xe không chạy (tham số COM_DISARM_PRFLT): nhật ký hiện "HEARTBEAT armed 1 -> 0". Đây là hành vi đúng; bấm r để mở khóa lại.
+- Xe ackermann khởi động ở chế độ AUTO.LOITER (custom_mode=0x03040000); bấm r thì app gửi lệnh đổi Manual trước, custom_mode chuyển 0x00010000.
+- Nếu cửa sổ app không phản ứng khi bấm phím: bấm chuột vào cửa sổ app, tắt bộ gõ tiếng Việt.
+- Hướng "rẽ trái / rẽ phải" xét theo góc nhìn từ phía sau xe, nhìn về phía đầu xe.

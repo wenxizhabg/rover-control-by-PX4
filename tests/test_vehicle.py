@@ -1,15 +1,24 @@
-"""Kiểm tra tầng 2 – trạng thái của xe: LinkMonitor (US-02/T1), ArmControl (US-03a/T1) và DriveController (US-03b/T1); thời gian giả lập, không cần mạng hay mô phỏng."""
+"""Kiểm tra tầng 2 – trạng thái của xe: LinkMonitor (US-02), ArmControl (US-03a) và DriveController (US-03b); thời gian giả lập, không cần mạng hay mô phỏng."""
 
-from rover .core .model import Action, ArmAck, LinkState
+import pytest
+
+from rover .core .model import ArmAck, LinkState
 from rover .core .vehicle import (
-    DRIVE_DURATION_S,
-    DRIVE_SPEED,
+    COAST_DECEL_PER_S,
+    ACCEL_PER_S,
+    MAX_THROTTLE,
     LINK_TIMEOUT_S,
-    TURN_SPEED,
+    PROFILES,
     ArmControl,
     DriveController,
     LinkMonitor,
 )
+
+
+def _drive (ctrl: DriveController, seconds: float, throttle_dir: int = 0, steer_dir: int = 0, brake: bool = False) -> None:
+    """Giữ một tổ hợp phím trong seconds giây, mỗi vòng 0.05 s như vòng lặp app thật."""
+    for _ in range (round (seconds / 0.05)):
+        ctrl .update (throttle_dir, steer_dir, brake, 0.05)
 
 
 def test_1_initial_state_is_waiting ():
@@ -142,70 +151,89 @@ def test_11_on_ack_returns_message_for_last_request ():
     assert msg_disarm_accepted == "Xe chấp nhận lệnh khóa"
 
 
-def test_12_drive_controller_initial_state_is_idle ():
-    # Đầu vào: tạo mới DriveController (); kiểm tra tại now = 0.0.
+def test_12_drive_controller_starts_idle ():
+    # Đầu vào: tạo mới DriveController ().
     ctrl = DriveController ()
 
-    # Mong đợi: đứng yên (setpoint = (0.0, 0.0), active_action = None, remaining_s = 0.0) (phục vụ AC1).
-    assert ctrl .setpoint (0.0) == (0.0, 0.0)
-    assert ctrl .active_action (0.0) is None
-    assert ctrl .remaining_s (0.0) == 0.0
+    # Mong đợi: đứng yên (0, 0), không phanh (phục vụ US-03b AC1: mở app xe không tự chạy).
+    assert ctrl .setpoint () == (0.0, 0.0)
+    assert ctrl .braking is False
 
 
-def test_13_drive_forward_for_one_second_then_stops ():
-    # Đầu vào: bắt đầu tiến tại now = 10.0; kiểm tra tại 10.5, 10.99 và đúng mốc 11.0 s.
+def test_13_holding_w_ramps_up_like_a_pedal ():
+    # Đầu vào: giữ W 0.25 s rồi giữ tiếp tới đủ 2 s.
     ctrl = DriveController ()
-    ctrl .start (Action .FORWARD, 10.0)
+    _drive (ctrl, 0.25, throttle_dir = 1)
+    partial = ctrl .setpoint () [0]
+    _drive (ctrl, 1.75, throttle_dir = 1)
 
-    # Mong đợi: trong 1 giây đầu trả mức tiến DRIVE_SPEED; đúng 11.0 s tự dừng (phục vụ AC1).
-    assert ctrl .setpoint (10.5) == (DRIVE_SPEED, 0.0)
-    assert ctrl .setpoint (10.99) == (DRIVE_SPEED, 0.0)
-    assert ctrl .setpoint (11.0) == (0.0, 0.0)
+    # Mong đợi: ga tăng dần như đạp ga (sau 0.25 s mới được 0.2), rồi dừng ở MAX_THROTTLE (phục vụ US-03b AC1: tiến khi giữ W).
+    assert partial == pytest .approx (0.25 * ACCEL_PER_S)
+    assert ctrl .setpoint () [0] == pytest .approx (MAX_THROTTLE)
 
 
-def test_14_drive_backward_and_turn_directions ():
-    # Đầu vào: kiểm tra các hướng lùi (BACKWARD), quay trái (TURN_LEFT), quay phải (TURN_RIGHT) tại now = 0.5.
+def test_14_releasing_w_coasts_down_to_zero ():
+    # Đầu vào: giữ W 2 s cho đạt tối đa, sau đó nhả phím.
     ctrl = DriveController ()
+    _drive (ctrl, 2.0, throttle_dir = 1)
+    _drive (ctrl, 0.2)
+    coasting = ctrl .setpoint () [0]
+    _drive (ctrl, 1.0)
 
-    ctrl .start (Action .BACKWARD, 0.0)
-    assert ctrl .setpoint (0.5) == (-DRIVE_SPEED, 0.0)
-
-    ctrl .start (Action .TURN_LEFT, 0.0)
-    assert ctrl .setpoint (0.5) == (0.0, -TURN_SPEED)
-
-    ctrl .start (Action .TURN_RIGHT, 0.0)
-    # Mong đợi: đúng hướng và dấu quy ước (phục vụ AC2).
-    assert ctrl .setpoint (0.5) == (0.0, TURN_SPEED)
+    # Mong đợi: sau khi nhả ga giảm dần (không về 0 ngay), sau 1.2 s thì về 0 (phục vụ US-03b AC1: nhả phím thì xe dừng).
+    assert coasting == pytest .approx (1.0 - 0.2 * COAST_DECEL_PER_S)
+    assert ctrl .setpoint () == (0.0, 0.0)
 
 
-def test_15_drive_stop_stops_immediately ():
-    # Đầu vào: đang tiến tại now = 0.0 thì gọi stop () ngay; kiểm tra tại now = 0.2.
+def test_15_holding_s_reverses_and_w_plus_a_drives_and_turns ():
+    # Đầu vào: (a) giữ S 2 s; (b) xe mới, giữ W + A 2 s.
+    reverse = DriveController ()
+    _drive (reverse, 2.0, throttle_dir = -1)
+    combo = DriveController ()
+    _drive (combo, 2.0, throttle_dir = 1, steer_dir = -1)
+
+    # Mong đợi: (a) ga âm tới mức tối đa (lùi); (b) vừa tiến vừa rẽ trái cùng lúc (phục vụ US-03b AC2 và phản hồi khách hàng Sprint 03).
+    assert reverse .setpoint () [0] == pytest .approx (-MAX_THROTTLE)
+    assert combo .setpoint () == pytest .approx ((MAX_THROTTLE, -combo .profile .max_steer))
+
+
+def test_16_space_brakes_to_zero_immediately ():
+    # Đầu vào: giữ W + D 2 s, rồi giữ Space một vòng (0.05 s).
     ctrl = DriveController ()
-    ctrl .start (Action .FORWARD, 0.0)
-    ctrl .stop ()
+    _drive (ctrl, 2.0, throttle_dir = 1, steer_dir = 1)
+    ctrl .update (1, 1, True, 0.05)
 
-    # Mong đợi: dừng ngay lập tức, trả (0.0, 0.0) và active_action là None (phục vụ AC3).
-    assert ctrl .setpoint (0.2) == (0.0, 0.0)
-    assert ctrl .active_action (0.2) is None
+    # Mong đợi: ga và lái về 0 ngay trong vòng đó, cờ phanh bật (phục vụ US-03b AC3: dừng ngay).
+    assert ctrl .setpoint () == (0.0, 0.0)
+    assert ctrl .braking is True
 
 
-def test_16_repeated_drive_command_resets_timeout ():
-    # Đầu vào: bấm tiến tại now = 0.0, sau đó 0.8 s bấm tiếp tiến lần nữa; kiểm tra tại 1.5 s và 1.8 s.
+def test_17_pressing_opposite_direction_brakes_before_reversing ():
+    # Đầu vào: giữ W 2 s (hết ga), sau đó giữ S 0.1 s.
     ctrl = DriveController ()
-    ctrl .start (Action .FORWARD, 0.0)
-    ctrl .start (Action .FORWARD, 0.8)
+    _drive (ctrl, 2.0, throttle_dir = 1)
+    _drive (ctrl, 0.1, throttle_dir = -1)
 
-    # Mong đợi: thời gian 1 s được tính lại từ lần bấm cuối; 1.5 s vẫn chạy, 1.8 s mới dừng (phục vụ AC3).
-    assert ctrl .setpoint (1.5) == (DRIVE_SPEED, 0.0)
-    assert ctrl .setpoint (1.8) == (0.0, 0.0)
+    # Mong đợi: ga vẫn dương nhưng giảm nhanh (đang phanh), chưa nhảy sang lùi ngay.
+    assert 0.0 < ctrl .setpoint () [0] < MAX_THROTTLE
 
 
-def test_17_drive_active_action_and_remaining_seconds ():
-    # Đầu vào: bắt đầu quay phải tại now = 2.0; kiểm tra hướng và thời gian còn lại tại now = 2.4 và 3.5.
+def test_18_large_dt_is_clamped ():
+    # Đầu vào: app bị khựng 5 s giữa hai vòng, trong lúc giữ W.
     ctrl = DriveController ()
-    ctrl .start (Action .TURN_RIGHT, 2.0)
+    ctrl .update (1, 0, False, 5.0)
 
-    # Mong đợi: active_action trả TURN_RIGHT; remaining_s trả 0.6 s; sau khi hết giờ trả 0.0 (phục vụ AC1, AC2).
-    assert ctrl .active_action (2.4) == Action .TURN_RIGHT
-    assert abs (ctrl .remaining_s (2.4) - 0.6) < 1e-9
-    assert ctrl .remaining_s (3.5) == 0.0
+    # Mong đợi: ga chỉ tăng như một bước 0.2 s, không nhảy vọt lên tối đa.
+    assert ctrl .setpoint () [0] == pytest .approx (ACCEL_PER_S * 0.2)
+
+
+def test_19_profile_sets_steering_limit ():
+    # Đầu vào: giữ D 2 s với hồ sơ r1 và với hồ sơ ackermann.
+    r1 = DriveController (PROFILES ["r1"])
+    ackermann = DriveController (PROFILES ["ackermann"])
+    _drive (r1, 2.0, steer_dir = 1)
+    _drive (ackermann, 2.0, steer_dir = 1)
+
+    # Mong đợi: mỗi xe dừng ở mức lái tối đa của hồ sơ của nó (r1 0.15, ackermann 1.0, theo số đo trên PX4).
+    assert r1 .setpoint () [1] == pytest .approx (0.15)
+    assert ackermann .setpoint () [1] == pytest .approx (1.0)

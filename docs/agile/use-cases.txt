@@ -1,0 +1,100 @@
+TỔNG HỢP USE CASE – App điều khiển rover PX4 (bản cuối, dùng cho trình bày)
+==========================================================================
+Gom 6 user story (US-01 .. US-05) thành 4 use case theo đúng các khả năng khách hàng yêu cầu.
+Mỗi use case ghi: story gốc, luồng chính, tiêu chí chấp nhận ĐANG ÁP DỤNG (đã gộp các thay đổi qua các sprint), test tự động và kiểm thử chấp nhận.
+Chi tiết từng story: docs/agile/user-stories/US-xx.txt. Sơ đồ: docs/diagrams/use-case/.
+
+Actor chính : Người vận hành (bàn phím + màn hình app)
+Actor phụ   : PX4 SITL (autopilot của xe trong Gazebo), nói chuyện với app bằng MAVLink 2 qua UDP cổng 14540
+Tiền điều kiện chung: mô phỏng đã bật (make px4_sitl gz_rover_ackermann hoặc gz_r1_rover); app chạy bằng python -m rover [ackermann | r1]
+
+
+UC1  QUAN SÁT KẾT NỐI VÀ TRẠNG THÁI XE
+--------------------------------------
+Story gốc  : US-01 (kết nối tới xe), US-04 (khung app), US-02 (trạng thái kết nối liên tục), US-05 AC6 (số liệu thô)
+Luồng chính:
+  1. Người vận hành chạy app; app mở cửa sổ và nghe cổng 14540 (tự kết nối, không cần lệnh riêng).
+  2. PX4 gửi HEARTBEAT khoảng 1 lần / giây cùng các gói telemetry; app bỏ qua gói không phải của xe (QGroundControl).
+  3. App hiện trạng thái kết nối WAITING -> CONNECTED; quá 3 s không có HEARTBEAT thì LOST; có lại thì CONNECTED.
+  4. App in số liệu thô: số gói, các trường HEARTBEAT, vị trí, tư thế; ghi nhật ký khi trạng thái đổi.
+  5. Người vận hành bấm Q (hoặc đóng cửa sổ, Ctrl+C) để thoát.
+Tiêu chí chấp nhận đang áp dụng:
+  - Mở app: cửa sổ có tiêu đề, phần số liệu, nhật ký, dòng nhắc phím (US-04 AC1, đã thay bằng US-05 AC6).
+  - Chưa có xe: WAITING (US-02 AC4). Có xe: CONNECTED, số HEARTBEAT tăng khoảng 1 / giây (US-02 AC1).
+  - Mất xe quá 3 s: LOST (US-02 AC2); có lại: CONNECTED (US-02 AC3).
+  - Số liệu thô HEARTBEAT, LOCAL_POSITION_NED, ATTITUDE đổi theo xe (US-05 AC6).
+  - Q / Ctrl+C / đóng cửa sổ: thoát sạch, không traceback (US-04 AC3).
+Test tự động: test_vehicle.py 1–5 (LinkMonitor); test_mavlink.py 1–8, 16; test_view.py 5, 6, 8; test_app.py first_frame, link_connected_lost_and_reconnected,
+              position_and_attitude_are_shown_raw, press_q_or_close_window, ctrl_c; test_screen.py 2.
+Kiểm thử chấp nhận: US-02, US-04 (Sprint 02, đạt); hồi quy trong docs/acceptance/US-05-acceptance.txt phần 1.
+
+
+UC2  MỞ KHÓA / KHÓA XE
+---------------------
+Story gốc  : US-03a; bổ sung ở US-05 (gửi lệnh đổi Manual trước khi mở khóa)
+Luồng chính:
+  1. Xe CONNECTED, armed=0. Người vận hành bấm R.
+  2. App gửi lệnh đổi chế độ Manual, rồi COMMAND_LONG 400 (param1 = 1); nhật ký ghi lệnh gửi.
+  3. PX4 trả COMMAND_ACK (result = 0 chấp nhận, khác 0 từ chối); nhật ký ghi result.
+  4. HEARTBEAT kế tiếp có cờ armed = 1; nhật ký "HEARTBEAT armed 0 -> 1".
+  5. Bấm F: gửi COMMAND_LONG 400 (param1 = 0), xe khóa.
+Luồng phụ : chưa kết nối mà bấm R / F -> không gửi, nhật ký "Chưa kết nối xe".
+Tiêu chí chấp nhận đang áp dụng: US-03a AC1–AC4 (chữ hiện trên màn hình đổi theo US-05 AC6: ĐÃ MỞ KHÓA -> armed=1, thông báo -> dòng nhật ký).
+Test tự động: test_vehicle.py 6–11 (ArmControl); test_mavlink.py 9–11, 15; test_app.py press_r_when_connected_sends_arm_and_logs_ack,
+              rejected_arm_shows_raw_result, press_r_when_not_connected_does_not_send.
+Kiểm thử chấp nhận: US-03a (Sprint 02, đạt); hồi quy trong US-05-acceptance.txt phần 1.
+
+
+UC3  LÁI XE
+-----------
+Story gốc  : US-03b (lái bằng phím, Sprint 03), thay đổi cách lái ở US-05 (Sprint 04)
+Luồng chính:
+  1. Xe CONNECTED, armed=1. Người vận hành giữ W (tiến) hoặc S (lùi); giữ A / D để rẽ; giữ hai phím để vừa chạy vừa rẽ.
+  2. Mỗi vòng lặp (khoảng 30 lần / giây) app tính mức ga, lái: giữ phím thì tăng dần, nhả thì giảm dần; gửi MANUAL_CONTROL tới PX4.
+  3. PX4 điều khiển động cơ / bánh lái của xe trong Gazebo; vị trí, tư thế trên màn hình đổi theo.
+  4. Giữ Space: ga và lái về 0 ngay (phanh).
+Luồng phụ : xe chưa mở khóa hoặc chưa kết nối mà bấm phím lái -> xe không chạy, nhật ký ghi lý do.
+Tiêu chí chấp nhận đang áp dụng: US-05 AC1, AC2, AC3, AC5, AC7 (thay cho US-03b AC1–AC4).
+Test tự động: test_vehicle.py 12–19 (DriveController); test_mavlink.py 12–14; test_app.py holding_w_..., holding_w_and_a_...,
+              space_brakes_immediately, drive_key_when_disarmed_..., drive_key_when_not_connected_..., losing_link_while_driving_...
+Kiểm thử chấp nhận: docs/acceptance/US-05-acceptance.txt phần 2.
+
+
+UC4  DỪNG KHẨN CẤP
+------------------
+Story gốc  : US-05 AC4
+Luồng chính:
+  1. Xe đang chạy. Người vận hành bấm X.
+  2. App đưa ga, lái về 0 ngay, chốt bộ lái (giữ phím lái cũng không chạy), gửi lệnh khóa xe; nhật ký "DỪNG KHẨN".
+  3. PX4 khóa xe (armed = 0).
+  4. Muốn chạy lại: bấm R (bỏ chốt, mở khóa lại).
+Tiêu chí chấp nhận đang áp dụng: US-05 AC4.
+Test tự động: test_app.py emergency_stop_zeroes_throttle_sends_disarm_and_latches; test_view.py 2.
+Kiểm thử chấp nhận: US-05-acceptance.txt phần 2.
+
+
+QUAN HỆ GIỮA CÁC USE CASE
+-------------------------
+- UC1 luôn chạy nền khi app mở: UC2, UC3, UC4 đều <<include>> "kết nối tới xe" của UC1 (chưa CONNECTED thì không gửi lệnh).
+- UC3 cần UC2 trước (xe phải armed=1 mới lái được).
+- UC4 <<extend>> UC3: chỉ xảy ra trong lúc đang lái.
+
+
+BẢNG TỔNG HỢP STORY
+-------------------
+Story  | Tên                                          | Sprint | Điểm | Use case | Trạng thái
+-------+----------------------------------------------+--------+------+----------+-----------
+US-01  | Bật mô phỏng Gazebo và kết nối đến xe        | S1     |  5   | UC1      | XONG
+US-04  | Khung app điều khiển bằng bàn phím           | S2     |  5   | UC1      | XONG
+US-02  | Thấy tình trạng kết nối với xe liên tục      | S2     |  3   | UC1      | XONG
+US-03a | Mở khóa / khóa xe bằng phím                  | S2     |  3   | UC2      | XONG
+US-03b | Lái xe tiến, lùi, quay bằng phím             | S3     | 10   | UC3      | XONG
+US-05  | Lái như trong game, xem số liệu thô          | S4     |  8   | UC1,3,4  | DANG_LAM (chờ kiểm thử chấp nhận)
+US-06  | Tỷ lệ gói tin bị rớt                         | –      |  –   | UC1      | MOI
+
+Số test tự động hiện tại: 67 (pytest), chia theo tầng:
+  tầng 1 app.py     : tests/test_app.py      17 test
+  tầng 2 core/      : tests/test_vehicle.py  19 test, tests/test_view.py 8 test
+  tầng 4 drivers/   : tests/test_mavlink.py  16 test, tests/test_screen.py 5 test
+  môi trường        : tests/test_setup.py     2 test (import được rover, pymavlink)
+  (tầng 3 hal.py chỉ có interface, kiểm gián tiếp qua bản giả lập trong tests/fakes.py)

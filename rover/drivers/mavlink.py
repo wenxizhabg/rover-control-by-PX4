@@ -1,4 +1,4 @@
-"""Tầng 4 – driver MAVLink qua UDP (hiện thực VehicleLink): giải mã HEARTBEAT, COMMAND_ACK của xe; gửi lệnh mở / khóa, lệnh lái và lệnh đổi sang chế độ Manual."""
+"""Tầng 4 – driver MAVLink qua UDP (hiện thực VehicleLink): giải mã HEARTBEAT, COMMAND_ACK, LOCAL_POSITION_NED, ATTITUDE của xe; gửi lệnh mở / khóa, lệnh lái và lệnh đổi sang chế độ Manual."""
 
 import os
 
@@ -10,7 +10,7 @@ from pymavlink import mavutil
 # Bộ định nghĩa MAVLink 2, tập message chung "common"; dùng để lấy các hằng số (ví dụ MAV_AUTOPILOT_INVALID) và bảng tra số -> tên.
 from pymavlink .dialects .v20 import common as mavlink
 
-from rover .core .model import ArmAck, Heartbeat, VehicleEvent, VehicleInfo
+from rover .core .model import ArmAck, Attitude, Heartbeat, LocalPosition, VehicleEvent, VehicleInfo
 
 # Địa chỉ mặc định: nghe (udpin) trên mọi địa chỉ của máy, cổng 14540, là cổng PX4 SITL gửi MAVLink cho ứng dụng (instance mode Onboard).
 DEFAULT_URL = "udpin:0.0.0.0:14540"
@@ -59,6 +59,8 @@ class MavlinkVehicleLink:
         # Ghi nhớ xe thấy gần nhất để gửi lệnh mở / khóa đúng xe.
         self .last_system_id: int | None = None
         self .last_component_id: int | None = None
+        # Tổng số gói MAVLink đã nhận (mọi loại, mọi nguồn), để màn hình cho thấy cổng có dữ liệu tới hay không.
+        self .packets_received: int = 0
 
     def poll (self) -> list [VehicleEvent]:
         """Đọc mọi gói đang chờ trong bộ đệm UDP, không chờ gói mới; trả các gói hợp lệ của xe."""
@@ -69,6 +71,7 @@ class MavlinkVehicleLink:
             if msg is None:
                 break
 
+            self .packets_received += 1
             msg_type = msg .get_type ()
             if msg_type == "HEARTBEAT":
                 info = parse_heartbeat (msg)
@@ -77,12 +80,24 @@ class MavlinkVehicleLink:
                     self .last_system_id = info .system_id
                     self .last_component_id = info .component_id
                     armed = bool (msg .base_mode & mavlink .MAV_MODE_FLAG_SAFETY_ARMED)
-                    events .append (Heartbeat (info = info, armed = armed))
+                    events .append (
+                        Heartbeat (
+                            info = info,
+                            armed = armed,
+                            base_mode = msg .base_mode,
+                            custom_mode = msg .custom_mode,
+                            system_status = msg .system_status,
+                        )
+                    )
             elif msg_type == "COMMAND_ACK":
                 # Chỉ chuyển đổi phản hồi của lệnh mở / khóa (MAV_CMD_COMPONENT_ARM_DISARM = 400); bỏ qua ACK lệnh khác.
                 if msg .command == mavlink .MAV_CMD_COMPONENT_ARM_DISARM:
                     accepted = msg .result == mavlink .MAV_RESULT_ACCEPTED
-                    events .append (ArmAck (accepted = accepted))
+                    events .append (ArmAck (accepted = accepted, result = msg .result))
+            elif msg_type == "LOCAL_POSITION_NED":
+                events .append (LocalPosition (x = msg .x, y = msg .y, z = msg .z, vx = msg .vx, vy = msg .vy, vz = msg .vz))
+            elif msg_type == "ATTITUDE":
+                events .append (Attitude (roll = msg .roll, pitch = msg .pitch, yaw = msg .yaw, yawspeed = msg .yawspeed))
 
         return events
 
