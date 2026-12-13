@@ -1,11 +1,45 @@
 SƠ ĐỒ TUẦN TỰ – MỞ KHÓA, LÁI, DỪNG KHẨN
 ======================================
 File nguồn : docs/diagrams/sequence/sequence.mmd (Mermaid sequenceDiagram)
-File ảnh   : docs/diagrams/sequence/sequence.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
+File ảnh   : docs/diagrams/sequence/sequence.svg (xuất từ file nguồn)
 Phiên bản  : Sprint 4, khớp code commit 78c7206. Thay cho sequence-arm và sequence-drive của Sprint 3.
 
-NGUỒN CỦA TỪNG BƯỚC (số theo số thứ tự trên sơ đồ)
--------------------------------------------------
+1. SƠ ĐỒ NÀY NÓI GÌ
+-------------------
+Thứ tự các lời gọi hàm và gói MAVLink giữa người dùng, app và PX4 trong đúng kịch bản demo:
+bấm R để mở khóa, giữ W để chạy, bấm X để dừng khẩn.
+
+2. CÁCH ĐỌC
+-----------
+- Mỗi cột là một thành phần: người vận hành, cửa sổ (PygameScreen), vòng lặp app (RoverApp),
+  driver MAVLink (MavlinkVehicleLink), PX4 SITL.
+- Thời gian chạy từ trên xuống. Số ở đầu mũi tên là thứ tự.
+- Mũi tên liền: gọi hàm hoặc gửi gói. Mũi tên đứt: dữ liệu trả về. Mũi tên quay về chính RoverApp: xử lý bên trong app.
+- Khung "loop": các bước lặp lại mỗi vòng, chừng nào còn giữ W.
+
+3. DIỄN GIẢI
+------------
+Bước 1–9, mở khóa:
+  Bấm R. App gửi lệnh đổi chế độ Manual (COMMAND_LONG 176) rồi lệnh mở khóa (COMMAND_LONG 400, param1 = 1).
+  PX4 trả COMMAND_ACK (result = 0 là chấp nhận) và HEARTBEAT kế tiếp có armed = 1.
+  App đọc hai gói này ở vòng sau và ghi vào nhật ký trên màn hình.
+Bước 10–12, bấm W lần đầu:
+  App gửi lại lệnh đổi Manual để xe thoát chế độ Hold và nhận lệnh lái (kết quả spike US-03b/T0 Q2, comment trong _handle_key).
+Bước 13–19, giữ W:
+  Mỗi vòng, app tăng dần mức ga và gửi MANUAL_CONTROL. PX4 lái xe trong Gazebo và gửi về vị trí, tư thế;
+  app in các số đó ra màn hình.
+Bước 20–25, bấm X:
+  Ga, lái về 0 ngay, bộ lái bị chốt (giữ W cũng không chạy) và app gửi lệnh khóa (param1 = 0).
+  Muốn chạy lại phải bấm R.
+
+4. Ý NGHĨA VỚI DỰ ÁN
+--------------------
+- PX4 là bên quyết định: app gửi lệnh, PX4 trả lời chấp nhận hay từ chối; app chỉ hiện đúng câu trả lời đó (result).
+- App không đứng chờ câu trả lời: kết quả tới ở vòng sau qua poll(), nên màn hình không bị treo.
+- Gửi đổi Manual ngay trước lệnh mở khóa là để sửa lỗi B03: xe không chạy khi bấm W quá sớm (docs/agile/bug-log.txt).
+
+5. NGUỒN
+--------
 1–2    bấm R, read_input            | rover/drivers/screen.py PygameScreen.read_input; rover/core/view.py KEY_BINDINGS
 3–6    đổi Manual rồi mở khóa       | rover/app.py RoverApp._request_arm; rover/drivers/mavlink.py send_manual_mode, send_arm
 7–9    ACK, HEARTBEAT, nhật ký      | rover/drivers/mavlink.py poll; rover/app.py RoverApp._on_event (chữ nhật ký đúng như code)
@@ -13,8 +47,5 @@ NGUỒN CỦA TỪNG BƯỚC (số theo số thứ tự trên sơ đồ)
 13–19  vòng giữ W                   | rover/app.py RoverApp.step bước 3; rover/core/vehicle.py DriveController.update;
                                       rover/drivers/mavlink.py send_drive (MANUAL_CONTROL), poll (LOCAL_POSITION_NED, ATTITUDE)
 20–25  bấm X                        | rover/app.py RoverApp._handle_key (nhánh EMERGENCY_STOP) và _request_arm
-
-GHI CHÚ
--------
-- PX4 cũng trả COMMAND_ACK cho lệnh 176; driver bỏ qua ACK này (rover/drivers/mavlink.py poll chỉ nhận ACK của lệnh 400), nên không vẽ.
-- Ký hiệu: mũi tên liền = gọi hàm / gửi gói; mũi tên đứt = dữ liệu trả về; A->>A = xử lý bên trong RoverApp.
+Lỗi B03                             | docs/agile/bug-log.txt
+Không vẽ ACK của lệnh 176           | rover/drivers/mavlink.py poll chỉ chuyển ACK của lệnh 400, bỏ qua ACK khác

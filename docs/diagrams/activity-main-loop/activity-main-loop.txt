@@ -1,13 +1,46 @@
 SƠ ĐỒ HOẠT ĐỘNG – MỘT VÒNG LẶP CHÍNH (RoverApp.step)
 ===================================================
 File nguồn : docs/diagrams/activity-main-loop/activity-main-loop.mmd (Mermaid flowchart)
-File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
+File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (xuất từ file nguồn)
 Phiên bản  : Sprint 4, khớp code commit 78c7206.
 
-NGUỒN CỦA TỪNG KHỐI
+1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-Khối trên sơ đồ                         | Lấy từ
-----------------------------------------+-------------------------------------------------------------
+App làm gì trong mỗi vòng lặp. App chạy lặp lại vòng này khoảng 30 lần / giây, từ lúc mở tới lúc thoát;
+mọi việc (nhận gói từ xe, đọc phím, gửi lệnh, vẽ màn hình) đều xảy ra trong vòng này.
+
+2. CÁCH ĐỌC
+-----------
+- Hình bo tròn hai đầu: bắt đầu / kết thúc.
+- Hình chữ nhật: một việc app làm.
+- Hình thoi: câu hỏi; đi theo nhánh "có" hoặc "không".
+- Mũi tên: thứ tự làm. Mũi tên từ khối cuối quay lên đầu: sang vòng kế.
+
+3. DIỄN GIẢI
+------------
+1. Đọc mọi gói MAVLink đang chờ, không đứng đợi gói mới: HEARTBEAT, COMMAND_ACK, LOCAL_POSITION_NED, ATTITUDE.
+2. Tính trạng thái kết nối: chưa có HEARTBEAT là WAITING; quá 3 s không có là LOST; còn lại CONNECTED.
+3. Chờ cho đủ nhịp 30 vòng / giây rồi đọc bàn phím. Phím ĐANG GIỮ (W, A, S, D, Space) dùng để lái;
+   phím VỪA BẤM (R, F, X, Q, và lần nhấn xuống của W / S / A / D) là lệnh một lần.
+4. Người dùng đóng cửa sổ thì thoát.
+5. Xử lý lần lượt từng phím vừa bấm: R gửi đổi Manual rồi mở khóa; F khóa; X dừng khẩn (ga về 0, chốt bộ lái, gửi khóa);
+   W / S / A / D: lái được thì gửi đổi Manual, chưa lái được thì ghi lý do vào nhật ký. Gặp Q thì thoát.
+6. Lái được (CONNECTED, xe đã mở khóa, không đang dừng khẩn): ga, lái tăng / giảm dần theo phím đang giữ.
+   Không lái được: ga, lái = 0.
+7. Đang CONNECTED thì gửi MANUAL_CONTROL với mức ga, lái vừa tính, kể cả khi bằng 0.
+8. Dựng các dòng chữ số liệu thô, nhật ký rồi vẽ lên cửa sổ; quay lại bước 1.
+
+4. Ý NGHĨA VỚI DỰ ÁN
+--------------------
+- Không bước nào đứng chờ xe trả lời: gửi lệnh xong là vẽ tiếp, câu trả lời của PX4 được đọc ở bước 1 của vòng sau.
+  Nhờ vậy cửa sổ không bị treo khi mất kết nối.
+- Lệnh lái được gửi đều đặn mỗi vòng vì PX4 cần dòng MANUAL_CONTROL liên tục; ngừng quá 0.5 s thì PX4 coi là mất
+  tay điều khiển.
+- Cả vòng lặp nằm trong một hàm step(). Test tự động gọi step() với bàn phím, đồng hồ và xe giả lập (tests/fakes.py)
+  để kiểm tra toàn bộ luồng mà không cần PX4 hay cửa sổ thật.
+
+5. NGUỒN
+--------
 Đọc mọi gói đang chờ từ xe              | rover/app.py RoverApp.step (bước 1); rover/drivers/mavlink.py MavlinkVehicleLink.poll
 Tính trạng thái kết nối                 | rover/core/vehicle.py LinkMonitor.state (LINK_TIMEOUT_S = 3.0)
 Chờ tới nhịp 30 FPS, đọc bàn phím       | rover/drivers/screen.py FPS = 30, PygameScreen.read_input
@@ -15,10 +48,7 @@ Chờ tới nhịp 30 FPS, đọc bàn phím       | rover/drivers/screen.py FPS
 Xử lý lần lượt phím vừa bấm, Có Q?      | rover/app.py RoverApp._handle_key, _request_arm
 CONNECTED, armed=1, không dừng khẩn?    | rover/app.py RoverApp._can_drive
 DriveController.update / stop           | rover/core/vehicle.py DriveController
-CONNECTED? -> send_drive (MANUAL_CONTROL)| rover/app.py step; rover/drivers/mavlink.py send_drive
+CONNECTED? -> send_drive                | rover/app.py step; rover/drivers/mavlink.py send_drive
 render() rồi draw()                     | rover/core/view.py render; rover/drivers/screen.py PygameScreen.draw
-
-GHI CHÚ
--------
-- Khi CONNECTED, app gửi MANUAL_CONTROL mỗi vòng, kể cả lúc ga, lái = 0. PX4 cần dòng lệnh liên tục;
-  ngừng quá 0.5 s thì PX4 coi là mất tay điều khiển (nguồn: comment trong rover/app.py step, kết quả spike US-03b/T0).
+PX4 cần MANUAL_CONTROL liên tục, 0.5 s  | comment trong rover/app.py step; kết quả spike US-03b/T0 (docs/agile/user-stories/US-03b.txt mục 5)
+Test gọi step() với bản giả lập         | tests/test_app.py, tests/fakes.py

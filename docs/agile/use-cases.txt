@@ -73,11 +73,12 @@ Test tự động: test_app.py emergency_stop_zeroes_throttle_sends_disarm_and_l
 Kiểm thử chấp nhận: US-05-acceptance.txt phần 2.
 
 
-QUAN HỆ GIỮA CÁC USE CASE
--------------------------
-- UC1 luôn chạy nền khi app mở: UC2, UC3, UC4 đều <<include>> "kết nối tới xe" của UC1 (chưa CONNECTED thì không gửi lệnh).
-- UC3 cần UC2 trước (xe phải armed=1 mới lái được).
-- UC4 <<extend>> UC3: chỉ xảy ra trong lúc đang lái.
+ĐIỀU KIỆN TRƯỚC GIỮA CÁC USE CASE
+---------------------------------
+Các use case không gọi nhau (không có «include», «extend»); chỉ có điều kiện trước:
+- UC2, UC3 chỉ gửi lệnh khi UC1 báo CONNECTED (rover/core/vehicle.py ArmControl.request, rover/app.py _can_drive).
+- UC3 cần xe đã mở khóa ở UC2 (armed=1).
+- UC4 dùng được lúc nào cũng được: app luôn đưa ga về 0 và chốt bộ lái; lệnh khóa chỉ gửi khi đang CONNECTED.
 
 
 BẢNG TỔNG HỢP STORY

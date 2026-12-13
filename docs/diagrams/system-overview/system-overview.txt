@@ -1,19 +1,58 @@
 TỔNG QUAN HỆ THỐNG – CHÚ THÍCH
 =============================
 File nguồn : docs/diagrams/system-overview/system-overview.mmd
-File ảnh   : docs/diagrams/system-overview/system-overview.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
-Phiên bản  : Sprint 4. Chi tiết các lớp: docs/diagrams/class/; các bước trao đổi: docs/diagrams/sequence/.
+File ảnh   : docs/diagrams/system-overview/system-overview.svg (xuất từ file nguồn)
+Phiên bản  : Sprint 4.
 
-Khối xanh là phần nhóm viết; khối vàng là người dùng và phần có sẵn.
-
-NGUỒN CỦA TỪNG PHẦN
+1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-Người vận hành <-> App      | phím: rover/core/view.py KEY_BINDINGS, KEY_HINT; rover/drivers/screen.py HELD_KEYS
-App rover (python -m rover) | rover/__main__.py; cách chạy trong README mục chạy app
-PX4 SITL + Gazebo           | lệnh make px4_sitl gz_rover_ackermann trong README; xe khác: gz_r1_rover (rover/core/vehicle.py PROFILES)
-UDP 14540                   | rover/drivers/mavlink.py DEFAULT_URL = "udpin:0.0.0.0:14540"
-gửi COMMAND_LONG 176        | rover/drivers/mavlink.py send_manual_mode (đổi chế độ Manual)
-gửi COMMAND_LONG 400        | rover/drivers/mavlink.py send_arm (mở / khóa)
-gửi MANUAL_CONTROL          | rover/drivers/mavlink.py send_drive
-nhận HEARTBEAT, COMMAND_ACK,| rover/drivers/mavlink.py poll (các gói khác bị bỏ qua)
-LOCAL_POSITION_NED, ATTITUDE|
+Bức tranh lớn của hệ thống: có những phần nào, phần nào nhóm viết, các phần nói chuyện với nhau bằng gì.
+
+2. CÁCH ĐỌC
+-----------
+- Khối xanh: phần nhóm viết (App rover). Khối vàng: người dùng và phần mềm có sẵn.
+- Mũi tên hai đầu: dữ liệu đi cả hai chiều. Chữ trên mũi tên: đi bằng đường nào và mang nội dung gì.
+
+3. DIỄN GIẢI
+------------
+Người vận hành <-> App rover
+- Người vận hành giữ W / S / A / D để lái, Space phanh; bấm R mở khóa, F khóa, X dừng khẩn, Q thoát.
+- Cửa sổ app in số liệu thô nhận từ xe, phím đang giữ, lệnh lái đang gửi và nhật ký lệnh đã gửi / nhận.
+
+App rover <-> PX4 SITL + Gazebo
+- PX4 là phần mềm autopilot cho xe tự hành; MAVLink là giao thức gói tin PX4 dùng để nói chuyện với ứng dụng bên ngoài.
+- App nghe gói MAVLink 2 ở cổng UDP 14540, chạy trên cùng một máy với mô phỏng.
+- App gửi:
+    COMMAND_LONG 176  đổi xe sang chế độ Manual (lái tay)
+    COMMAND_LONG 400  mở khóa (param1 = 1) / khóa (param1 = 0)
+    MANUAL_CONTROL    mức ga và mức lái, gửi mỗi vòng lặp (khoảng 30 lần / giây) khi đang kết nối
+- App nhận:
+    HEARTBEAT           xe còn sống, có cờ armed (đã mở khóa hay chưa)
+    COMMAND_ACK         PX4 chấp nhận hay từ chối lệnh mở / khóa
+    LOCAL_POSITION_NED  vị trí, vận tốc của xe
+    ATTITUDE            góc nghiêng, hướng của xe
+
+PX4 SITL + Gazebo
+- PX4 SITL (Software In The Loop) chạy phần mềm PX4 trên máy tính thay vì trên mạch của xe thật; Gazebo mô phỏng xe
+  và môi trường. Cả hai được bật bằng một lệnh: make px4_sitl gz_rover_ackermann (xe lái bánh trước kiểu ô tô).
+- Có thể dùng xe khác: make px4_sitl gz_r1_rover, rồi chạy app bằng python -m rover r1.
+
+4. Ý NGHĨA VỚI DỰ ÁN
+--------------------
+- App chỉ nói chuyện với PX4 qua MAVLink, không gọi trực tiếp vào Gazebo. Mục tiêu dự án là điều khiển xe thật qua
+  Wi-Fi; khi đó về nguyên tắc chỉ đổi địa chỉ UDP mà app nghe (tham số url của MavlinkVehicleLink). Nhóm chưa thử
+  với xe thật.
+- Chi tiết bên trong App rover: docs/diagrams/class/. Thứ tự các gói khi mở khóa, lái, dừng khẩn: docs/diagrams/sequence/.
+
+5. NGUỒN
+--------
+Phím                        | rover/core/view.py KEY_BINDINGS, KEY_HINT; rover/drivers/screen.py HELD_KEYS
+App rover (python -m rover) | rover/__main__.py; README mục chạy app
+Lệnh bật mô phỏng, xe r1    | README; rover/core/vehicle.py PROFILES
+PX4, MAVLink, SITL, Gazebo  | tài liệu PX4: https://docs.px4.io/main/en/simulation/
+Mục tiêu điều khiển qua Wi-Fi | README mục Mục tiêu dự án
+UDP 14540, tham số url      | rover/drivers/mavlink.py DEFAULT_URL = "udpin:0.0.0.0:14540", MavlinkVehicleLink.__init__
+COMMAND_LONG 176            | rover/drivers/mavlink.py send_manual_mode
+COMMAND_LONG 400            | rover/drivers/mavlink.py send_arm
+MANUAL_CONTROL, 30 lần/giây | rover/drivers/mavlink.py send_drive; rover/app.py step; rover/drivers/screen.py FPS = 30
+Các gói nhận về             | rover/drivers/mavlink.py poll (gói khác bị bỏ qua); rover/core/model.py

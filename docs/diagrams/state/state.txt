@@ -1,17 +1,47 @@
 SƠ ĐỒ TRẠNG THÁI – KẾT NỐI VÀ LÁI XE
 ===================================
 File nguồn : docs/diagrams/state/state.mmd (Mermaid stateDiagram-v2)
-File ảnh   : docs/diagrams/state/state.svg (mở file nguồn bằng extension Mermaid Preview \& Live Editor (VS Code) rồi xuất SVG)
+File ảnh   : docs/diagrams/state/state.svg (xuất từ file nguồn)
 Phiên bản  : Sprint 4, khớp code commit 78c7206.
 
-1. KẾT NỐI – nguồn: rover/core/vehicle.py LinkMonitor.state, LINK_TIMEOUT_S = 3.0; rover/core/model.py LinkState
-   WAITING   : chưa nhận HEARTBEAT nào.
-   CONNECTED : HEARTBEAT gần nhất cách đây không quá 3 s.
-   LOST      : quá 3 s không có HEARTBEAT.
+1. SƠ ĐỒ NÀY NÓI GÌ
+-------------------
+App có thể ở những trạng thái nào và chuyển giữa chúng khi nào. Có hai phần độc lập:
+(1) kết nối với xe, (2) có được phép lái hay không.
 
-2. LÁI XE – nguồn: rover/app.py RoverApp._can_drive, _handle_key, step (bước 3)
-   Trạng thái suy ra từ 3 điều kiện trong _can_drive: kết nối CONNECTED, armed (ArmControl.armed), cờ _emergency.
-   LÁI ĐƯỢC         : CONNECTED, armed=1, không dừng khẩn -> DriveController.update theo phím giữ.
-   KHÔNG LÁI ĐƯỢC   : thiếu CONNECTED hoặc armed=1 -> DriveController.stop.
-   DỪNG KHẨN        : bấm X đặt _emergency = True, gọi stop và gửi lệnh khóa (_handle_key nhánh EMERGENCY_STOP).
-   Bấm R            : đặt _emergency = False rồi gửi lệnh mở khóa (_handle_key nhánh ARM); lái được hay không tùy armed.
+2. CÁCH ĐỌC
+-----------
+- Chấm đen: trạng thái lúc mở app.
+- Khối bo góc: một trạng thái.
+- Mũi tên: chuyển trạng thái; chữ trên mũi tên là điều kiện hoặc phím làm nó chuyển.
+
+3. DIỄN GIẢI
+------------
+Phần 1 – Kết nối:
+  WAITING   : mới mở app, chưa nhận HEARTBEAT nào.
+  CONNECTED : HEARTBEAT gần nhất cách đây không quá 3 s (PX4 gửi khoảng 1 lần / giây).
+  LOST      : quá 3 s không có HEARTBEAT, ví dụ tắt mô phỏng. Có HEARTBEAT lại thì về CONNECTED, không cần mở lại app.
+
+Phần 2 – Lái xe:
+  KHÔNG LÁI ĐƯỢC : chưa CONNECTED hoặc xe chưa mở khóa. Phím lái bị bỏ qua, nhật ký ghi lý do; ga, lái = 0.
+  LÁI ĐƯỢC       : CONNECTED và xe đã mở khóa. Giữ W / S thì ga tăng dần, nhả thì giảm dần; A / D tương tự cho lái;
+                   Space đưa về 0 ngay.
+  DỪNG KHẨN      : sau khi bấm X, từ bất kỳ trạng thái nào. Ga, lái = 0, app gửi lệnh khóa; giữ phím lái cũng không chạy.
+                   Chỉ bấm R mới bỏ chốt. Sau đó lái được ngay nếu xe đang CONNECTED và đã mở khóa,
+                   không thì về KHÔNG LÁI ĐƯỢC chờ mở khóa.
+
+4. Ý NGHĨA VỚI DỰ ÁN
+--------------------
+- An toàn: chỉ ở trạng thái LÁI ĐƯỢC thì mức ga mới khác 0. Mất kết nối hay xe bị khóa đều tự đưa ga về 0.
+- Dừng khẩn là chốt: xe không tự chạy lại dù người lái vẫn đang giữ W. Đây là lỗi B04 đã sửa.
+- Trạng thái kết nối là điều kiện của mọi lệnh gửi đi (xem điều kiện trước trong docs/diagrams/use-case/use-case.txt).
+
+5. NGUỒN
+--------
+WAITING / CONNECTED / LOST, ngưỡng 3 s | rover/core/vehicle.py LinkMonitor.state, LINK_TIMEOUT_S = 3.0; rover/core/model.py LinkState
+HEARTBEAT khoảng 1 lần / giây         | US-02 AC1 (docs/agile/use-cases.txt UC1)
+Ba trạng thái lái                      | rover/app.py RoverApp._can_drive (CONNECTED, ArmControl.armed, cờ _emergency)
+Ga, lái tăng / giảm dần; Space         | rover/core/vehicle.py DriveController.update
+Bấm X                                  | rover/app.py _handle_key nhánh EMERGENCY_STOP
+Bấm R bỏ chốt                          | rover/app.py _handle_key nhánh ARM (_emergency = False)
+Lỗi B04                                | docs/agile/bug-log.txt

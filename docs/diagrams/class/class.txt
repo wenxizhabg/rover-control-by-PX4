@@ -1,11 +1,23 @@
 SƠ ĐỒ LỚP – KIẾN TRÚC PHẦN MỀM VÀ ĐỊNH NGHĨA API (SPRINT 4, BẢN CUỐI)
 ====================================================================
 File nguồn : docs/diagrams/class/class.mmd (Mermaid classDiagram, sửa sơ đồ ở file này)
-File ảnh   : docs/diagrams/class/class.svg (mở file nguồn bằng extension Mermaid Preview & Live Editor (VS Code) rồi xuất SVG)
+File ảnh   : docs/diagrams/class/class.svg (xuất từ file nguồn)
 Phiên bản  : Sprint 4 (S04/DOC), khớp code commit 78c7206. Phủ US-01 .. US-05.
              Lịch sử: Sprint 2 (hợp đồng API đầu tiên), S03/REFACTOR (4 tầng), S03/DIAG-2 (thêm lái 1 s, MessageBoard),
              Sprint 4 (cửa sổ pygame thay curses, lái giữ phím, số liệu thô, hồ sơ xe; bỏ MessageBoard, phím H, lái 1 s).
 Sơ đồ liên quan: một vòng lặp RoverApp .step () ở docs/diagrams/activity-main-loop/.
+
+0. SƠ ĐỒ NÀY NÓI GÌ
+-------------------
+Code của app gồm những lớp nào, xếp vào 4 tầng ra sao, lớp nào tạo / dùng lớp nào.
+Cách đọc nhanh: mỗi khung lớn là một tầng (Tang1_app trên cùng .. Tang4_drivers dưới cùng); mỗi ô là một lớp, liệt kê
+các hàm chính; ký hiệu mũi tên ở mục 2.
+Ý nghĩa với dự án:
+- Phần xử lý (tầng 2) không biết gì về pymavlink hay pygame, nên test được mà không cần PX4 hay cửa sổ thật
+  (tests/fakes.py thay tầng 4 bằng bản giả lập).
+- Muốn đổi cách giao tiếp hoặc giao diện (ví dụ cửa sổ curses -> pygame ở Sprint 4) chỉ viết lại driver ở tầng 4,
+  giữ nguyên tầng 1, 2.
+- Mục 4 là chữ ký hàm đầy đủ, lấy đúng từ code; mỗi mục ghi tên file nguồn.
 
 1. QUY ƯỚC
 ----------
