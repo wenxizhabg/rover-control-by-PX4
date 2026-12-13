@@ -29,7 +29,7 @@ US-05/T2     | Hoàng   | DriveController giữ phím (ga, lái, phanh)         
 US-05/T3     | Hoàng   | Nối bộ lái, dừng khẩn vào app                           | có (7 test)        | T1, T2         | DONE       | 78c7206
 US-05/T4     | Hoàng   | Số liệu thô: telemetry, EventLog, render                | có (10 test)       | T1             | DONE       | 78c7206
 US-05/T5     | Hoàng   | Hồ sơ xe ackermann / r1, đo trên PX4                    | có (2 test)        | T2             | DONE       | 78c7206
-S04/DOC      | Hoàng   | Story, use case, sơ đồ, bug-log, kiểm thử chấp nhận    | không              | T1–T5          | DONE       | (commit tài liệu)
+S04/DOC      | Hoàng   | Story, use case, sơ đồ, bug-log, kiểm thử chấp nhận    | không              | T1–T5          | DONE       | 7edab20
 US-05/T6     | cả nhóm | Kiểm hồi quy + kiểm thử chấp nhận US-05                 | không              | S04/DOC        | TODO       |
 
 Ghi chú: T1–T5 một người làm liền nhau trên nhánh s04/ui-pygame nên nằm chung một commit.
