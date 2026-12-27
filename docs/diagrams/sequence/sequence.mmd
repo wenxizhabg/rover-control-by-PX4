@@ -1,0 +1,73 @@
+---
+# Chuẩn chung cho slide (xem docs/diagrams/README.txt): chữ 20 px, phông Arial, nhãn dạng SVG thuần, không co giãn.
+config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+  themeVariables:
+    fontFamily: Arial, Liberation Sans, sans-serif
+    fontSize: 20px
+  flowchart:
+    subGraphTitleMargin:
+      top: 0
+      bottom: 15
+    htmlLabels: false
+    useMaxWidth: false
+    curve: rounded
+    wrappingWidth: 600
+    nodeSpacing: 30
+    rankSpacing: 30
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    actorMargin: 30
+    actorFontSize: 20
+    messageFontSize: 20
+    noteFontSize: 20
+    actorFontFamily: Arial, Liberation Sans, sans-serif
+    messageFontFamily: Arial, Liberation Sans, sans-serif
+    noteFontFamily: Arial, Liberation Sans, sans-serif
+  state:
+    useMaxWidth: false
+    nodeSpacing: 30
+    rankSpacing: 30
+  class:
+    useMaxWidth: false
+    hideEmptyMembersBox: true
+---
+sequenceDiagram
+    autonumber
+    participant U as Người vận hành
+    participant A as App rover
+    participant P as PX4 SITL
+
+    Note over U,P: Mỗi vòng khi CONNECTED: App gửi MANUAL_CONTROL
+
+    Note over U,P: Mở khóa
+    U->>A: bấm R
+    A->>P: COMMAND_LONG 176 (Manual)
+    A->>P: COMMAND_LONG 400 (mở khóa)
+    P-->>A: COMMAND_ACK 176 (App bỏ qua)
+    P-->>A: COMMAND_ACK 400 result=0
+    P-->>A: HEARTBEAT armed=1
+    A-->>U: nhật ký
+
+    Note over U,P: Lái
+    U->>A: nhấn W
+    A->>P: COMMAND_LONG 176 (Manual, thoát Hold)
+    P-->>A: COMMAND_ACK 176 (App bỏ qua)
+    loop ~30 lần/giây khi còn giữ W
+        A->>P: MANUAL_CONTROL (ga tăng dần)
+        P-->>A: vị trí, tư thế
+        A-->>U: số liệu mới
+    end
+
+    Note over U,P: Dừng khẩn
+    U->>A: bấm X
+    Note over A: ga, lái = 0<br/>chốt bộ lái
+    A->>P: COMMAND_LONG 400 (khóa)
+    A-->>U: nhật ký: DỪNG KHẨN
+    P-->>A: COMMAND_ACK 400 result=0
+    P-->>A: HEARTBEAT armed=0
+    A-->>U: nhật ký

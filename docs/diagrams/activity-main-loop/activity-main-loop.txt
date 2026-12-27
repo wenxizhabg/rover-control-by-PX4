@@ -1,7 +1,7 @@
 SƠ ĐỒ HOẠT ĐỘNG – MỘT VÒNG LẶP CHÍNH (RoverApp.step)
 ===================================================
 File nguồn : docs/diagrams/activity-main-loop/activity-main-loop.mmd (Mermaid flowchart)
-File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (xuất từ file nguồn)
+File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (Hình 5.3 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
 Phiên bản  : Sprint 4, khớp code commit 78c7206.
 
 1. SƠ ĐỒ NÀY NÓI GÌ

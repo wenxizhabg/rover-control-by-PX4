@@ -50,7 +50,7 @@ stateDiagram-v2
         READY: LÁI ĐƯỢC
         ESTOP: DỪNG KHẨN
 
-        LOCKED --> READY: CONNECTED<br/>và armed=1
+        LOCKED --> READY: CONNECTED và armed=1
         READY --> LOCKED: armed=0 hoặc<br/>mất kết nối
         READY --> ESTOP: X
         LOCKED --> ESTOP: X

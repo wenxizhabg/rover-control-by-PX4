@@ -1,7 +1,7 @@
 TỔNG QUAN HỆ THỐNG – CHÚ THÍCH
 =============================
 File nguồn : docs/diagrams/system-overview/system-overview.mmd
-File ảnh   : docs/diagrams/system-overview/system-overview.svg (xuất từ file nguồn)
+File ảnh   : docs/diagrams/system-overview/system-overview.svg (Hình 5.1 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
 Phiên bản  : Sprint 4.
 
 1. SƠ ĐỒ NÀY NÓI GÌ

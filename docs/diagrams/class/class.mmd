@@ -39,7 +39,7 @@ config:
 classDiagram
     direction TB
 
-    namespace Tang2_core {
+    namespace Tang2_core["Tầng 2: core"] {
         class LinkMonitor
         class ArmControl
         class DriveController
@@ -51,7 +51,7 @@ classDiagram
 
     class RoverApp
 
-    namespace Tang3_hal {
+    namespace Tang3_hal["Tầng 3: hal"] {
         class VehicleLink {
             <<interface>>
             +poll()
@@ -70,7 +70,7 @@ classDiagram
         }
     }
 
-    namespace Tang4_drivers {
+    namespace Tang4_drivers["Tầng 4: drivers"] {
         class MavlinkVehicleLink
         class PygameScreen
         class SystemClock

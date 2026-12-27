@@ -1,39 +1,42 @@
 SƠ ĐỒ TUẦN TỰ – MỞ KHÓA, LÁI, DỪNG KHẨN
 ======================================
-File nguồn : docs/diagrams/sequence/sequence-1-arm.mmd   (phần 1: mở khóa)
-             docs/diagrams/sequence/sequence-2-drive.mmd (phần 2: lái và dừng khẩn)
-File ảnh   : sequence-1-arm.svg, sequence-2-drive.svg cùng thư mục (xuất từ file nguồn)
+File nguồn : docs/diagrams/sequence/sequence.mmd (Mermaid sequenceDiagram)
+File ảnh   : docs/diagrams/sequence/sequence.svg (Hình 5.4 trong báo cáo; xuất từ file nguồn)
 Phiên bản  : Sprint 4, khớp code commit 78c7206. Thay cho sequence-arm và sequence-drive của Sprint 3.
-Chia 2 phần để mỗi hình vừa một slide mà chữ vẫn đủ to (docs/diagrams/README.txt).
+Bản cho slide: sequence-1-arm (mở khóa) và sequence-2-drive (lái, dừng khẩn), .mmd và .svg cùng thư mục. Hai bản này rút gọn
+             từ sơ đồ chính để mỗi hình vừa một slide mà chữ vẫn đủ to (docs/diagrams/README.txt), số thứ tự đánh lại từ 1.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
 Thứ tự các lệnh và gói MAVLink giữa người vận hành, app và PX4 trong đúng kịch bản demo:
-phần 1 bấm R để mở khóa; phần 2 giữ W để chạy rồi bấm X để dừng khẩn.
+bấm R để mở khóa, nhấn và giữ W để chạy, rồi bấm X để dừng khẩn.
 
 2. CÁCH ĐỌC
 -----------
 - Ba cột: người vận hành, App rover, PX4 SITL. Bên trong app, lệnh đi qua MavlinkVehicleLink (xem mục 5).
-- Thời gian chạy từ trên xuống. Số ở đầu mũi tên là thứ tự, đánh lại từ 1 ở mỗi phần.
+- Thời gian chạy từ trên xuống. Số ở đầu mũi tên là thứ tự, từ 1 tới 19.
 - Mũi tên liền: gửi lệnh / gói. Mũi tên đứt: dữ liệu trả về hoặc hiện lên màn hình.
+- Dải vàng: tên từng phần; dải đầu tiên là điều kiện chung, đúng trong cả sơ đồ.
 - Khung "loop": các bước lặp lại mỗi vòng, chừng nào còn giữ W.
 
 3. DIỄN GIẢI
 ------------
-Phần 1 – mở khóa:
-  1–3  Bấm R. App gửi lệnh đổi chế độ Manual (COMMAND_LONG 176) rồi lệnh mở khóa (COMMAND_LONG 400, param1 = 1).
-  4–5  PX4 trả COMMAND_ACK (result = 0 là chấp nhận) và HEARTBEAT kế tiếp có armed = 1.
-  6    App đọc hai gói này ở vòng sau và ghi vào nhật ký: "nhận COMMAND_ACK 400 result=0", "HEARTBEAT armed 0 -> 1".
-Phần 2 – lái và dừng khẩn:
-  1–4  Giữ W: mỗi vòng app tăng dần mức ga và gửi MANUAL_CONTROL. PX4 lái xe trong Gazebo và gửi về vị trí
-       (LOCAL_POSITION_NED), tư thế (ATTITUDE); app in các số đó ra màn hình.
-  5–7  Bấm X: ga, lái về 0 ngay, bộ lái bị chốt (giữ W cũng không chạy) và app gửi lệnh khóa (param1 = 0);
-       nhật ký "DỪNG KHẨN". Muốn chạy lại phải bấm R.
-Không vẽ, để hình gọn:
-  - Lần nhấn xuống đầu tiên của W, app gửi lại lệnh đổi Manual (COMMAND_LONG 176) để xe thoát chế độ Hold và nhận
-    lệnh lái (kết quả spike US-03b/T0 Q2, comment trong _handle_key).
-  - Sau lệnh khóa ở phần 2, PX4 cũng trả COMMAND_ACK và HEARTBEAT armed = 0; app ghi vào nhật ký ở các vòng sau như phần 1.
-  - PX4 trả COMMAND_ACK cho lệnh 176; app bỏ qua gói này.
+Điều kiện chung: từ lúc CONNECTED, mỗi vòng app đều gửi MANUAL_CONTROL; chưa lái được thì ga, lái = 0.
+PX4 cần dòng lệnh này để cho mở khóa ở chế độ Manual.
+Mở khóa (1–7):
+  1–3    Bấm R. App gửi lệnh đổi chế độ Manual (COMMAND_LONG 176) rồi lệnh mở khóa (COMMAND_LONG 400, param1 = 1).
+  4–6    PX4 trả COMMAND_ACK cho từng lệnh (app bỏ qua ACK của lệnh 176; ACK của lệnh 400 có result = 0 là chấp nhận),
+         HEARTBEAT kế tiếp có armed = 1.
+  7      App đọc các gói này ở vòng sau và ghi nhật ký: "nhận COMMAND_ACK 400 result=0", "HEARTBEAT armed 0 -> 1".
+Lái (8–13):
+  8–10   Mỗi lần nhấn W khi lái được, app gửi lại lệnh đổi Manual để xe thoát chế độ Hold và nhận lệnh lái
+         (kết quả spike US-03b/T0 Q2); app bỏ qua ACK của lệnh này.
+  11–13  Giữ W: mỗi vòng app tăng dần mức ga và gửi MANUAL_CONTROL. PX4 lái xe trong Gazebo và gửi về vị trí
+         (LOCAL_POSITION_NED), tư thế (ATTITUDE); app in các số đó ra màn hình.
+Dừng khẩn (14–19):
+  14–16  Bấm X: ga, lái về 0 ngay, bộ lái bị chốt (giữ W cũng không chạy), app gửi lệnh khóa (param1 = 0) và ghi
+         nhật ký "DỪNG KHẨN".
+  17–19  PX4 trả COMMAND_ACK, HEARTBEAT kế tiếp có armed = 0; app ghi vào nhật ký. Muốn chạy lại phải bấm R.
 
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
@@ -43,13 +46,13 @@ Không vẽ, để hình gọn:
 
 5. NGUỒN
 --------
-P1 1     bấm R                       | rover/drivers/screen.py PygameScreen.read_input; rover/core/view.py KEY_BINDINGS
-P1 2–3   đổi Manual rồi mở khóa      | rover/app.py RoverApp._request_arm; rover/drivers/mavlink.py send_manual_mode, send_arm
-P1 4–6   ACK, HEARTBEAT, nhật ký     | rover/drivers/mavlink.py poll; rover/app.py RoverApp._on_event
-P2 1–4   vòng giữ W                  | rover/app.py RoverApp.step bước 3; rover/core/vehicle.py DriveController.update;
+1        bấm R                       | rover/drivers/screen.py PygameScreen.read_input; rover/core/view.py KEY_BINDINGS
+2–3      đổi Manual rồi mở khóa      | rover/app.py RoverApp._request_arm; rover/drivers/mavlink.py send_manual_mode, send_arm
+4–7      ACK, HEARTBEAT, nhật ký     | rover/drivers/mavlink.py poll; rover/app.py RoverApp._on_event
+8–10     nhấn W -> đổi Manual        | rover/app.py RoverApp._handle_key (nhánh phím lái)
+11–13    vòng giữ W                  | rover/app.py RoverApp.step bước 3; rover/core/vehicle.py DriveController.update;
                                        rover/drivers/mavlink.py send_drive (MANUAL_CONTROL), poll (LOCAL_POSITION_NED, ATTITUDE)
-P2 5–7   bấm X                       | rover/app.py RoverApp._handle_key (nhánh EMERGENCY_STOP) và _request_arm
-Lần đầu nhấn W -> đổi Manual          | rover/app.py RoverApp._handle_key (nhánh phím lái)
+14–19    bấm X, ACK, HEARTBEAT       | rover/app.py RoverApp._handle_key (nhánh EMERGENCY_STOP) và _request_arm
 App gửi / nhận qua driver             | rover/hal.py VehicleLink; rover/drivers/mavlink.py MavlinkVehicleLink
 Bỏ qua ACK của lệnh 176               | rover/drivers/mavlink.py poll (chỉ chuyển ACK của lệnh 400)
 Lỗi B03                               | docs/agile/bug-log.txt

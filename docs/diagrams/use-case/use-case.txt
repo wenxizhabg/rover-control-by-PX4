@@ -1,7 +1,7 @@
 SƠ ĐỒ USE CASE – CHÚ THÍCH
 =========================
 File nguồn : docs/diagrams/use-case/use-case.mmd
-File ảnh   : docs/diagrams/use-case/use-case.svg (xuất từ file nguồn)
+File ảnh   : docs/diagrams/use-case/use-case.svg (Hình 4.1 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
 Phiên bản  : Sprint 4.
 
 1. SƠ ĐỒ NÀY NÓI GÌ

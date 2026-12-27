@@ -1,7 +1,7 @@
 SƠ ĐỒ TRẠNG THÁI – KẾT NỐI VÀ LÁI XE
 ===================================
 File nguồn : docs/diagrams/state/state.mmd (Mermaid stateDiagram-v2)
-File ảnh   : docs/diagrams/state/state.svg (xuất từ file nguồn)
+File ảnh   : docs/diagrams/state/state.svg (Hình 5.5 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
 Phiên bản  : Sprint 4, khớp code commit 78c7206.
 
 1. SƠ ĐỒ NÀY NÓI GÌ

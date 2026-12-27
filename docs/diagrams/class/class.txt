@@ -1,7 +1,7 @@
 SƠ ĐỒ LỚP – KIẾN TRÚC PHẦN MỀM VÀ ĐỊNH NGHĨA API (SPRINT 4, BẢN CUỐI)
 ====================================================================
 File nguồn : docs/diagrams/class/class.mmd (Mermaid classDiagram, sửa sơ đồ ở file này)
-File ảnh   : docs/diagrams/class/class.svg (xuất từ file nguồn)
+File ảnh   : docs/diagrams/class/class.svg (Hình 5.2 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
 Phiên bản  : Sprint 4 (S04/DOC), khớp code commit 78c7206. Phủ US-01 .. US-05.
              Lịch sử: Sprint 2 (hợp đồng API đầu tiên), S03/REFACTOR (4 tầng), S03/DIAG-2 (thêm lái 1 s, MessageBoard),
              Sprint 4 (cửa sổ pygame thay curses, lái giữ phím, số liệu thô, hồ sơ xe; bỏ MessageBoard, phím H, lái 1 s).
@@ -10,8 +10,8 @@ Sơ đồ liên quan: một vòng lặp RoverApp .step () ở docs/diagrams/acti
 0. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
 Code của app gồm những lớp nào, xếp vào 4 tầng ra sao, lớp nào tạo / dùng lớp nào.
-Cách đọc nhanh: từ trên xuống: khung Tang2_core (phần xử lý), ô RoverApp ở giữa (tầng 1, vòng lặp chính; tầng này chỉ có
-một lớp nên không vẽ khung), khung Tang3_hal (interface), khung Tang4_drivers (code dùng thư viện).
+Cách đọc nhanh: từ trên xuống: khung "Tầng 2: core" (phần xử lý), ô RoverApp ở giữa (tầng 1, vòng lặp chính; tầng này chỉ có
+một lớp nên không vẽ khung), khung "Tầng 3: hal" (interface), khung "Tầng 4: drivers" (code dùng thư viện).
 Tầng 2 vẽ trên RoverApp chỉ để sơ đồ vừa khung slide;
 quan hệ vẫn là RoverApp sở hữu các lớp tầng 2 (hình thoi đen nằm ở phía RoverApp).
 Chỉ interface tầng 3 ghi hàm, vì đó là "hợp đồng" giữa các tầng; hàm của các lớp khác và chữ ký đầy đủ ở mục 4.
@@ -32,7 +32,7 @@ run_app (hàm tạo 3 driver rồi tạo RoverApp, rover/app.py) không vẽ, xe
 2. KÝ HIỆU TRONG SƠ ĐỒ
 ----------------------
 Sơ đồ chỉ vẽ các lớp và quan hệ giữa 4 tầng; kiểu dữ liệu (rover/core/model.py) và chữ ký hàm đầy đủ ở mục 4.
-namespace Tang1_app .. Tang4_drivers : nhóm lớp theo tầng.
+Khung vàng "Tầng 2: core" .. "Tầng 4: drivers" : nhóm lớp theo tầng (namespace trong file .mmd).
 <<interface>>                   : chỉ có chữ ký hàm (typing.Protocol), tầng 3.
 <<module ...>>                  : file .py chỉ gồm hàm, vẽ thành một khối.
 <<dataclass>>, <<enumeration>>  : kiểu dữ liệu.
@@ -73,7 +73,7 @@ Một vòng RoverApp .step () (khoảng 30 lần / giây, nhịp do Screen .read
 
 4.2 rover/hal.py – interface
     VehicleLink   packets_received: int                     tổng gói MAVLink đã nhận
-                  poll () -> list [VehicleEvent]            đọc mọi gói đang chờ, không chờ; bỏ gói không phải của xe
+                  poll () -> list [VehicleEvent]            đọc mọi gói đang chờ, không chờ; bỏ HEARTBEAT không phải của autopilot
                   send_arm (arm: bool)                      COMMAND_LONG 400
                   send_drive (forward: float, turn: float)  MANUAL_CONTROL; forward, turn trong [-1, 1], turn > 0 là rẽ phải
                   send_manual_mode ()                       COMMAND_LONG 176, chế độ Manual
