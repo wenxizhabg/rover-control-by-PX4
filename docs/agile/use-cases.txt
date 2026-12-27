@@ -91,6 +91,9 @@ US-02  | Thấy tình trạng kết nối với xe liên tục      | S2     |  
 US-03a | Mở khóa / khóa xe bằng phím                  | S2     |  3   | UC2      | XONG
 US-03b | Lái xe tiến, lùi, quay bằng phím             | S3     | 10   | UC3      | XONG
 US-05  | Lái như trong game, xem số liệu thô          | S4     |  8   | UC1,3,4  | XONG
+US-07  | Giao diện đồ họa, có cần ga và cần lái       | –      |  –   | –        | MOI
+US-08  | Theo dõi xe: camera, vận tốc, độ nghiêng     | –      |  –   | –        | MOI
+US-09  | Lưu và xem lại lịch sử các lần lái           | –      |  –   | –        | MOI
 US-06  | Tỷ lệ gói tin bị rớt                         | –      |  –   | UC1      | MOI
 
 Số test tự động hiện tại: 67 (pytest), chia theo tầng:

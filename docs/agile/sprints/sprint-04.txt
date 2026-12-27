@@ -46,10 +46,29 @@ SPRINT REVIEW (điền khi kết thúc sprint)
 Kiểm hồi quy (US-02, US-03a, US-04 trên giao diện mới): Đạt (2026-12-13)
 Kết quả kiểm thử chấp nhận US-05: AC1: Đạt  AC2: Đạt  AC3: Đạt  AC4: Đạt  AC5: Đạt  AC6: Đạt  AC7: Đạt
 Story đạt: US-05 (8 điểm)
-Phản hồi của khách hàng:
+Phản hồi của khách hàng (nguyên lời, sau khi dùng thử Sprint 4):
+    1. Giao diện điều khiển trực quan hơn: khoảng 80% phía trên là đồ họa, phía dưới là log. Có cần ga bên trái (không tự về 0) và cần lái bên phải (tự về giữa).
+    2. Muốn theo dõi xe ngay trên app: có camera gắn trên xe truyền hình về, xem được vận tốc, và có mô hình xe thể hiện độ nghiêng ngang, nghiêng dọc.
+    3. Muốn có cơ sở dữ liệu để lưu và xem lại lịch sử các lần lái.
+    -> Đưa vào product backlog: US-07, US-08, US-09.
 
 SPRINT RETROSPECTIVE (điền khi kết thúc sprint)
 -----------------------------------------------
 Điều làm tốt:
+- Đổi sang cửa sổ pygame giải quyết đúng góp ý của khách hàng ở Sprint 3: giữ phím để chạy, vừa tiến vừa rẽ được.
+- Chạy thử với PX4 trong lúc làm nên phát hiện được lỗi sớm. Bốn lỗi B01–B04 đều được ghi bug-log kèm commit sửa.
+- Thông số lái được đo trên PX4 rồi mới đưa vào code.
+- Đã ghi daily scrum, việc này hai sprint trước đều chưa làm được.
+
 Điều cần cải thiện:
+- Phiếu kiểm thử chấp nhận, review và retrospective không làm ngay khi hết sprint, để tồn tới cuối tháng 12.
+- Toàn bộ code do một người viết, T1–T5 nằm chung một commit nên khó xem lại từng phần.
+- Sửa file .mmd nhưng không xuất lại ảnh .svg trong cùng commit, nên có lúc nguồn và ảnh lệch nhau.
+- Làm xong bảng điều khiển màu rồi mới hỏi khách hàng, cuối cùng phải bỏ.
+
 Hành động cho sprint sau:
+1. Kiểm thử chấp nhận và review làm ngay trong ngày cuối sprint, chưa điền phiếu thì story chưa được tính là XONG.
+2. Chia task cho cả ba người. Chốt interface trước rồi mới làm song song, mỗi task một nhánh và một commit riêng.
+3. Cho khách hàng xem bản phác thảo giao diện và duyệt trước khi viết code.
+4. Sửa .mmd thì xuất lại .svg trong cùng commit.
+5. Phần nhiều rủi ro (web hay pygame, camera) phải làm spike có giới hạn thời gian trước khi ước lượng.

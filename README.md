@@ -21,7 +21,8 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 4 – US-05: lái giữ phím kiểu game trong cửa sổ pygame, dừng khẩn, màn hình số liệu thô. Code đã xong, còn kiểm thử chấp nhận với xe mô phỏng.
+Sprint 4 đã xong – US-05: lái giữ phím kiểu game trong cửa sổ pygame, dừng khẩn, màn hình số liệu thô; đạt AC1–AC7 với xe mô phỏng.
+Yêu cầu mới từ sprint review (US-07, US-08, US-09) đã vào product backlog, chờ làm rõ ở Sprint 5.
 Tóm tắt 4 use case cho buổi trình bày: [docs/agile/use-cases.txt](docs/agile/use-cases.txt).
 
 ## Tổng quan hệ thống
@@ -217,9 +218,9 @@ Code chia 4 tầng; tầng trên gọi tầng dưới, không gọi ngược l�
 |---|---|---|
 | Class | PascalCase (viết hoa chữ đầu mỗi từ) | `VehicleInfo` |
 | Hàm, biến, tham số | snake_case (viết thường, nối bằng `_`) | `parse_heartbeat`, `system_id` |
-| Module, tên file | snake_case | `vehicle_info.py` |
+| Module, tên file | snake_case | `mavlink.py` |
 | Hằng số | CHỮ_HOA, nối bằng `_` | `DEFAULT_TIMEOUT` |
-| File test, hàm test | bắt đầu bằng `test_` | `test_vehicle_info.py`, `test_1_xe_px4_binh_thuong` |
+| File test, hàm test | bắt đầu bằng `test_` | `test_vehicle.py`, `test_1_initial_state_is_waiting` |
 
 - Mỗi file, class, hàm có docstring `"""..."""` ở dòng đầu: nói nó dùng để làm gì (file test ghi thêm thuộc story/task nào, ví dụ `"""US-01/T3: ..."""`).
 - Hàm, biến của thư viện ngoài (ví dụ `get_srcSystem()` của pymavlink) giữ nguyên tên gốc.

@@ -16,7 +16,10 @@ Quy tắc:
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
 6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
+7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  –   |  –     | MOI        | (chưa có)
+8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  –   |  –     | MOI        | (chưa có)
+9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  –   |  –     | MOI        | (chưa có)
+10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
@@ -45,8 +48,17 @@ Ghi chú refinement (2026-12-12)
 - US-05: thử "hộp số" 3 cấp rồi bỏ (chỉ giới hạn tốc độ tối đa, không giống xe thật). Thêm xe gz_rover_ackermann lái như ô tô.
 - US-06: cần đếm số thứ tự (seq) của gói MAVLink để tính gói mất; chưa ước lượng.
 
+Ghi chú sprint review Sprint 04
+-------------------------------
+- Khách hàng: giao diện điều khiển trực quan hơn, khoảng 80% phía trên là đồ họa, phía dưới là log; có cần ga bên trái (không tự về 0) và cần lái bên phải (tự về giữa) -> US-07.
+- Khách hàng: theo dõi xe ngay trên app, có camera gắn trên xe truyền hình về, xem được vận tốc, có mô hình xe thể hiện độ nghiêng ngang, nghiêng dọc -> US-08.
+- Khách hàng: có cơ sở dữ liệu để lưu và xem lại lịch sử các lần lái -> US-09.
+- US-07, US-08, US-09 chưa ước lượng; chi tiết và tiêu chí chấp nhận làm rõ ở refinement đầu sprint sau.
+
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-27  Sắp lại ưu tiên: US-07, US-08, US-09 xếp trước US-06.
+2026-12-27  Thêm US-07, US-08, US-09 (MOI) từ phản hồi khách hàng ở sprint review Sprint 04.
 2026-12-13  Kiểm thử chấp nhận US-05: AC1–AC7 và hồi quy Đạt; US-05: DANG_LAM -> XONG.
 2026-12-12  Thêm US-05 (MOI -> SAN_SANG -> DANG_LAM, Sprint 04) và US-06 (MOI) từ phản hồi khách hàng ở sprint review Sprint 03.
 2026-11-13  Sprint review Sprint 03: US-03b: DANG_LAM -> XONG (AC1–AC5 Đạt).

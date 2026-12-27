@@ -6,10 +6,10 @@ Sprint 04 thay giao diện terminal bằng cửa sổ, nên lần kiểm gồm 2
 
 THÔNG TIN LẦN KIỂM
 ------------------
-Ngày giờ kiểm      :
-Người kiểm         :
-Máy / hệ điều hành :
-Phiên bản code     :
+Ngày giờ kiểm      :    2026-12-13  
+Người kiểm         :    Hoàng  
+Máy / hệ điều hành :    Ubuntu
+Phiên bản code     :    63a0863
 
 CHUẨN BỊ
 --------
@@ -78,14 +78,14 @@ Bước: quan sát trong suốt các bước trên.
 
 AC7 – Xe lái như ô tô
 Bước: xe đứng yên, đã mở khóa; giữ a khoảng 2 s. Sau đó giữ w + a.
-    [ ] Đứng yên giữ a: turn=-1.000 nhưng xe không quay tại chỗ (yawspeed khoảng 0)
-    [ ] Giữ w + a: xe ôm cua
+    [v] Đứng yên giữ a: turn=-1.000 nhưng xe không quay tại chỗ (yawspeed khoảng 0)
+    [v] Giữ w + a: xe ôm cua
 Bước thêm (xe r1): bấm q; Terminal A "shutdown"; bật make px4_sitl gz_r1_rover; chạy python -m rover r1; bấm r; giữ a.
-    [ ] Dòng đầu có "hồ sơ xe: r1"; giữ a thì xe quay tại chỗ, tốc độ vừa phải (turn tối đa -0.150)
+    [v] Dòng đầu có "hồ sơ xe: r1"; giữ a thì xe quay tại chỗ, tốc độ vừa phải (turn tối đa -0.150)
 
 AC5 (b) – Chưa kết nối
 Bước: Terminal A "shutdown", chờ LOST; bấm w.
-    [ ] Nhật ký "bỏ qua phím W: chưa kết nối xe"; dòng GỬI "- (chỉ gửi MANUAL_CONTROL khi CONNECTED)"
+    [v] Nhật ký "bỏ qua phím W: chưa kết nối xe"; dòng GỬI "- (chỉ gửi MANUAL_CONTROL khi CONNECTED)"
 
 Kết thúc: bấm q (hoặc đóng cửa sổ): app thoát, Terminal B không in lỗi.            (US-04 AC3)
 
