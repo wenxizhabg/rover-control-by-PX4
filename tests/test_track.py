@@ -1,7 +1,7 @@
 """Test Model gửi điểm đường chạy cho nơi lưu lịch sử (US-09/T1): thời gian giả lập."""
 
 from fakes import FakeVehicleLink
-from rover .core .model import Attitude, GpsSpeed, Heartbeat, LocalPosition
+from rover .core .model import Attitude, GpsPosition, GpsSpeed, Heartbeat, LocalPosition
 from rover .core .vehicle import PROFILES
 from rover .core .vehicle_model import NoHistory, VehicleModel
 from test_vehicle_model import DRIVER, INFO
@@ -74,3 +74,62 @@ def test_no_points_without_position_or_when_vehicle_is_lost ():
     lost_at = len (points)
     run (model, link, now, 1.0, telemetry = False)
     assert model .snapshot () ["link"] == "LOST" and len (points) == lost_at
+
+
+GPS_EVERY = 6  # GPS gửi 5 lần mỗi giây, vòng lặp chạy 30 lần
+
+
+def drive (model, link, start_at: float, seconds: float, gps = True) -> float:
+    """Như run, nhưng xe chạy về hướng Bắc 1 m/s: LocalPosition đếm từ 0, GPS đếm từ 100 để phân biệt hai nguồn."""
+    now = start_at
+    for i in range (round (seconds * 30)):
+        now += 1 / 30
+        link .push (Heartbeat (INFO, armed = True))
+        link .push (LocalPosition (now, 0, 0, 0, 0, 0))
+        link .push (Attitude (0, 0, 0, 0))
+        if gps and i % GPS_EVERY == 0:
+            link .push (GpsPosition (100.0 + now, 0.0))
+        model .command (DRIVER, model .epoch, 0.5, 0.0, now)
+        model .tick (now)
+    return now
+
+
+def test_gps_is_used_and_no_position_is_recorded_twice ():
+    model, link, points = start (driven = False)
+    now = drive (model, link, 0.0, 1.0)
+    model .take (DRIVER, "An", now)
+    drive (model, link, now, 10.0)
+    xs = [p [0] for p in points]
+    assert 49 <= len (xs) <= 51 and min (xs) > 100
+    assert all (abs (b - a - 0.2) < 0.01 for a, b in zip (xs, xs [1:]))
+
+
+def test_losing_gps_skips_points_and_never_switches_source ():
+    model, link, points = start (driven = False)
+    now = drive (model, link, 0.0, 1.0)
+    model .take (DRIVER, "An", now)
+    now = drive (model, link, now, 2.0)
+    before = len (points)
+    now = drive (model, link, now, 3.0, gps = False)
+    assert len (points) <= before + 1
+    drive (model, link, now, 2.0)
+    assert len (points) >= before + 9 and min (p [0] for p in points) > 100
+
+
+def test_drive_started_without_gps_keeps_local_position_until_the_next_drive ():
+    model, link, points = start ()
+    now = drive (model, link, 0.0, 1.0, gps = False)
+    now = drive (model, link, now, 2.0)  # GPS có lại giữa chừng: vẫn giữ nguồn cũ
+    assert len (points) >= 14 and max (p [0] for p in points) < 100
+    model .leave (DRIVER, "nhả lái", now)
+    link .push (Heartbeat (INFO, armed = False))
+    for i in range (30):
+        now += 0.1
+        link .push (Heartbeat (INFO, armed = False))
+        link .push (GpsPosition (100.0 + now, 0.0))
+        model .tick (now)
+    assert model .driver is None
+    points .clear ()
+    model .take (DRIVER, "An", now)
+    drive (model, link, now, 1.0)
+    assert len (points) >= 4 and min (p [0] for p in points) > 100

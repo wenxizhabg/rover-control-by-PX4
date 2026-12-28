@@ -40,8 +40,26 @@ AC5  Xem lịch sử không ảnh hưởng người đang lái
 ----------
 Giữ 4 bảng của SPIKE-3 (operators, vehicles, sessions, events). Thêm bảng track_points: lần lái, thời điểm, vị trí x/y (m), hướng, vận tốc.
 Ghi 5 điểm mỗi giây khi có người lái, tức 18 000 dòng cho một giờ lái một xe.
-Cần kiểm trong T1: vị trí lấy từ GPS hay từ LOCAL_POSITION_NED. Vận tốc trong LOCAL_POSITION_NED đã biết là sai; vị trí chưa đo.
 Hàng đợi hiện chứa 10 000 việc và ghi từng dòng một: phải ghi điểm theo lô, và khi đầy thì bỏ điểm đường chạy trước, giữ lại nhật ký.
+
+Vị trí lấy từ GPS (PO chọn 2026-12-28)
+Cách đo : lái xe trong Gazebo (bản đồ rover, xe ackermann; có tiến, lùi, rẽ, phanh gấp), cùng lúc chạy sim/do_vi_tri.py.
+          Script lấy vị trí thật của xe trong Gazebo, trừ điểm đầu tiên của từng nguồn rồi tính khoảng lệch mỗi khi có gói GPS.
+
+Lần đo | Quãng đường | Nguồn              | Lệch trung bình | Lệch lớn nhất
+-------+-------------+--------------------+-----------------+--------------
+1      | 52,1 m      | LOCAL_POSITION_NED | 0,34 m          | 1,04 m
+1      | 52,1 m      | GPS_RAW_INT        | 0,03 m          | 0,09 m
+2      | 52,3 m      | LOCAL_POSITION_NED | 0,43 m          | 2,59 m
+2      | 52,3 m      | GPS_RAW_INT        | 0,03 m          | 0,09 m
+
+Đường chạy đọc lại từ MySQL ở lần đo 2 (182 điểm) lệch so với đường thật: trung bình 0,05 m, lớn nhất 0,13 m.
+Lý do   : GPS lệch ít hơn khoảng 10 lần, đường phát lại sẽ đúng chỗ xe đã đi.
+Lưu ý   : GPS mô phỏng gần như không nhiễu. GPS thường trên xe thật có thể lệch vài mét, phải đo lại trước khi dùng.
+Quy tắc : - Gốc tọa độ là vị trí GPS đầu tiên máy chủ nhận được, giữ nguyên tới khi tắt máy chủ.
+          - Bắt đầu lái mà có GPS thì cả lần lái dùng GPS, không thì cả lần lái dùng LOCAL_POSITION_NED. Không đổi giữa chừng
+            vì hai nguồn khác gốc, đường vẽ sẽ nhảy.
+          - Mất GPS tạm thời thì bỏ các điểm lúc đó.
 
 4. TASK – YÊU CẦU TEST
 ----------------------

@@ -98,5 +98,13 @@ class GpsSpeed:
     speed: float
 
 
+@dataclass (frozen = True)
+class GpsPosition:
+    """Vị trí do GPS đo, tính bằng mét so với một điểm gốc cố định của xe. Gốc này khác gốc của LocalPosition."""
+
+    x: float  # hướng Bắc (m)
+    y: float  # hướng Đông (m)
+
+
 # Kiểu của mỗi phần tử mà VehicleLink .poll () trả về.
-VehicleEvent = Heartbeat | ArmAck | LocalPosition | Attitude | GpsSpeed
+VehicleEvent = Heartbeat | ArmAck | LocalPosition | Attitude | GpsSpeed | GpsPosition

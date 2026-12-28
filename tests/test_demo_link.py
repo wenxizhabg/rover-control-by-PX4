@@ -1,7 +1,7 @@
 """Test xe giả của chế độ --demo (US-07/T1): thời gian giả lập, không cần PX4."""
 
 from fakes import FakeClock
-from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LocalPosition
+from rover .core .model import ArmAck, Attitude, GpsPosition, GpsSpeed, Heartbeat, LocalPosition
 from rover .drivers .demo_link import DemoVehicleLink
 
 
@@ -29,7 +29,7 @@ def test_armed_vehicle_moves_and_turns ():
     link, clock = armed_link ()
     link .send_drive (0.5, 0.0)
     events = run (link, clock, 3.0)
-    assert last (events, LocalPosition) .x > 2.0
+    assert last (events, LocalPosition) .x > 2.0 and last (events, GpsPosition) .x > 2.0
     assert abs (last (events, GpsSpeed) .speed - 1.5) < 0.01
     # Lái dương là quay phải, tức hướng tăng.
     link .send_drive (0.5, 0.5)

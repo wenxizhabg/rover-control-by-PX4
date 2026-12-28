@@ -16,7 +16,7 @@ from collections import deque
 from dataclasses import replace
 
 from rover .core .activity import Activity
-from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
+from rover .core .model import ArmAck, Attitude, GpsPosition, GpsSpeed, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
 from rover .hal import DriveHistory, VehicleLink
 
@@ -30,8 +30,8 @@ STOPPED_FOR_S = 0.3
 # Khi không có tốc độ GPS thì chỉ còn số PX4 ước lượng, sai nhiều sau khi dừng gấp. Theo Gazebo, xe đứng yên sau tối đa
 # 0,5 s từ lúc khóa, nên đã khóa liên tục chừng này thì cũng coi là đứng yên.
 LOCKED_FOR_S = 2.0
-# Số đo tốc độ cũ hơn mức này thì không dùng nữa. GPS cũ thì quay về số PX4 ước lượng.
-SPEED_FRESH_S = 1.0
+# Số đo cũ hơn mức này thì không dùng nữa. Tốc độ GPS cũ thì quay về số PX4 ước lượng.
+FRESH_S = 1.0
 # Dưới mức này là nhiễu đo, hiện 0 trên màn hình.
 SPEED_NOISE = 0.1
 # Khoảng cách giữa hai điểm đường chạy gửi đi lưu.
@@ -90,6 +90,10 @@ class VehicleModel:
         self .driver_name = ""
         self .leaving = False
         self ._leave_reason = ""
+        # Đường chạy: vị trí mới nhất (x, y, lúc nhận) của từng nguồn, và nguồn dùng cho lần lái này (None là chưa chọn).
+        self ._places: dict [type, tuple [float, float, float]] = {}
+        self ._track_source: type | None = None
+        self ._tracked_at = -1.0  # lúc nhận của vị trí đã gửi gần nhất
         self ._next_track = 0.0
         self ._last_seen = 0.0
         self ._still_since: float | None = None   # tốc độ gần 0 từ lúc nào
@@ -105,6 +109,7 @@ class VehicleModel:
             return self .driver is who and not self .leaving
         self .driver, self .driver_name, self .leaving = who, name, False
         self ._last_seen = now
+        self ._track_source = None
         self ._history .session_started (name)
         self .halt (f"{name} vào lái", now)
         return True
@@ -237,6 +242,9 @@ class VehicleModel:
                     self .note (f"{text} (mã {event .result})", now)
             elif isinstance (event, LocalPosition):
                 self ._position, self ._position_at = event, now
+                self ._places [LocalPosition] = (event .x, event .y, now)
+            elif isinstance (event, GpsPosition):
+                self ._places [GpsPosition] = (event .x, event .y, now)
             elif isinstance (event, GpsSpeed):
                 self ._gps = (event .speed, now)
             elif isinstance (event, Attitude):
@@ -280,11 +288,20 @@ class VehicleModel:
         """Gửi điểm đường chạy đi lưu khi xe còn người giữ quyền lái, kể cả lúc họ vừa rời mà xe chưa dừng."""
         if self .driver is None or now < self ._next_track or self ._link_state != LinkState .CONNECTED:
             return
-        if self ._position is None or self ._attitude is None:
+        if self ._track_source is None:
+            # Hai nguồn có gốc tọa độ khác nhau, đổi giữa chừng thì đường vẽ bị nhảy: chọn một lần cho cả lần lái, ưu tiên GPS.
+            fresh = [source for source in (GpsPosition, LocalPosition) if source in self ._places and now - self ._places [source] [2] <= FRESH_S]
+            if not fresh:
+                return
+            self ._track_source = fresh [0]
+        x, y, at = self ._places [self ._track_source]
+        # Chỉ gửi vị trí mới: GPS cũng khoảng 5 lần mỗi giây nên lấy số cũ sẽ có điểm trùng rồi nhảy; mất GPS thì tự bỏ điểm.
+        if at <= self ._tracked_at or self ._attitude is None:
             return
+        self ._tracked_at = at
         # Cộng dồn theo lịch để đúng 5 điểm mỗi giây dù nhịp tick không chia hết; nghỉ lâu thì bắt đầu lịch mới.
         self ._next_track = max (self ._next_track, now - TRACK_EVERY_S) + TRACK_EVERY_S
-        self ._history .track (self ._position .x, self ._position .y, self ._attitude .yaw, self ._shown_speed ())
+        self ._history .track (x, y, self ._attitude .yaw, self ._shown_speed ())
 
     def _update_seat (self, now: float) -> None:
         """Nhả quyền lái khi người lái đã đi VÀ xe đã khóa, đứng yên. Mất kết nối xe thì không xác nhận được, nên giữ nguyên."""
@@ -323,11 +340,11 @@ class VehicleModel:
         return None if self ._position is None else math .hypot (self ._position .vx, self ._position .vy)
 
     def _gps_fresh (self) -> bool:
-        return self ._gps is not None and self ._now - self ._gps [1] <= SPEED_FRESH_S
+        return self ._gps is not None and self ._now - self ._gps [1] <= FRESH_S
 
     def _shown_speed (self) -> float | None:
         """Tốc độ để hiện và ghi nhật ký; None là không biết (mất tín hiệu xe hoặc số đo đã cũ), không giữ số cũ."""
-        if self ._link_state != LinkState .CONNECTED or not (self ._gps_fresh () or self ._now - self ._position_at <= SPEED_FRESH_S):
+        if self ._link_state != LinkState .CONNECTED or not (self ._gps_fresh () or self ._now - self ._position_at <= FRESH_S):
             return None
         speed = self ._speed ()
         return 0.0 if speed is not None and speed < SPEED_NOISE else speed

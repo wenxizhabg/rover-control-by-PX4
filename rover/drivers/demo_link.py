@@ -4,7 +4,7 @@ import math
 import time
 from typing import Callable
 
-from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LocalPosition, VehicleEvent, VehicleInfo
+from rover .core .model import ArmAck, Attitude, GpsPosition, GpsSpeed, Heartbeat, LocalPosition, VehicleEvent, VehicleInfo
 
 INFO = VehicleInfo (system_id = 1, component_id = 1, autopilot = "DEMO", vehicle_type = "GROUND_ROVER")
 MAX_SPEED = 3.0          # m/s khi ga hết cỡ, gần bằng xe ackermann trong Gazebo
@@ -44,6 +44,7 @@ class DemoVehicleLink:
             # Hai chu kỳ khác nhau để thấy đủ các kiểu nghiêng ngang và dọc.
             Attitude (TILT * math .sin (elapsed * math .tau / 8), TILT * math .sin (elapsed * math .tau / 11), self ._yaw, yawspeed),
             GpsSpeed (abs (self ._speed)),
+            GpsPosition (self ._x, self ._y),
         ]
         self .packets_received += len (events)
         return events

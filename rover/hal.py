@@ -13,7 +13,7 @@ class VehicleLink (Protocol):
     """Kênh nói chuyện với xe. Hiện thực thật: MavlinkVehicleLink (US-02/T2, US-03a/T2, US-03b/T2); giả lập trong test: FakeVehicleLink."""
 
     def poll (self) -> list [VehicleEvent]:
-        """Đọc mọi gói đang chờ, không chờ gói mới; chỉ trả gói của xe (bỏ HEARTBEAT autopilot = INVALID như QGroundControl): Heartbeat, ArmAck, LocalPosition, Attitude; không có gói nào thì trả danh sách rỗng."""
+        """Đọc mọi gói đang chờ, không chờ gói mới; chỉ trả gói của xe (bỏ HEARTBEAT autopilot = INVALID như QGroundControl): Heartbeat, ArmAck, LocalPosition, Attitude, GpsSpeed, GpsPosition; không có gói nào thì trả danh sách rỗng."""
         ...
 
     @property
@@ -54,7 +54,7 @@ class DriveHistory (Protocol):
         ...
 
     def track (self, x: float, y: float, heading: float, speed: float | None) -> None:
-        """Một điểm đường chạy: x hướng Bắc, y hướng Đông (m); heading (rad), 0 là Bắc, tăng theo chiều kim đồng hồ; speed (m/s), None là không biết."""
+        """Một điểm đường chạy: x hướng Bắc, y hướng Đông (m), cùng một gốc trong cả lần lái; heading (rad), 0 là Bắc, tăng theo chiều kim đồng hồ; speed (m/s), None là không biết."""
         ...
 
 
