@@ -1,0 +1,57 @@
+SPIKE 3 – LƯU LỊCH SỬ LÁI VÀO MYSQL
+===================================
+Hỏi     : Lưu được ai lái xe nào, lúc nào, có chuyện gì không? MySQL lỗi thì có lái được không?
+Giờ     : tối đa 1 giờ
+Code    : spikes/web/, nhánh s05/spike-3-mysql. Không đụng bản pygame.
+Kết quả : ĐẠT
+
+1. CÁCH LÀM
+-----------
+4 bảng (spikes/web/schema.sql):
+- operators : người lái
+- vehicles  : xe
+- sessions  : một lần lái, từ lúc bấm Lái tới lúc hết quyền lái. Có giờ bắt đầu, giờ kết thúc, lý do kết thúc.
+- events    : từng dòng nhật ký, giống nhật ký trên web
+
+Xe không chờ MySQL: có việc thì bỏ vào hàng đợi, một luồng riêng ghi dần (spikes/web/history.py).
+MySQL lỗi thì giữ lại, 5 s thử lại một lần, kết nối được thì ghi bù. Giữ tối đa 10000 dòng.
+
+2. NHẬT KÝ TEST
+---------------
+2026-12-28, chạy tự động, MySQL 8.0.46, 2 xe ackermann, 2 người lái:
+- 84 test: đạt hết (67 của pygame, 17 của spike).
+- MySQL chạy bình thường: ghi đúng người, xe, giờ.
+- MySQL bị treo 7 s khi đang lái: xe vẫn chạy đều, số liệu trên web không khựng.
+- Tắt ngang MySQL khi đang lái: vẫn dừng khẩn, mở khóa, lái tiếp, nhả lái được.
+- Bật lại MySQL: ghi bù đủ, 38 dòng nhật ký có đủ 38, giờ đúng lúc xảy ra.
+- Không có MySQL từ đầu: vẫn lái được.
+- Tắt máy chủ khi đang lái: xe khóa, lịch sử ghi "tắt máy chủ".
+- LỖI: tắt máy chủ mà lịch sử ghi "thoát hoặc rớt mạng". Đã sửa, thử lại: đúng.
+
+2026-12-28, khách hàng thử:
+- Xem được lịch sử; tắt MySQL khi đang lái vẫn lái được; bật lại thì có đủ: được hết.
+- Góp ý 1: nhật ký chung chung, không rõ xe nào, đang làm gì.
+  Sửa: mỗi dòng có giờ, xe, người, đang làm gì. Ví dụ "12:51:55 Xe 1: chạy tới, ga 100%, rẽ phải, 2.5 m/s".
+- Góp ý 2: xe đứng yên mà tốc độ nhảy lung tung.
+  Do PX4 ước lượng sai: xe chạy 3,0 m/s báo tới 4,3; xe đã dừng còn báo khoảng 3 m/s trong 2 s.
+  Sửa: lấy tốc độ GPS, dưới 0,1 m/s thì hiện 0. Đo lại: xe dừng ở 0,75 s, màn hình về 0 cũng ở 0,75 s.
+- Khách hàng thử lại hai chỗ vừa sửa: ổn hết.
+
+3. CÁCH CHẠY
+------------
+Một lần:     sudo apt install -y mysql-server
+             sudo mysql < spikes/web/schema.sql
+             pip install -r spikes/web/requirements.txt
+Mỗi lần:     chạy như Spike 2, terminal hiện "[MySQL] đã kết nối" là được.
+Xem lịch sử: mysql -u rover -p -t rover < spikes/web/xem-lich-su.sql      (mật khẩu: rover)
+
+4. CÒN THIẾU
+------------
+- Mất GPS (ví dụ trong nhà) thì phải dùng lại số PX4 ước lượng, có thể sai.
+- Dùng tốc độ GPS là chọn cho xe mô phỏng: xe này không có cảm biến đo bánh xe, GPS mô phỏng thì gần như không nhiễu.
+  Lên xe thật phải đo lại, tốt nhất là gắn cảm biến đo vòng quay bánh xe (encoder).
+- App pygame vẫn dùng số PX4 ước lượng, chưa sửa (bug-log B05).
+- Chưa xem lịch sử được trên web, mới xem bằng lệnh.
+- Tắt máy chủ lúc MySQL đang lỗi thì mất các dòng chưa ghi.
+- Máy tắt ngang khi đang lái thì lần lái đó không có giờ kết thúc.
+- Mật khẩu rover để sẵn trong code. Tài khoản này chỉ vào được từ chính máy đang chạy.

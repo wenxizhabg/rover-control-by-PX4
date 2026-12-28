@@ -157,7 +157,7 @@ $('estop').onpointerdown = () => { resetLevers(); send({ type: 'estop' }); };
 // Chuyển tab, khóa màn hình, rời trang: báo ngay để server khóa xe. Nếu tin này không kịp tới thì server tự khóa sau 0,4 s.
 document.addEventListener('visibilitychange', () => { if (document.hidden) goAway('rời màn hình'); });
 addEventListener('pagehide', () => goAway('rời trang'));
-addEventListener('blur', () => { if (isDriver()) { resetLevers(); send({ type: 'zero' }); } });   // còn thấy trang: chỉ đưa ga về 0
+addEventListener('blur', () => { if (isDriver()) { resetLevers(); send({ type: 'zero', by: 'blur' }); } });   // còn thấy trang: chỉ đưa ga về 0
 addEventListener('contextmenu', e => e.preventDefault());
 
 // Gửi 20 lần / giây kể cả khi cần không đổi: server dựa vào nhịp này để biết người lái còn đó.

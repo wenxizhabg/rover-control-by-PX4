@@ -10,7 +10,7 @@ Trạng thái : ĐẠT trên mạng LAN, kiểm bằng điện thoại Android t
 ----------
 - Lái được từ trang web. Hai cần kéo cùng lúc bằng hai ngón; cần ga giữ nguyên khi nhấc tay, cần lái tự về giữa.
 - Mọi kiểu mất người lái đều đưa ga về 0, chậm nhất khoảng 0,4 s. Lệnh cũ kẹt trên mạng không làm xe chạy lại.
-- Ga = 0 KHÔNG có nghĩa là xe dừng ngay: xe trôi thêm khoảng 3 s. Khóa xe thì dừng trong khoảng 0,5 s (mục 3).
+- Ga = 0 thì xe dừng sau khoảng 0,6–1 s, khóa xe thì tối đa 0,5 s (đo lại ở Spike 3, xem đính chính ở mục 3).
 
 2. CÁCH LÀM
 -----------
@@ -48,6 +48,10 @@ Cách dừng | 0 s  | 0,25 s | 0,5 s | 1 s  | 2 s  | 3 s
 ga = 0    | 2,40 | 1,98   | 1,63  | 1,27 | 0,59 | 0,14
 khóa xe   | 1,81 | 0,32   | 0,17  | 0,07 | 0,05 | 0,04
 
+ĐÍNH CHÍNH (đo lại ở Spike 3, so với vị trí thật trong Gazebo): các số tốc độ phía trên lấy từ PX4 ước lượng nên SAI.
+- Bảng "quãng trôi" sai: ga = 0 thì xe dừng sau khoảng 0,6–1 s, không phải 3 s.
+- "514–583 ms" cũng sai: xe có tốc độ rõ rệt trong vòng 0,25–0,3 s sau khi lên ga.
+
 4. THỬ BẰNG ĐIỆN THOẠI (khách hàng thử và xác nhận, 2026-12-28)
 ---------------------------------------------------------
 Máy, trình duyệt                                  : Android (người thử không ghi tên trình duyệt)
@@ -79,4 +83,5 @@ khi xe còn khóa (vô hại nhưng gây khó hiểu); trang chỉ xem không hi
 
 7. QUYẾT ĐỊNH CỦA KHÁCH HÀNG (2026-12-28)
 ----------------------------------------
+(Quyết định lúc còn tưởng ga = 0 thì xe trôi 3 s, xem đính chính ở mục 3.)
 Mất người lái thì KHÓA XE (dừng trong khoảng 0,5 s, phải mở khóa lại), không chỉ đưa ga về 0. Làm trong Spike 2.

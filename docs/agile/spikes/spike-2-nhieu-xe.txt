@@ -54,5 +54,5 @@ Mở địa chỉ hiện ở terminal 2, nhập tên, chọn xe, bấm Lái -> M
 ------------
 - Tên không có mật khẩu.
 - Chưa đo xe dừng trên dốc.
-- Dừng gấp xong, tốc độ trên màn hình sai vài giây.
+- Dừng gấp xong, tốc độ trên màn hình sai vài giây. (Đã sửa ở Spike 3: dùng tốc độ GPS.)
 - Hỏi khách hàng: người xem có được bấm DỪNG KHẨN không? Hiện tại là không.

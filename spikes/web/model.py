@@ -11,8 +11,11 @@ xe bị khóa, và chỉ khi xe đã khóa và đứng yên thì quyền lái m�
 """
 
 import math
+import time
 from collections import deque
 
+from activity import Activity
+from link import GpsSpeed
 from rover .core .model import ArmAck, Attitude, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, LinkMonitor, VehicleProfile
 from rover .hal import VehicleLink
@@ -24,9 +27,13 @@ SEAT_TIMEOUT_S = 5.0
 # Coi là đứng yên khi xe đã khóa và tốc độ dưới mức này liên tục một lúc (xe đứng yên vẫn báo khoảng 0,05 m/s).
 STOPPED_SPEED = 0.15
 STOPPED_FOR_S = 0.3
-# Sau khi dừng gấp, PX4 còn báo tốc độ sai tới 0,7 m/s trong vài giây, dù theo Gazebo xe đứng yên sau tối đa 0,5 s từ lúc
-# khóa. Vì vậy xe đã khóa liên tục chừng này thì cũng coi là đứng yên.
+# Khi không có tốc độ GPS thì chỉ còn số PX4 ước lượng, sai nhiều sau khi dừng gấp. Theo Gazebo, xe đứng yên sau tối đa
+# 0,5 s từ lúc khóa, nên đã khóa liên tục chừng này thì cũng coi là đứng yên.
 LOCKED_FOR_S = 2.0
+# Tốc độ GPS cũ hơn mức này thì không dùng nữa, quay về số PX4 ước lượng.
+GPS_FRESH_S = 1.0
+# Dưới mức này là nhiễu đo, hiện 0 trên màn hình.
+SPEED_NOISE = 0.1
 
 
 def _unit (value) -> float:
@@ -36,17 +43,29 @@ def _unit (value) -> float:
     return max (-1.0, min (1.0, float (value)))
 
 
+class NoHistory:
+    """Không lưu lịch sử (dùng trong test hoặc khi chạy với --no-db)."""
+
+    def session_started (self, operator: str) -> None: ...
+    def session_ended (self, reason: str) -> None: ...
+    def event (self, text: str) -> None: ...
+
+
 class VehicleModel:
     """Một xe: nhận lệnh đã được Controller chuyển vào, giữ quy tắc an toàn, gửi lệnh cho xe."""
 
-    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile) -> None:
+    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, history = None) -> None:
         self .name = name
         self ._link = link
         self ._profile = profile
+        self ._history = history or NoHistory ()  # nơi lưu lịch sử; các hàm của nó không được chờ và không báo lỗi
         self ._monitor = LinkMonitor ()
         self ._arm = ArmControl ()
         self ._link_state = LinkState .WAITING
         self ._position: LocalPosition | None = None
+        self ._gps: tuple [float, float] | None = None  # (tốc độ, lúc nhận)
+        self ._now = 0.0
+        self ._activity = Activity ()
         self ._attitude: Attitude | None = None
         self .throttle = 0.0
         self .steer = 0.0
@@ -56,11 +75,12 @@ class VehicleModel:
         self .driver = None
         self .driver_name = ""
         self .leaving = False
+        self ._leave_reason = ""
         self ._last_seen = 0.0
         self ._still_since: float | None = None   # tốc độ gần 0 từ lúc nào
         self ._locked_since: float | None = None  # xe báo đã khóa từ lúc nào (chỉ tính khi leaving)
         self ._lock_retry: float | None = None  # thời điểm gửi lại lệnh khóa nếu xe vẫn chưa khóa
-        self .events: deque [tuple [float, str]] = deque (maxlen = 50)
+        self .events: deque [tuple [str, str]] = deque (maxlen = 50)
 
     # ---- Lệnh từ Controller ----
 
@@ -70,6 +90,7 @@ class VehicleModel:
             return self .driver is who and not self .leaving
         self .driver, self .driver_name, self .leaving = who, name, False
         self ._last_seen = now
+        self ._history .session_started (name)
         self .halt (f"{name} vào lái", now)
         return True
 
@@ -77,18 +98,22 @@ class VehicleModel:
         """Người lái nhả quyền hoặc mất kết nối: khóa xe ngay; quyền lái chỉ nhả khi xe đã dừng (xem tick)."""
         if self ._is_driver (who):
             self .leaving = True
+            self ._leave_reason = reason
             self ._still_since = self ._locked_since = None
-            self .lock (f"{self .driver_name} {reason}", now)
+            self .lock (f"{self .driver_name} {reason}" + (", tự khóa xe" if self ._arm .armed else ""), now)
 
     def away (self, who, reason: str, now: float) -> None:
         """Người lái tạm rời trang (chuyển tab, khóa màn hình): khóa xe nhưng vẫn giữ quyền lái cho họ một lúc."""
         if self ._is_driver (who):
-            self .lock (f"{self .driver_name} {reason}", now)
+            self .lock (f"{self .driver_name} {reason}" + (", tự khóa xe" if self ._arm .armed else ""), now)
 
-    def zero (self, who, now: float) -> None:
-        """Người lái bấm Ga = 0."""
+    def zero (self, who, now: float, by_button: bool = True) -> None:
+        """Người lái bấm Ga = 0, hoặc trang web mất tiêu điểm (bấm sang chỗ khác)."""
         if self ._is_driver (who):
-            self .halt ("ga về 0", now)
+            if by_button:
+                self .halt (f"{self .driver_name} bấm Ga = 0", now)
+            else:
+                self .halt (f"{self .driver_name} bấm ra ngoài trang, ga về 0" if self .throttle else "", now)
 
     def command (self, who, epoch, throttle, steer, now: float) -> bool:
         """Lệnh lái. Trả False nếu bị bỏ qua (không phải người lái, sai epoch hoặc chưa lái được)."""
@@ -101,7 +126,9 @@ class VehicleModel:
         if not self .can_drive ():
             # Cần ga lệch khỏi 0 khi chưa lái được: bắt kéo về 0, để lúc mở khóa xe không vọt đi.
             if throttle != 0.0:
-                self .halt ("chưa mở khóa, kéo ga về 0 đã", now)
+                hint = "chưa mở khóa, kéo ga về 0 đã"
+                repeated = self .events and self .events [-1] [1] == hint
+                self .halt ("" if repeated else hint, now)
             return False
         if self .throttle == 0.0 and self .steer == 0.0 and (throttle or steer):
             # Bắt đầu lái: đưa xe về Manual để thoát Hold (kết quả spike US-03b/T0).
@@ -134,7 +161,7 @@ class VehicleModel:
         """Dừng khẩn: ga = 0, chốt tới khi mở khóa lại, gửi lệnh khóa."""
         if self ._is_driver (who):
             self .emergency = True
-            self .note ("DỪNG KHẨN", now)
+            self .note (f"{self .driver_name} bấm DỪNG KHẨN", now)
             self ._request_arm (False, now)
 
     def lock (self, reason: str, now: float) -> None:
@@ -155,12 +182,13 @@ class VehicleModel:
 
     def tick (self, now: float) -> None:
         """Gọi đều khoảng 30 lần / giây: đọc gói của xe, kiểm tra an toàn, gửi MANUAL_CONTROL."""
+        self ._now = now
         could_drive = self .can_drive ()
         for event in self ._link .poll ():
             if isinstance (event, Heartbeat):
                 self ._monitor .on_heartbeat (now)
                 if self ._arm .armed is not None and self ._arm .armed != event .armed:
-                    self .note ("đã mở khóa" if event .armed else "đã khóa", now)
+                    self .note ("đã mở khóa, lái được" if event .armed else "đã khóa", now)
                 self ._arm .on_heartbeat (event .armed)
             elif isinstance (event, ArmAck):
                 text = self ._arm .on_ack (event)
@@ -168,6 +196,8 @@ class VehicleModel:
                     self .note (f"{text} (mã {event .result})", now)
             elif isinstance (event, LocalPosition):
                 self ._position = event
+            elif isinstance (event, GpsSpeed):
+                self ._gps = (event .speed, now)
             elif isinstance (event, Attitude):
                 self ._attitude = event
 
@@ -182,6 +212,9 @@ class VehicleModel:
             self .lock (f"{self .driver_name} bị đứng mạng, khóa xe", now)
         self ._keep_locking (now)
         self ._update_seat (now)
+        doing = self ._activity .update (self .throttle, self .steer, self ._shown_speed () or 0.0, now)
+        if doing:
+            self .note (doing, now)
         self ._send ()
 
     def _keep_locking (self, now: float) -> None:
@@ -219,13 +252,21 @@ class VehicleModel:
             stopped = now - self ._locked_since >= LOCKED_FOR_S or (self ._still_since is not None and now - self ._still_since >= STOPPED_FOR_S)
         if stopped:
             self .note (f"xe dừng, {self .driver_name} hết quyền lái", now)
+            self ._history .session_ended (self ._leave_reason)
             self .driver, self .driver_name, self .leaving = None, "", False
 
     def _is_driver (self, who) -> bool:
         return who is not None and who is self .driver and not self .leaving
 
     def _speed (self) -> float | None:
+        """Tốc độ GPS nếu còn mới, không thì số PX4 ước lượng."""
+        if self ._gps is not None and self ._now - self ._gps [1] <= GPS_FRESH_S:
+            return self ._gps [0]
         return None if self ._position is None else math .hypot (self ._position .vx, self ._position .vy)
+
+    def _shown_speed (self) -> float | None:
+        speed = self ._speed ()
+        return 0.0 if speed is not None and speed < SPEED_NOISE else speed
 
     def can_drive (self) -> bool:
         """Lái được khi còn kết nối xe, xe đã mở khóa và không dừng khẩn."""
@@ -233,7 +274,7 @@ class VehicleModel:
 
     def snapshot (self) -> dict:
         """Số liệu cho View."""
-        speed, att = self ._speed (), self ._attitude
+        speed, att = self ._shown_speed (), self ._attitude
         return {
             "vehicle": self .name,
             "link": self ._link_state .name,
@@ -248,18 +289,21 @@ class VehicleModel:
             "stopping": self .leaving,
             "roll": None if att is None else round (math .degrees (att .roll), 1),
             "pitch": None if att is None else round (math .degrees (att .pitch), 1),
-            "log": [text for _, text in list (self .events) [-6:]],
+            "log": [f"{clock} {self .name}: {text}" for clock, text in list (self .events) [-6:]],
         }
 
     def note (self, text: str, now: float) -> None:
         """Ghi một dòng nhật ký."""
-        self .events .append ((now, text))
+        self .events .append ((time .strftime ("%H:%M:%S"), text))
+        self ._history .event (text)
         print (f"[{self .name}] {text}", flush = True)
 
     def close (self) -> None:
         """Đưa ga về 0 rồi đóng kênh xe."""
         self .throttle = self .steer = 0.0
         self ._send ()
+        if self .driver is not None:
+            self ._history .session_ended (self ._leave_reason if self .leaving else "tắt máy chủ")
         self ._link .close ()
 
     def _send (self) -> None:

@@ -81,7 +81,7 @@ class FleetController:
                 client .rtt .append (float (data ["rtt"]))
             await self ._echo (client, data)
         elif kind == "zero":
-            model .zero (client, now)
+            model .zero (client, now, by_button = data .get ("by") != "blur")
         elif kind == "away":
             model .away (client, str (data .get ("reason", "rời trang")) [:60], now)
         elif kind in ("arm", "disarm"):
@@ -137,7 +137,10 @@ class FleetController:
     async def shutdown (self) -> None:
         """Tắt máy chủ: khóa các xe ngay, rồi đóng mọi trang (trang không trả lời thì chỉ chờ 0,5 s)."""
         for model in self .models:
-            model .lock ("tắt máy chủ", self ._clock ())
+            if model .driver is None:
+                model .lock ("tắt máy chủ", self ._clock ())
+            else:
+                model .leave (model .driver, "tắt máy chủ", self ._clock ())  # để lịch sử ghi đúng lý do kết thúc
         await asyncio .gather (*(client .ws .close () for client in list (self .clients)), return_exceptions = True)
 
     def _leave (self, client: Client, reason: str) -> None:

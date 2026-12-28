@@ -6,7 +6,9 @@ import sys
 ROOT = pathlib .Path (__file__) .resolve () .parents [2]
 sys .path [:0] = [str (ROOT), str (ROOT / "tests"), str (ROOT / "spikes" / "web")]
 
+from activity import Activity
 from fakes import FakeVehicleLink
+from link import GpsSpeed
 from model import VehicleModel
 from rover .core .model import Heartbeat, LocalPosition, VehicleInfo
 from rover .core .vehicle import PROFILES
@@ -179,3 +181,33 @@ def test_leaving_right_after_unlock_request_still_locks ():
     model .request_arm (DRIVER, True, 0.2)
     model .leave (DRIVER, "mất kết nối", 0.25)
     assert link .sent_arm == [True, False]
+
+
+def test_gps_speed_is_used_and_noise_is_shown_as_zero ():
+    model, link = ready ()
+    link .push (moving (3.0))  # PX4 ước lượng sai: xe đã dừng mà còn báo 3 m/s
+    link .push (GpsSpeed (0.02))
+    model .tick (0.1)
+    assert model .snapshot () ["speed"] == 0.0
+    link .push (GpsSpeed (1.5))
+    model .tick (0.2)
+    assert model .snapshot () ["speed"] == 1.5
+    model .tick (1.3)  # mất GPS quá 1 s: quay về số ước lượng
+    assert model .snapshot () ["speed"] == 3.0
+
+
+def test_activity_says_what_the_vehicle_is_doing_once ():
+    activity, lines = Activity (), []
+    def hold (throttle, steer, speed, start, end):
+        for i in range (int (start * 10), int (end * 10)):
+            text = activity .update (throttle, steer, speed, i / 10)
+            if text:
+                lines .append (text)
+    hold (0.6, 0.0, 1.8, 0, 2)
+    hold (0.62, 0.0, 1.9, 2, 3)     # chỉnh ga chút ít: không ghi
+    hold (0.6, -1.0, 1.7, 3, 3.3)   # rẽ thoáng qua: không ghi
+    hold (0.6, 1.0, 1.7, 3.3, 5)
+    hold (0.0, 0.0, 0.5, 5, 6)
+    hold (0.0, 0.0, 0.0, 6, 8)
+    hold (-0.4, 0.0, 1.0, 8, 9)
+    assert lines == ["chạy tới, ga 60%, 1.8 m/s", "chạy tới, ga 60%, rẽ phải, 1.7 m/s", "đã dừng, đứng yên", "chạy lùi, ga 40%, 1.0 m/s"]

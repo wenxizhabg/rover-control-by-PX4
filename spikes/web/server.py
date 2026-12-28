@@ -3,6 +3,7 @@
 Chạy ở thư mục gốc repo, liệt kê hồ sơ của từng xe theo thứ tự (xe N nghe cổng UDP 14540 + N):
     python spikes/web/server.py                        1 xe ackermann
     python spikes/web/server.py ackermann ackermann    2 xe
+Lịch sử lái ghi vào MySQL (tạo database một lần: sudo mysql < spikes/web/schema.sql). Không có MySQL vẫn lái được.
 """
 
 import argparse
@@ -20,9 +21,10 @@ sys .path .insert (0, str (HERE .parent .parent))  # để import được packa
 from aiohttp import web
 
 from controller import FleetController
+from history import HistoryWriter, VehicleHistory, settings
+from link import WebVehicleLink
 from model import VehicleModel
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
-from rover .drivers .mavlink import MavlinkVehicleLink
 
 PORT = 8000
 FIRST_UDP_PORT = 14540
@@ -96,18 +98,24 @@ def main () -> int:
     parser .add_argument ("profiles", nargs = "*", metavar = "hồ_sơ", help = f"hồ sơ từng xe: {', ' .join (PROFILES)}")
     parser .add_argument ("--port", type = int, default = PORT, help = "cổng web")
     parser .add_argument ("--first", type = int, default = 0, help = "số instance PX4 của xe đầu tiên")
+    parser .add_argument ("--no-db", action = "store_true", help = "không lưu lịch sử")
     args = parser .parse_args ()
     names = args .profiles or [DEFAULT_PROFILE]
     if any (name not in PROFILES for name in names):
         parser .error (f"hồ sơ xe phải là một trong: {', ' .join (PROFILES)}")
 
+    writer = None if args .no_db else HistoryWriter (settings ())
     models = []
     for i, name in enumerate (names):
         udp = FIRST_UDP_PORT + args .first + i
-        models .append (VehicleModel (f"Xe {i + 1}", MavlinkVehicleLink (f"udpin:127.0.0.1:{udp}"), PROFILES [name]))
+        title = f"Xe {i + 1}"
+        history = VehicleHistory (writer, title, name) if writer else None
+        models .append (VehicleModel (title, WebVehicleLink (f"udpin:127.0.0.1:{udp}"), PROFILES [name], history))
         print (f"Xe {i + 1}: {name}, UDP {udp}", flush = True)
     print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{args .port}", flush = True)
     web .run_app (make_app (models), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
+    if writer:
+        writer .close ()
     return 0
 
 
