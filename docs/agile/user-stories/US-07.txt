@@ -93,9 +93,11 @@ T2  Phác thảo giao diện trang lái và trang lịch sử (máy tính, đi�
     Trạng thái  : TODO
 T3  Chuyển Model, Controller từ spike vào rover/, đúng tầng
     Người làm   : Hoàng
-    Test        : chuyển test_model.py của spike vào tests/; thêm test chỉ người lái dừng khẩn được (AC4), hết giờ lệnh thì
-                  ga về 0 và khóa xe (AC5), người lái cũ thoát thì xe dừng rồi mới nhả quyền (AC6)
-    Trạng thái  : TODO
+    Test        : tests/test_vehicle_model.py (chuyển từ spike)
+                  AC4: test_only_the_driver_controls_the_vehicle, test_emergency_stop_latches_until_armed_again
+                  AC5: test_silent_driver_locks_the_vehicle
+                  AC6: test_seat_is_released_only_after_vehicle_stopped
+    Trạng thái  : DONE (commit bb9920d)
 T4  Trang lái theo phác thảo: bố cục, hai cần, nút, nhật ký
     Người làm   : Phương
     Kiểm tay    : AC1, AC2 trên máy tính và điện thoại
