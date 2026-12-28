@@ -1,6 +1,7 @@
 #!/bin/bash
 # Bật N xe trong cùng một Gazebo:  spikes/web/sim.sh [số xe = 2] [mẫu xe = gz_rover_ackermann]
 # Xe thứ i (đếm từ 0) là PX4 instance i, gửi MAVLink tới cổng UDP 14540 + i. Ctrl+C tắt tất cả.
+# Bản đồ thành phố:  MAP=city spikes/web/sim.sh     (lần đầu phải tải mẫu nhà, cây, xe: 2-4 phút, cần Internet)
 # Biến tùy chọn: PX4_DIR (mặc định ~/PX4-Autopilot), FIRST (instance đầu tiên), HEADLESS=1 (không mở cửa sổ).
 COUNT=${1:-2}
 export PX4_SIM_MODEL=${2:-gz_rover_ackermann}
@@ -17,6 +18,26 @@ fi
 set -m   # mỗi xe một nhóm tiến trình, để lúc tắt chỉ tắt đúng các tiến trình do script này bật
 GROUPS_STARTED=()
 trap 'trap - EXIT INT TERM; for g in "${GROUPS_STARTED[@]}"; do kill -TERM -- "-$g" 2>/dev/null; done; sleep 1; for g in "${GROUPS_STARTED[@]}"; do kill -KILL -- "-$g" 2>/dev/null; done; exit 0' EXIT INT TERM
+
+# MAP trống thì PX4 tự bật bản đồ rover. Có MAP thì bật bản đồ đó trước, PX4 thấy Gazebo đang chạy sẽ tự vào.
+if [ -n "$MAP" ]; then
+    WORLD=$(cd "$(dirname "$0")/worlds" && pwd)/$MAP.sdf
+    [ -f "$WORLD" ] || { echo "Không có bản đồ $WORLD"; exit 1; }
+    source "$(find "$BUILD" -name gz_env.sh | head -1)"
+    echo "Đang mở bản đồ $MAP, lần đầu phải đợi tải mẫu 2-4 phút..."
+    gz sim -r -s "$WORLD" >/tmp/gz-$MAP.log 2>&1 &
+    SERVER=$!
+    GROUPS_STARTED+=($SERVER)
+    until gz topic -l 2>/dev/null | grep -q "^/world/$MAP/clock"; do
+        kill -0 $SERVER 2>/dev/null || { echo "Bản đồ KHÔNG mở được, xem /tmp/gz-$MAP.log"; exit 1; }
+        sleep 1
+    done
+    if [ -z "$HEADLESS" ]; then
+        gz sim -g >/dev/null 2>&1 &
+        GROUPS_STARTED+=($!)
+    fi
+fi
+
 for ((k = 0; k < COUNT; k++)); do
     i=$((FIRST + k))
     LOG=/tmp/px4-xe-$i.log

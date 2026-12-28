@@ -1,0 +1,53 @@
+SPIKE 4 – BẢN ĐỒ THÀNH PHỐ
+==========================
+Hỏi     : Dùng được small_city.world trên Gazebo mới không? Hai xe chạy trong đó có bị chậm không?
+Giờ     : tối đa 1,5 giờ
+Code    : spikes/web/worlds/, nhánh s05/spike-4-ban-do. Không sửa PX4, không đụng bản pygame.
+Kết quả : ĐẠT
+
+1. CÁCH LÀM
+-----------
+- small_city.world viết cho Gazebo cũ, mở thẳng không được. make_city.py đổi nó thành city.sdf cho Gazebo mới.
+- Kho gốc thiếu 32 mẫu nhà, cây, xe. Lấy từ Gazebo Fuel (kho mẫu chính thức), Gazebo tự tải về lần chạy đầu.
+- Mặt đất, ánh sáng, tọa độ lấy từ bản đồ rover của PX4, nên xe chạy như cũ.
+
+Bỏ bớt so với bản gốc:
+- Đồi, mặt nước: không có mẫu cho Gazebo mới. Đồi trong bản gốc chỉ là hình, xe không leo lên được.
+- Bến tàu, cầu: hết nước nên bỏ luôn.
+- Đèn giao thông: mẫu trên Fuel bị thiếu file, để vào là cả bản đồ không mở được.
+- 2/3 số cột điện và cây thông, 1/2 số cây sồi, một ô tô chắn ngay trước chỗ xe xuất phát.
+
+2. NHẬT KÝ TEST
+---------------
+2026-12-28, chạy tự động, 2 xe ackermann, không mở cửa sổ Gazebo:
+- Mở bản đồ: 5 s. Lần đầu phải tải mẫu: 2-4 phút (đã thử với thư mục trống, tải đủ).
+- 2 xe chạy 14 s trong phố, một xe 3 m/s, một xe 1,5 m/s: được. Real Time Factor 1,0.
+- Dừng khẩn trong phố: cả hai xe đứng yên.
+- LỖI: 5 mẫu nhà đen kịt (house 1, 2, 3, trạm xăng, quán ăn).
+  Do các mẫu này khai màu kiểu Gazebo cũ. Sửa: khai lại kiểu mới trong make_city.py. Chụp lại: đủ màu.
+
+2026-12-28, khách hàng thử, có mở cửa sổ Gazebo:
+- Test ổn.
+- Hỏi: màn hình 120 Hz, cửa sổ Gazebo vẽ 120 hình/giây có phí không, có làm chậm camera không?
+  Đo: cửa sổ chiếm 51-70% card đồ họa, 2 camera 640x480 chỉ khoảng 3%. Camera vẫn đủ 15 hình/giây.
+  Muốn đỡ tốn thì đóng cửa sổ Gazebo, xe và app vẫn chạy.
+
+3. CÁCH CHẠY
+------------
+Terminal 1:  MAP=city spikes/web/sim.sh       (không có MAP=city thì ra bản đồ rover như cũ)
+Terminal 2:  python spikes/web/server.py ackermann ackermann
+
+4. NGUỒN VÀ GIẤY PHÉP
+---------------------
+Phần                     | Nguồn                                                         | Giấy phép
+-------------------------+---------------------------------------------------------------+-------------
+Bố cục (small_city.world)| github.com/leonhartyao/gazebo_models_worlds_collection cce115b| GPL-3.0
+Nhà, cây, ô tô           | Gazebo Fuel, OpenRobotics (không chép vào repo, máy tự tải)   | CC0 1.0
+Mặt đất, ánh sáng        | PX4-Autopilot, rover.sdf                                      | BSD-3-Clause
+city.sdf là bản sửa của small_city.world nên file này cũng theo GPL-3.0. Phải giữ dòng ghi nguồn ở đầu file.
+
+5. CÒN THIẾU
+------------
+- Đường phẳng, không có dốc. Muốn thử độ nghiêng của xe (US-08) thì phải thêm dốc (bàn ở sprint review).
+- Vỉa hè chỉ là hình, xe chạy qua được. Nhà, cột, ô tô thì có va chạm.
+- Đường chưa có vạch kẻ. Cây hơi tối màu.

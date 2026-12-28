@@ -23,7 +23,7 @@ SPIKE-1 | Lái từ web qua Wi-Fi    | 2,5 | Kéo cần ga và cần lái cùng 
 SPIKE-2 | Nhiều người, nhiều xe   | 2   | 2 xe chung một Gazebo; mỗi xe một người lái, người khác chỉ xem;      | DONE
         |                         |     | người lái rớt mạng thì xe dừng rồi mới nhả cho người khác             |
 SPIKE-3 | Lưu lịch sử vào MySQL   | 1   | Có bảng operators, vehicles, sessions, events; MySQL lỗi vẫn lái được | DONE
-SPIKE-4 | Bản đồ thành phố        | 1,5 | small_city.world chạy được trên Gazebo mới; không được thì thêm       | TODO
+SPIKE-4 | Bản đồ thành phố        | 1,5 | small_city.world chạy được trên Gazebo mới; không được thì thêm       | DONE
         |                         |     | đường, nhà, dốc vào bản đồ rover; ghi nguồn và giấy phép              |
 SPIKE-5 | Camera trên web         | 2   | Hình 640x480, 15 hình/giây của một xe hiện trên web;                  | TODO
         |                         |     | đo Real Time Factor với 1 rồi 2 camera                                |
@@ -32,6 +32,7 @@ PHÁT SINH TRONG SPRINT (bàn ở sprint review)
 --------------------------------------------
 - Encoder cho xe mô phỏng: có làm không, để trong US-08 hay tách story riêng? (từ SPIKE-3)
 - B05: app pygame còn hiện sai tốc độ, có sửa không khi đã chuyển sang web? (từ SPIKE-3)
+- Bản đồ thành phố không có dốc: có thêm một con dốc để thử độ nghiêng (US-08) không? (từ SPIKE-4)
 
 SAU KHI XONG SPIKE
 ------------------
