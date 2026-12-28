@@ -7,8 +7,8 @@ body { display: flex; flex-direction: column; gap: 10px; padding: 10px max(12px,
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 h1 { flex: 1; margin: 0; font-size: 20px; white-space: nowrap; }
 h2 { margin: 0; font-size: 16px; font-weight: normal; }
-button, .button { display: inline-flex; align-items: center; font: inherit; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--button); color: var(--text); text-decoration: none; }
-button:focus-visible, .button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+button, select, .button { display: inline-flex; align-items: center; font: inherit; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--button); color: var(--text); text-decoration: none; }
+button:focus-visible, select:focus-visible, input:focus-visible, .button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 #error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid #f0b45a; border-radius: 8px; color: #f0b45a; }
 
 #columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 12px; }
@@ -21,9 +21,18 @@ button:focus-visible, .button:focus-visible { outline: 2px solid #fff; outline-o
 #detail, #session { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 #session { flex: 1; }
 #hint { margin: 8px 0; color: var(--dim); }
-#track { flex: 3 1 0; min-height: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+#track { position: relative; overflow: hidden; flex: 3 1 0; min-height: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 #log { flex: 1 1 0; min-height: 90px; overflow: auto; border-top: 1px solid var(--line); padding-top: 4px; font: 13px/1.5 monospace; }
-#log > * { display: block; }
+#log { position: relative; }
+#log button { display: block; width: 100%; min-height: 0; padding: 1px 6px; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; color: #7d8890; font: inherit; text-align: left; }
+#log button.past { color: var(--text); }
+#log button.newest { border-left-color: var(--blue); background: #1d3345; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; }
+#nopath { position: absolute; inset: 0; margin: auto; height: 1.4em; text-align: center; color: var(--dim); }
+#player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#play { min-width: 76px; justify-content: center; background: var(--blue); border-color: var(--blue); color: #fff; }
+#seek { flex: 1; min-width: 120px; height: 42px; accent-color: var(--blue); }
+#now { font-variant-numeric: tabular-nums; }
 
 /* Điện thoại: danh sách ở trên, chi tiết ở dưới, cuộn cả trang. */
 @media (max-width: 940px) {
@@ -32,4 +41,5 @@ button:focus-visible, .button:focus-visible { outline: 2px solid #fff; outline-o
   #list { max-height: 45vh; margin-bottom: 12px; }
   #track { flex: none; height: min(70vh, 100vw); }
   #log { flex: none; height: 180px; }
+  #now { flex-basis: 100%; }
 }

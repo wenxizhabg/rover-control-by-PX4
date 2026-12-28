@@ -19,7 +19,13 @@
     <p id="hint">Chọn một lần lái để xem lại.</p>
     <div id="session" hidden>
       <h2 id="title"></h2>
-      <div id="track"></div>
+      <div id="track"><canvas id="map" role="img" aria-label="Đường xe đã chạy, nhìn từ trên xuống"></canvas><p id="nopath" hidden>Lần lái này không có đường chạy.</p></div>
+      <div id="player">
+        <button id="play">Phát</button>
+        <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Thời gian">
+        <select id="rate" aria-label="Tốc độ phát"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select>
+        <div id="now"></div>
+      </div>
       <div id="log" aria-label="Nhật ký"></div>
     </div>
   </main>
