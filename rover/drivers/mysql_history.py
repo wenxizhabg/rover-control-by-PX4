@@ -27,7 +27,7 @@ def settings () -> dict:
 
 
 class VehicleHistory:
-    """Lịch sử của một xe; Model gọi ba hàm dưới đây. Không hàm nào chờ hay báo lỗi ra ngoài."""
+    """Lịch sử của một xe; Model gọi các hàm dưới đây. Không hàm nào chờ hay báo lỗi ra ngoài."""
 
     def __init__ (self, writer: "HistoryWriter", vehicle: str, profile: str) -> None:
         self ._writer = writer
@@ -44,6 +44,9 @@ class VehicleHistory:
 
     def event (self, text: str) -> None:
         self ._writer .put ("event", self ._vehicle, self ._session, text [:255])
+
+    def track (self, x: float, y: float, heading: float, speed: float | None) -> None:
+        """Chưa lưu: bảng điểm đường chạy làm ở US-09/T2."""
 
 
 class HistoryWriter:

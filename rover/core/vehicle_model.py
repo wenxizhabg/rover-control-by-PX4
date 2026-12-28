@@ -17,7 +17,7 @@ from collections import deque
 from rover .core .activity import Activity
 from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, LinkMonitor, VehicleProfile
-from rover .hal import VehicleLink
+from rover .hal import DriveHistory, VehicleLink
 
 # Quá thời gian này không có lệnh nào từ người lái thì coi là mất người lái (trang web gửi 20 lệnh / giây, tức cho phép mất khoảng 8 lệnh liền).
 COMMAND_TIMEOUT_S = 0.4
@@ -48,12 +48,13 @@ class NoHistory:
     def session_started (self, operator: str) -> None: ...
     def session_ended (self, reason: str) -> None: ...
     def event (self, text: str) -> None: ...
+    def track (self, x: float, y: float, heading: float, speed: float | None) -> None: ...
 
 
 class VehicleModel:
     """Một xe: nhận lệnh đã được Controller chuyển vào, giữ quy tắc an toàn, gửi lệnh cho xe."""
 
-    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, history = None) -> None:
+    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, history: DriveHistory | None = None) -> None:
         self .name = name
         self ._link = link
         self ._profile = profile

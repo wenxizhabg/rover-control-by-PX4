@@ -3,6 +3,7 @@
 Chạy ở thư mục gốc repo, liệt kê hồ sơ của từng xe theo thứ tự (xe N nghe cổng UDP 14540 + N):
     python -m rover.web.server                        1 xe ackermann
     python -m rover.web.server ackermann ackermann    2 xe
+    python -m rover.web.server --demo                 2 xe giả, không cần PX4 và Gazebo
 Lịch sử lái ghi vào MySQL (tạo database một lần: sudo mysql < db/schema.sql). Không có MySQL vẫn lái được.
 """
 
@@ -19,6 +20,7 @@ from aiohttp import web
 
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .core .vehicle_model import VehicleModel
+from rover .drivers .demo_link import DemoVehicleLink
 from rover .drivers .mavlink_gps import WebVehicleLink
 from rover .drivers .mysql_history import HistoryWriter, VehicleHistory, settings
 from rover .web .camera import VehicleCamera
@@ -76,6 +78,7 @@ def make_app (models: list [VehicleModel], cameras: list [VehicleCamera] | None 
             model .close ()
 
     app .router .add_get ("/", index)
+    app .router .add_static ("/static/", HERE / "static")
     app .router .add_get ("/ws", controller .serve)
     app .router .add_get ("/camera", controller .serve_camera)
     app .cleanup_ctx .append (lifespan)
@@ -83,7 +86,13 @@ def make_app (models: list [VehicleModel], cameras: list [VehicleCamera] | None 
     async def on_shutdown (_app):
         await controller .shutdown ()
 
+    async def always_revalidate (request, response):
+        # Trình duyệt phải hỏi lại máy chủ, để sửa file xong tải lại trang là thấy bản mới.
+        if request .path .startswith ("/static/"):
+            response .headers ["Cache-Control"] = "no-cache"
+
     app .on_shutdown .append (on_shutdown)
+    app .on_response_prepare .append (always_revalidate)
     return app
 
 
@@ -99,8 +108,11 @@ def main () -> int:
     parser .add_argument ("--port", type = int, default = PORT, help = "cổng web")
     parser .add_argument ("--first", type = int, default = 0, help = "số instance PX4 của xe đầu tiên")
     parser .add_argument ("--no-db", action = "store_true", help = "không lưu lịch sử")
+    parser .add_argument ("--demo", action = "store_true", help = "2 xe giả để thử trang web, không cần PX4, không có camera")
     args = parser .parse_args ()
-    names = args .profiles or [DEFAULT_PROFILE]
+    if args .demo and args .profiles:
+        parser .error ("--demo luôn chạy 2 xe giả, không kèm hồ sơ xe")
+    names = args .profiles or [DEFAULT_PROFILE] * (2 if args .demo else 1)
     if any (name not in PROFILES for name in names):
         parser .error (f"hồ sơ xe phải là một trong: {', ' .join (PROFILES)}")
 
@@ -108,12 +120,17 @@ def main () -> int:
     writer = None if args .no_db else HistoryWriter (settings ())
     models, cameras = [], []
     for i, name in enumerate (names):
-        udp = FIRST_UDP_PORT + args .first + i
-        title = f"Xe {i + 1}"
+        title = f"Demo {i + 1}" if args .demo else f"Xe {i + 1}"
         history = VehicleHistory (writer, title, name) if writer else None
-        models .append (VehicleModel (title, WebVehicleLink (f"udpin:127.0.0.1:{udp}"), PROFILES [name], history))
-        cameras .append (VehicleCamera (title, f"/camera/{args .first + i}"))
-        print (f"Xe {i + 1}: {name}, UDP {udp}", flush = True)
+        if args .demo:
+            link = DemoVehicleLink ()
+            print (f"{title}: xe giả", flush = True)
+        else:
+            udp = FIRST_UDP_PORT + args .first + i
+            link = WebVehicleLink (f"udpin:127.0.0.1:{udp}")
+            cameras .append (VehicleCamera (title, f"/camera/{args .first + i}"))
+            print (f"{title}: {name}, UDP {udp}", flush = True)
+        models .append (VehicleModel (title, link, PROFILES [name], history))
     print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{args .port}", flush = True)
     web .run_app (make_app (models, cameras), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
     if writer:

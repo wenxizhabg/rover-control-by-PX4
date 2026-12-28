@@ -1,4 +1,4 @@
-"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, Screen, Clock). Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, pygame hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
+"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, DriveHistory, CameraSource, Screen, Clock). Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, pygame hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
 
 # Cho phép ghi kiểu ở dạng chuỗi được đánh giá muộn (ví dụ list [VehicleEvent]) mà không cần đúng thứ tự khai báo.
 from __future__ import annotations
@@ -35,6 +35,48 @@ class VehicleLink (Protocol):
 
     def close (self) -> None:
         """Đóng cổng kết nối."""
+        ...
+
+
+class DriveHistory (Protocol):
+    """Nơi lưu lịch sử lái của một xe. Model gọi các hàm này trong vòng lặp lái nên không hàm nào được chờ hay báo lỗi ra ngoài. Hiện thực thật: VehicleHistory (drivers/mysql_history.py); không lưu: NoHistory (core/vehicle_model.py)."""
+
+    def session_started (self, operator: str) -> None:
+        """Bắt đầu một lần lái của người tên operator."""
+        ...
+
+    def session_ended (self, reason: str) -> None:
+        """Kết thúc lần lái đang mở, kèm lý do."""
+        ...
+
+    def event (self, text: str) -> None:
+        """Một dòng nhật ký; có thể xảy ra khi không có ai lái."""
+        ...
+
+    def track (self, x: float, y: float, heading: float, speed: float | None) -> None:
+        """Một điểm đường chạy: x hướng Bắc, y hướng Đông (m); heading (rad), 0 là Bắc, tăng theo chiều kim đồng hồ; speed (m/s), None là không biết."""
+        ...
+
+
+class CameraSource (Protocol):
+    """Nguồn hình của một xe. Thẻ US-08/T1 viết hiện thực thật cho camera Gazebo."""
+
+    fps: int  # số hình / giây đang chọn
+
+    def set_fps (self, fps: int) -> bool:
+        """Đổi số hình / giây; trả False nếu không phải mức cho phép."""
+        ...
+
+    async def start (self) -> None:
+        """Bắt đầu lấy hình (khi có người xem đầu tiên)."""
+        ...
+
+    async def stop (self) -> None:
+        """Ngừng lấy hình (khi hết người xem); gọi khi chưa chạy cũng không lỗi."""
+        ...
+
+    async def next_frame (self, after: float) -> tuple [float, bytes]:
+        """Chờ hình mới hơn thời điểm after; trả (thời điểm vẽ xong, ảnh JPEG)."""
         ...
 
 
