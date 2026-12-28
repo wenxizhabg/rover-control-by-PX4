@@ -8,8 +8,8 @@ THÔNG TIN LẦN KIỂM
 ------------------
 Ngày giờ kiểm      : 2026-12-29
 Người kiểm         : Hoàng (cần bổ sung nếu có thành viên khác)
-Máy / hệ điều hành : [điền máy / HĐH đã thử]
-Điện thoại         : [điền Android / iPhone đã thử]
+Máy / hệ điều hành : Ubuntu (máy tính), iOS
+Điện thoại         : iPhone
 Phiên bản code     : 3f7a0f6
 
 CHUẨN BỊ
@@ -85,4 +85,4 @@ AC4       | Đạt                       |
 AC5       | Đạt                       |
 Hồi quy   | Đạt                       |
 
-Kết luận US-10: Đạt toàn bộ AC1–AC5 và hồi quy US-07 AC2–AC5 (Hoàng xác nhận ngày 2026-12-29; cần điền thông tin thiết bị đã thử).
+Kết luận US-10: Đạt toàn bộ AC1–AC5 và hồi quy US-07 AC2–AC5 (Hoàng xác nhận ngày 2026-12-29 trên iPhone; RTT trung vị 8 ms, p95 13 ms).

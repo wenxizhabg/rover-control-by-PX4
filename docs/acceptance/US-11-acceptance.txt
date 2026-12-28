@@ -75,7 +75,7 @@ BẢNG KẾT QUẢ
 ------------
 Phần | Kết quả (Đạt / Không đạt) | Ghi chú
 -----+---------------------------+--------
-AC1  |                           |
+AC1  |                           | ~18 fps; RTT 8 ms, p95 13 ms (iPhone); chờ số RTF Gazebo
 AC2  |                           |
 AC3  |                           |
 AC4  |                           |
