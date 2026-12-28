@@ -14,9 +14,8 @@ import math
 import time
 from collections import deque
 
-from activity import Activity
-from link import GpsSpeed
-from rover .core .model import ArmAck, Attitude, Heartbeat, LinkState, LocalPosition
+from rover .core .activity import Activity
+from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, LinkMonitor, VehicleProfile
 from rover .hal import VehicleLink
 

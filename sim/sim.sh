@@ -1,7 +1,7 @@
 #!/bin/bash
-# Bật N xe trong cùng một Gazebo:  spikes/web/sim.sh [số xe = 2] [mẫu xe = gz_rover_ackermann]
+# Bật N xe trong cùng một Gazebo:  sim/sim.sh [số xe = 2] [mẫu xe = gz_rover_ackermann]
 # Xe thứ i (đếm từ 0) là PX4 instance i, gửi MAVLink tới cổng UDP 14540 + i. Ctrl+C tắt tất cả.
-# Bản đồ thành phố:  MAP=city spikes/web/sim.sh     (lần đầu phải tải mẫu nhà, cây, xe: 2-4 phút, cần Internet)
+# Bản đồ thành phố:  MAP=city sim/sim.sh     (lần đầu phải tải mẫu nhà, cây, xe: 2-4 phút, cần Internet)
 # Camera: xe nào cũng có, chủ đề hình là /camera/<instance>. CAMERAS=1 thì chỉ xe đầu có, CAMERAS=0 thì không xe nào có.
 #         CAMERA_SIZE là cỡ hình (mặc định 640x480, gửi nguyên cỡ này lên web). Số hình/giây chỉnh trên trang web.
 # Biến tùy chọn: PX4_DIR (mặc định ~/PX4-Autopilot), FIRST (instance đầu tiên), HEADLESS=1 (không mở cửa sổ).

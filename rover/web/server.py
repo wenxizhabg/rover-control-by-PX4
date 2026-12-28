@@ -1,9 +1,9 @@
 """Máy chủ web: nơi duy nhất tạo driver thật, Model, Controller và chạy vòng lặp 30 lần / giây.
 
 Chạy ở thư mục gốc repo, liệt kê hồ sơ của từng xe theo thứ tự (xe N nghe cổng UDP 14540 + N):
-    python spikes/web/server.py                        1 xe ackermann
-    python spikes/web/server.py ackermann ackermann    2 xe
-Lịch sử lái ghi vào MySQL (tạo database một lần: sudo mysql < spikes/web/schema.sql). Không có MySQL vẫn lái được.
+    python -m rover.web.server                        1 xe ackermann
+    python -m rover.web.server ackermann ackermann    2 xe
+Lịch sử lái ghi vào MySQL (tạo database một lần: sudo mysql < db/schema.sql). Không có MySQL vẫn lái được.
 """
 
 import argparse
@@ -15,18 +15,16 @@ import sys
 import time
 import traceback
 
-HERE = pathlib .Path (__file__) .resolve () .parent
-sys .path .insert (0, str (HERE .parent .parent))  # để import được package rover
-
 from aiohttp import web
 
-from camera import VehicleCamera
-from controller import FleetController
-from history import HistoryWriter, VehicleHistory, settings
-from link import WebVehicleLink
-from model import VehicleModel
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
+from rover .core .vehicle_model import VehicleModel
+from rover .drivers .mavlink_gps import WebVehicleLink
+from rover .drivers .mysql_history import HistoryWriter, VehicleHistory, settings
+from rover .web .camera import VehicleCamera
+from rover .web .controller import FleetController
 
+HERE = pathlib .Path (__file__) .resolve () .parent
 PORT = 8000
 FIRST_UDP_PORT = 14540
 TICK_S = 1 / 30

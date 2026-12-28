@@ -1,4 +1,4 @@
-"""Controller (MVC): nhận tin WebSocket từ trang web và chuyển vào đúng Model; gửi số liệu của Model về trang web. Không chứa quy tắc an toàn hay quyền lái (nằm ở model.py)."""
+"""Controller (MVC): nhận tin WebSocket từ trang web và chuyển vào đúng Model; gửi số liệu của Model về trang web. Không chứa quy tắc an toàn hay quyền lái (nằm ở rover/core/vehicle_model.py)."""
 
 import asyncio
 import json
@@ -6,8 +6,8 @@ import statistics
 
 from aiohttp import WSMsgType, web
 
-from camera import VehicleCamera
-from model import VehicleModel
+from rover .core .vehicle_model import VehicleModel
+from rover .web .camera import VehicleCamera
 
 NAME_LENGTH = 20
 

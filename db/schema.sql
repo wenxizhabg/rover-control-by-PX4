@@ -1,5 +1,5 @@
 -- Tạo database lưu lịch sử lái. Chạy một lần, chạy lại cũng không mất dữ liệu:
---     sudo mysql < spikes/web/schema.sql
+--     sudo mysql < db/schema.sql
 -- Tài khoản rover chỉ vào được từ chính máy này và chỉ đụng được database rover.
 
 CREATE DATABASE IF NOT EXISTS rover CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;

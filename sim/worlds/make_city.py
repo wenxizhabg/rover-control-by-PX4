@@ -1,7 +1,7 @@
 """Tạo city.sdf cho Gazebo mới từ small_city.world (Gazebo cũ). Chỉ cần chạy lại khi muốn đổi bản đồ:
 
     curl -O https://raw.githubusercontent.com/leonhartyao/gazebo_models_worlds_collection/cce115b82691b7c529a02f47e5efa391145a4ca1/worlds/small_city.world
-    python spikes/web/worlds/make_city.py small_city.world ~/PX4-Autopilot/Tools/simulation/gz/worlds/rover.sdf > spikes/web/worlds/city.sdf
+    python sim/worlds/make_city.py small_city.world ~/PX4-Autopilot/Tools/simulation/gz/worlds/rover.sdf > sim/worlds/city.sdf
 
 Khác bản gốc:
 - Nhà, cây, ô tô lấy từ kho Gazebo Fuel (OpenRobotics) thay cho kho mẫu của Gazebo cũ.

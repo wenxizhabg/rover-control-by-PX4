@@ -12,7 +12,7 @@ import time
 
 from aiohttp import WSMsgType, web
 
-READER = pathlib .Path (__file__) .resolve () .parent / "camera_reader.py"
+READER = pathlib .Path (__file__) .resolve () .parents [1] / "drivers" / "gazebo_camera_reader.py"
 FPS_CHOICES = (5, 10, 15, 30)
 HEADER = struct .Struct ("<Id")
 
@@ -82,7 +82,7 @@ class VehicleCamera:
             await asyncio .gather (task, return_exceptions = True)
 
     async def _read (self) -> None:
-        """Chạy camera_reader.py và giữ hình mới nhất. Chương trình đó chết thì 2 giây sau bật lại."""
+        """Chạy gazebo_camera_reader.py và giữ hình mới nhất. Chương trình đó chết thì 2 giây sau bật lại."""
         while True:
             process = None
             try:

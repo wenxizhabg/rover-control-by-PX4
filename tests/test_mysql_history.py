@@ -1,13 +1,13 @@
-"""Test phần lưu lịch sử, không cần MySQL. Chạy: pytest spikes/web"""
+"""Test phần lưu lịch sử, không cần MySQL. Chạy: pytest"""
 
 import time
 
-from test_model import DRIVER, INFO, moving
 from fakes import FakeVehicleLink
-from history import HistoryWriter, VehicleHistory
-from model import VehicleModel
 from rover .core .model import Heartbeat
 from rover .core .vehicle import PROFILES
+from rover .core .vehicle_model import VehicleModel
+from rover .drivers .mysql_history import HistoryWriter, VehicleHistory
+from test_vehicle_model import DRIVER, INFO, moving
 
 NOWHERE = {"host": "127.0.0.1", "port": 1, "user": "x", "password": "x", "database": "x", "connect_timeout": 1}
 

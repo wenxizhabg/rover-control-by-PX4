@@ -1,17 +1,10 @@
-"""Test quy tắc an toàn của Model (giả lập, không cần PX4). Chạy: pytest spikes/web"""
+"""Test quy tắc an toàn của Model (giả lập, không cần PX4). Chạy: pytest"""
 
-import pathlib
-import sys
-
-ROOT = pathlib .Path (__file__) .resolve () .parents [2]
-sys .path [:0] = [str (ROOT), str (ROOT / "tests"), str (ROOT / "spikes" / "web")]
-
-from activity import Activity
 from fakes import FakeVehicleLink
-from link import GpsSpeed
-from model import VehicleModel
-from rover .core .model import Heartbeat, LocalPosition, VehicleInfo
+from rover .core .activity import Activity
+from rover .core .model import GpsSpeed, Heartbeat, LocalPosition, VehicleInfo
 from rover .core .vehicle import PROFILES
+from rover .core .vehicle_model import VehicleModel
 
 DRIVER, OTHER = object (), object ()
 INFO = VehicleInfo (1, 1, "PX4", "GROUND_ROVER")

@@ -1,7 +1,7 @@
-"""Đọc hình camera từ Gazebo, nén JPEG rồi ghi ra stdout. Do camera.py bật, chạy bằng Python của hệ thống vì thư viện
+"""Đọc hình camera từ Gazebo, nén JPEG rồi ghi ra stdout. Do rover/web/camera.py bật, chạy bằng Python của hệ thống vì thư viện
 gz.transport được cài theo Gazebo, không có trong venv.
 
-    /usr/bin/python3 camera_reader.py <chủ đề> <fps>
+    /usr/bin/python3 rover/drivers/gazebo_camera_reader.py <chủ đề> <fps>
 
 Mỗi hình: 4 byte độ dài, 8 byte thời điểm nhận từ Gazebo (time.monotonic), rồi tới JPEG.
 Đọc stdin: mỗi dòng là một mức fps mới; stdin đóng (máy chủ web tắt) thì tự thoát.

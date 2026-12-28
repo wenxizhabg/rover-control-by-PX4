@@ -1,11 +1,11 @@
-"""Test phần camera, không cần Gazebo. Chạy: pytest spikes/web"""
+"""Test phần camera, không cần Gazebo. Chạy: pytest"""
 
 import asyncio
 import json
 
-from test_model import ready
-from camera import VehicleCamera
-from controller import Client, FleetController
+from rover .web .camera import VehicleCamera
+from rover .web .controller import Client, FleetController
+from test_vehicle_model import ready
 
 
 def test_only_the_driver_changes_camera_fps ():

@@ -1,5 +1,5 @@
 -- Xem 10 lần lái gần nhất và 40 dòng nhật ký mới nhất. Chạy (mật khẩu: rover):
---     mysql -u rover -p -t rover < spikes/web/xem-lich-su.sql
+--     mysql -u rover -p -t rover < db/xem-lich-su.sql
 
 SELECT o.name AS nguoi_lai, v.name AS xe, s.started_at AS bat_dau,
        TIMEDIFF(s.ended_at, s.started_at) AS thoi_gian, s.end_reason AS ket_thuc

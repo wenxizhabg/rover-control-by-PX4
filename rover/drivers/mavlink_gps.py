@@ -5,19 +5,11 @@ sai nhiều: xe chạy 3,0 m/s báo tới 4,3; xe đã dừng còn báo khoảng
 khi xe chạy đều hoặc đứng yên (đo so với Gazebo, 2026-12-28).
 """
 
-from dataclasses import dataclass
-
+from rover .core .model import GpsSpeed
 from rover .drivers .mavlink import MavlinkVehicleLink
 
 FIX_3D = 3
 UNKNOWN = 65535
-
-
-@dataclass (frozen = True)
-class GpsSpeed:
-    """Tốc độ mặt đất do GPS đo (m/s)."""
-
-    speed: float
 
 
 class WebVehicleLink (MavlinkVehicleLink):
