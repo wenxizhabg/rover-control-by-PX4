@@ -17,7 +17,7 @@ SPRINT BACKLOG
 --------------
 Task      | Người   | Mô tả ngắn                                  | Phụ thuộc    | Trạng thái | Commit
 ----------+---------+---------------------------------------------+--------------+------------+--------
-US-10/T1  | Hoàng   | Gộp nút Mở khóa / Khóa, menu                | –            | TODO       |
+US-10/T1  | Hoàng   | Gộp nút Mở khóa / Khóa, menu                | –            | DONE       | 45e8a25
 US-11/T1  | Hoàng   | Camera lên nóc, khớp xoay trong mô phỏng    | –            | TODO       |
 US-11/T2  | Hoàng   | Lệnh xoay camera ở máy chủ, giới hạn góc    | US-11/T1     | TODO       |
 US-11/T3  | Hoàng   | Vuốt, kéo chuột để xoay, nút về nhìn thẳng  | US-10/T1, T2 | TODO       |
