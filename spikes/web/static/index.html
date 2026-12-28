@@ -21,7 +21,11 @@
   .axis { position: absolute; background: #555; pointer-events: none; }
   #thr .axis { left: 0; right: 0; top: 50%; height: 2px; }
   #str .axis { top: 0; bottom: 0; left: 50%; width: 2px; }
-  #mid { overflow: hidden; }
+  #mid { overflow: hidden; position: relative; background: #000; border-radius: 10px; min-height: 130px; }
+  #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #hud { position: relative; padding: 4px 8px; text-shadow: 0 0 4px #000, 0 0 4px #000, 0 0 2px #000; }
+  #camtext { position: absolute; bottom: 4px; left: 8px; text-shadow: 0 0 4px #000, 0 0 2px #000; font-size: 13px; }
+  #fps { font-size: 16px; padding: 6px; }
   #speed { font-size: 38px; }
   #lobby { position: fixed; inset: 0; background: #111; padding: 16px; overflow: auto; z-index: 2; touch-action: auto; }
   #lobby input { font-size: 18px; padding: 8px; width: 240px; margin: 6px 0; user-select: text; -webkit-user-select: text; }
@@ -36,10 +40,10 @@
 <div id="top">
   <b id="status">đang kết nối…</b>
   <button id="exit">Đổi xe</button><button id="take">Lái</button><button id="arm">Mở khóa</button><button id="disarm">Khóa</button>
-  <button id="zero">Ga = 0</button><button id="estop">DỪNG KHẨN</button>
+  <button id="zero">Ga = 0</button><select id="fps"><option value="5">camera 5 hình/s</option><option value="10">camera 10 hình/s</option><option value="15">camera 15 hình/s</option><option value="30">camera 30 hình/s</option></select><button id="estop">DỪNG KHẨN</button>
 </div>
 <div id="thr" class="lever off"><div class="axis"></div><div class="knob"></div></div>
-<div id="mid"><div id="speed">– m/s</div><div id="info"></div><div id="lat"></div></div>
+<div id="mid"><img id="cam" alt="" hidden><div id="hud"><div id="speed">– m/s</div><div id="info"></div><div id="lat"></div></div><div id="camtext"></div></div>
 <div id="str" class="lever off"><div class="axis"></div><div class="knob"></div></div>
 <div id="log"></div>
 <script>
@@ -132,7 +136,8 @@ function draw() {
   if (!s) { $('status').textContent = 'MẤT KẾT NỐI MÁY CHỦ'; $('speed').textContent = '– m/s'; $('info').textContent = ''; return; }
   $('status').textContent = `${s.vehicle}: ${LINK[s.link]} · ${s.emergency ? 'DỪNG KHẨN' : s.armed ? 'ĐÃ MỞ KHÓA' : 'KHÓA'} · ` +
     (s.role === 'driver' ? 'bạn đang lái' : s.stopping ? 'đang dừng xe…' : s.role === 'free' ? 'chưa ai lái' : `${s.driver} đang lái, bạn đang xem`);
-  for (const id of ['arm', 'disarm', 'zero', 'estop']) $(id).hidden = s.role !== 'driver';
+  for (const id of ['arm', 'disarm', 'zero', 'estop', 'fps']) $(id).hidden = s.role !== 'driver';
+  if (document.activeElement !== $('fps')) $('fps').value = s.camera_fps;
   $('take').hidden = s.role === 'viewer';
   $('take').textContent = s.role === 'driver' ? 'Nhả lái' : 'Lái';
   $('speed').textContent = s.speed === null ? '– m/s' : `${s.speed.toFixed(2)} m/s`;
@@ -145,6 +150,33 @@ function draw() {
     $('lat').textContent = `độ trễ khứ hồi: ${lastRtt.toFixed(0)} ms | trung vị ${v[v.length >> 1].toFixed(0)} | p95 ${v[Math.floor(v.length * .95)].toFixed(0)}`;
   }
 }
+
+// Camera đi bằng WebSocket riêng. Hiện xong một hình mới báo để nhận hình tiếp, nên mạng chậm thì ít hình hơn chứ không trễ dồn.
+let cam = null, camFor = null, camTimes = [];
+function syncCamera() {
+  const want = state && !document.hidden ? state.id : null;
+  if (want !== camFor) {
+    camFor = want; camTimes = []; $('cam').hidden = true;
+    if (cam) { cam.onclose = null; cam.close(); cam = null; }
+    if (want !== null) openCamera(want);
+  }
+  const now = performance.now();
+  camTimes = camTimes.filter(t => now - t < 2000);
+  $('cam').hidden = !camTimes.length;    // hình đứng quá 2 giây thì ẩn, để không lái theo hình cũ
+  $('camtext').textContent = want === null ? '' : camTimes.length ? `camera ${(camTimes.length / 2).toFixed(0)} hình/s` : 'không có hình camera';
+}
+function openCamera(id) {
+  const ws = cam = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/camera?vehicle=${id}`);
+  ws.binaryType = 'blob';
+  ws.onmessage = e => {
+    const url = URL.createObjectURL(e.data), img = $('cam');
+    img.onload = img.onerror = () => { URL.revokeObjectURL(url); camTimes.push(performance.now()); if (ws.readyState === 1) ws.send('ok'); };
+    img.src = url;
+  };
+  ws.onclose = () => { if (cam === ws) { cam = null; setTimeout(() => { if (camFor === id && !cam) openCamera(id); }, 1000); } };
+}
+setInterval(syncCamera, 250);
+$('fps').onchange = () => { send({ type: 'camera_fps', fps: Number($('fps').value) }); $('fps').blur(); };
 
 $('take').onclick = () => { resetLevers(); send({ type: isDriver() ? 'release' : 'take' }); };
 $('arm').onclick = () => send({ type: 'arm' });

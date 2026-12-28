@@ -6,9 +6,17 @@ import statistics
 
 from aiohttp import WSMsgType, web
 
+from camera import VehicleCamera
 from model import VehicleModel
 
 NAME_LENGTH = 20
+
+
+def check_origin (request: web .Request) -> None:
+    """Chỉ nhận kết nối từ chính trang này, để một trang web lạ mở trên điện thoại không lái hay xem trộm được xe."""
+    origin = request .headers .get ("Origin", "")
+    if origin and origin .split ("://") [-1] != request .host:
+        raise web .HTTPForbidden ()
 
 
 class Client:
@@ -25,17 +33,15 @@ class Client:
 class FleetController:
     """Nối các trang web với các Model, mỗi xe một Model."""
 
-    def __init__ (self, models: list [VehicleModel], clock) -> None:
+    def __init__ (self, models: list [VehicleModel], clock, cameras: list [VehicleCamera] | None = None) -> None:
         self .models = models
+        self .cameras = cameras or []  # cùng thứ tự với models; rỗng là không có camera
         self ._clock = clock
         self .clients: set [Client] = set ()
 
     async def serve (self, request: web .Request) -> web .WebSocketResponse:
         """Phục vụ một kết nối WebSocket tới khi đóng."""
-        # Chỉ nhận kết nối từ chính trang này, để một trang web lạ mở trên điện thoại không lái được xe.
-        origin = request .headers .get ("Origin", "")
-        if origin and origin .split ("://") [-1] != request .host:
-            raise web .HTTPForbidden ()
+        check_origin (request)
         ws = web .WebSocketResponse (heartbeat = 2.0, max_msg_size = 4096, timeout = 0.5)
         await ws .prepare (request)
         client = Client (ws, request .remote or "?")
@@ -49,6 +55,14 @@ class FleetController:
             self ._leave (client, "thoát hoặc rớt mạng")
             self ._report (client)
         return ws
+
+    async def serve_camera (self, request: web .Request) -> web .WebSocketResponse:
+        """Hình camera của một xe: /camera?vehicle=<số thứ tự>."""
+        check_origin (request)
+        index = request .query .get ("vehicle", "")
+        if not index .isdecimal () or int (index) >= len (self .cameras):
+            raise web .HTTPNotFound ()
+        return await self .cameras [int (index)] .serve (request)
 
     async def _handle (self, client: Client, text: str) -> None:
         try:
@@ -86,6 +100,9 @@ class FleetController:
             model .away (client, str (data .get ("reason", "rời trang")) [:60], now)
         elif kind in ("arm", "disarm"):
             model .request_arm (client, kind == "arm", now)
+        elif kind == "camera_fps":
+            if model .driver is client and not model .leaving and self .cameras:
+                self .cameras [self .models .index (model)] .set_fps (data .get ("fps"))
         elif kind == "estop":
             model .emergency_stop (client, now)
 
@@ -125,7 +142,9 @@ class FleetController:
             role = "driver"
         else:
             role = "free" if model .driver is None else "viewer"
-        return {"type": "state", "role": role, **states [model]}
+        index = self .models .index (model)
+        fps = self .cameras [index] .fps if self .cameras else None
+        return {"type": "state", "id": index, "role": role, "camera_fps": fps, **states [model]}
 
     async def _push (self, client: Client, data: dict) -> None:
         """Trang nào nghẽn quá 0,2 s thì bỏ lượt đó."""
@@ -141,6 +160,8 @@ class FleetController:
                 model .lock ("tắt máy chủ", self ._clock ())
             else:
                 model .leave (model .driver, "tắt máy chủ", self ._clock ())  # để lịch sử ghi đúng lý do kết thúc
+        for camera in self .cameras:
+            await camera .stop ()
         await asyncio .gather (*(client .ws .close () for client in list (self .clients)), return_exceptions = True)
 
     def _leave (self, client: Client, reason: str) -> None:

@@ -58,9 +58,11 @@ Ghi chú sprint review Sprint 04
 Ghi chú từ spike Sprint 05 (2026-12-28)
 ---------------------------------------
 - US-08 (vận tốc): xe mô phỏng không có cảm biến đo vòng quay bánh xe (encoder). Bản web tạm dùng tốc độ GPS vì số PX4 ước lượng sai nhiều (bug-log B05). Khi làm rõ US-08 phải quyết định: gắn encoder làm nguồn chính, GPS làm dự phòng, hay giữ GPS.
+- US-07 (điều khiển): khách hàng muốn app web cho lái bằng phím nữa, ngoài hai cần gạt. App pygame đã lái được bằng phím (US-05), bản web chưa có. Khi làm rõ US-07 phải chốt phím nào làm gì, và giữ quy tắc an toàn: nhả phím, mất tiêu điểm thì ga về 0.
 
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-28  Thêm yêu cầu lái bằng phím trên web vào US-07 (khách hàng nói khi thử SPIKE-5).
 2026-12-28  Thêm ghi chú encoder vào US-08 (kết quả SPIKE-3). Chưa tạo story mới, vì sprint chưa kết thúc.
 2026-12-27  Sắp lại ưu tiên: US-07, US-08, US-09 xếp trước US-06.
 2026-12-27  Thêm US-07, US-08, US-09 (MOI) từ phản hồi khách hàng ở sprint review Sprint 04.

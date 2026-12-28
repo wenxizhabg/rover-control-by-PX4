@@ -20,6 +20,7 @@ sys .path .insert (0, str (HERE .parent .parent))  # để import được packa
 
 from aiohttp import web
 
+from camera import VehicleCamera
 from controller import FleetController
 from history import HistoryWriter, VehicleHistory, settings
 from link import WebVehicleLink
@@ -57,9 +58,9 @@ async def _view_loop (controller: FleetController) -> None:
         await asyncio .sleep (1 / 15)
 
 
-def make_app (models: list [VehicleModel]) -> web .Application:
+def make_app (models: list [VehicleModel], cameras: list [VehicleCamera] | None = None) -> web .Application:
     """Ghép Model, Controller, View thành ứng dụng web."""
-    controller = FleetController (models, time .monotonic)
+    controller = FleetController (models, time .monotonic, cameras)
     app = web .Application ()
 
     async def index (_request):
@@ -78,6 +79,7 @@ def make_app (models: list [VehicleModel]) -> web .Application:
 
     app .router .add_get ("/", index)
     app .router .add_get ("/ws", controller .serve)
+    app .router .add_get ("/camera", controller .serve_camera)
     app .cleanup_ctx .append (lifespan)
 
     async def on_shutdown (_app):
@@ -104,16 +106,18 @@ def main () -> int:
     if any (name not in PROFILES for name in names):
         parser .error (f"hồ sơ xe phải là một trong: {', ' .join (PROFILES)}")
 
+    os .environ .setdefault ("GZ_IP", "127.0.0.1")  # như sim.sh, để tìm thấy hình camera của Gazebo trên máy này
     writer = None if args .no_db else HistoryWriter (settings ())
-    models = []
+    models, cameras = [], []
     for i, name in enumerate (names):
         udp = FIRST_UDP_PORT + args .first + i
         title = f"Xe {i + 1}"
         history = VehicleHistory (writer, title, name) if writer else None
         models .append (VehicleModel (title, WebVehicleLink (f"udpin:127.0.0.1:{udp}"), PROFILES [name], history))
+        cameras .append (VehicleCamera (title, f"/camera/{args .first + i}"))
         print (f"Xe {i + 1}: {name}, UDP {udp}", flush = True)
     print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{args .port}", flush = True)
-    web .run_app (make_app (models), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
+    web .run_app (make_app (models, cameras), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
     if writer:
         writer .close ()
     return 0

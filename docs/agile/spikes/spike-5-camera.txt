@@ -1,0 +1,54 @@
+SPIKE 5 – CAMERA TRÊN WEB
+=========================
+Hỏi     : Đưa hình camera trên xe lên web được không? Mô phỏng có chậm đi khi dùng 1 rồi 2 camera không?
+Giờ     : tối đa 2 giờ
+Code    : spikes/web/, nhánh s05/spike-5-camera. Không sửa PX4, không đụng bản pygame.
+Kết quả : ĐẠT
+
+1. CÁCH LÀM
+-----------
+Gazebo vẽ xong một hình -> nén JPEG -> máy chủ web -> trang web.
+- PX4 không có mẫu xe rover kèm camera. sim.sh tự gắn camera vào đầu xe rồi cho PX4 nối vào xe đó.
+- camera_reader.py lấy hình từ Gazebo và nén. camera.py gửi lên web.
+- Hình đi đường riêng, tách khỏi đường lái. Camera hỏng thì vẫn lái được.
+- Trang hiện xong hình này mới xin hình tiếp. Mạng chậm thì ít hình hơn, không bị trễ dồn.
+- Không ai xem thì Gazebo không vẽ nữa.
+
+Người lái có chỉnh được không?
+- Số hình/giây: ĐƯỢC. Chọn 5, 10, 15, 30 trên web, đổi ngay trong Gazebo nên bớt việc thật. Chỉ người lái đổi được.
+- Độ phân giải: KHÔNG. Gazebo không cho đổi khi đang chạy. Khách hàng chọn cố định 640x480, gửi nguyên cỡ cho đơn giản.
+
+2. NHẬT KÝ TEST
+---------------
+2026-12-28, chạy tự động trên cùng một máy, bản đồ thành phố, 2 xe đang chạy, không mở cửa sổ Gazebo:
+
+Số camera đang xem | Real Time Factor (trung bình / thấp nhất) | Hình nhận được
+-------------------+-------------------------------------------+---------------
+0                  | 1,000 / 0,996                             | –
+1                  | 1,000 / 0,997                             | 15 hình/giây
+2                  | 0,998 / 0,887                             | 15 và 15 hình/giây
+
+- 85 test: đạt hết (67 của pygame, 18 của spike).
+- Hình đầu tiên hiện sau khoảng 1 s. Mỗi camera tốn khoảng 1 Mbps.
+- Từ lúc máy chủ nhận hình tới lúc trang hiện xong: khoảng 4 ms (cùng máy, chưa qua Wi-Fi, chưa tính lúc Gazebo vẽ).
+- Đổi 5, 10, 15, 30 hình/giây: đúng số đã chọn. Độ trễ lái vẫn 1 ms.
+- Người xem đổi số hình/giây: không được.
+- Thêm một người xem mạng chậm: người đó nhận 2 hình/giây, người khác vẫn 15.
+- Tắt ngang chương trình đọc hình: xe vẫn kết nối, vẫn giữ quyền lái; hình tự có lại sau vài giây.
+- Card đồ họa khi vẽ 2 camera 1280x960, 15 hình/giây: khoảng 9%.
+
+2026-12-28, khách hàng thử: test ổn hết.
+- Yêu cầu thêm: app web cho lái bằng phím nữa. Chưa làm, đã ghi vào product backlog (US-07).
+- Chưa ghi được số đo độ trễ hình qua Wi-Fi.
+
+3. CÁCH CHẠY
+------------
+Terminal 1:  MAP=city spikes/web/sim.sh
+Terminal 2:  python spikes/web/server.py ackermann ackermann
+Chỉ xe đầu có camera: thêm CAMERAS=1 trước lệnh ở terminal 1.
+
+4. CÒN THIẾU
+------------
+- Hình còn nhỏ trên điện thoại vì các nút và nhật ký chiếm chỗ (làm giao diện ở US-07).
+- Gửi từng ảnh JPEG rời, tốn mạng hơn video H.264. Mới thử trong mạng LAN.
+- Camera này là của Gazebo. Lên xe thật phải thay camera_reader.py bằng phần đọc camera thật.
