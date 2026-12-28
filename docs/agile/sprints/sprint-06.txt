@@ -27,18 +27,18 @@ US-07/T1  | Hoàng   | Interface, chế độ --demo                | US-07/T3  
 US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T1                | DONE       | ed6108f
 US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1                | DONE       | ed6108f
 US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | DONE       | 4f40f4a, 10c0e16
-US-07/T2  | Hoàng   | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
-US-07/T4  | Hoàng   | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |
-US-08/T3  | Hoàng   | Vẽ camera, vận tốc, chân trời, la bàn   | US-07/T4                | TODO       |
+US-07/T2  | Hoàng   | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | DONE       | 25bdf9c
+US-07/T4  | Hoàng   | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | DONE       | 25bdf9c, 31ef031
+US-08/T3  | Hoàng   | Vẽ camera, vận tốc, chân trời, la bàn   | US-07/T4                | DONE       | 7958c15
 US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1                | DONE       | 927a336
 US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | DONE       | 337d680
-US-09/T3  | Hoàng   | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |
-US-09/T4  | Hoàng   | Phát lại đường chạy                     | US-09/T1, T3            | TODO       |
+US-09/T3  | Hoàng   | Danh sách lần lái, nhật ký              | US-09/T2                | DONE       | 5baa3ec
+US-09/T4  | Hoàng   | Phát lại đường chạy                     | US-09/T1, T3            | DONE       | 99fad73
 US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07 | TODO       |
 US-08/T4  | cả nhóm | Kiểm thử chấp nhận US-08                | các task code của US-08 | TODO       |
 US-09/T5  | cả nhóm | Kiểm thử chấp nhận US-09                | các task code của US-09 | TODO       |
 US-07/T7  | Phương  | Bỏ app pygame, cập nhật README          | US-07/T6                | TODO       |
-S06/DOC   | Hoàng   | Sơ đồ lớp, sơ đồ tổng quan (.mmd, .svg) | US-07/T7                | TODO       |
+S06/DOC   | Hoàng   | Sơ đồ lớp, sơ đồ tổng quan (.mmd, .svg) | US-07/T7                | DONE       | 003958b
 
 THỨ TỰ LÀM
 ----------
@@ -51,9 +51,51 @@ Sau khi US-07 đạt            | S06/DOC                                       
 
 - Trang lái làm bằng chế độ --demo trước, rồi mới thử với Gazebo.
 
+DAILY SCRUM
+-----------
+2026-12-28 : Hoàng – đưa code web vào đúng tầng, lái bằng phím, vận tốc GPS, camera, lưu và đọc MySQL; làm trang lái, chân trời giả,
+             la bàn, trang Lịch sử có phát lại; viết phiếu kiểm thử, vẽ lại 6 sơ đồ. Khách hàng xem trang trong lúc làm, góp ý nút phanh,
+             toàn màn hình, tỉ lệ cần ga, cách hiện độ nghiêng; đã sửa. Thử trên máy tính, iPhone, Android.
+             Trở ngại: iPhone không cho trang web bật toàn màn hình, phải thêm vào màn hình chính rồi mở từ biểu tượng.
+             Tiếp theo: cả nhóm kiểm thử chấp nhận, bỏ app pygame (US-07/T7).
+             Dương, Phương – (chờ bổ sung)
+
 CÁCH LÀM (từ retrospective Sprint 04)
 -------------------------------------
 - Chốt interface trước. Mỗi task một nhánh, một commit; merge khi pytest toàn bộ passed.
 - Khách hàng duyệt phác thảo giao diện trước khi code.
 - Sửa .mmd thì xuất .svg trong cùng commit.
 - Không kịp thì bỏ bớt theo thứ tự: US-09/T4 (phát lại), US-09/T1 (điểm đường chạy), US-08/T3 (vẽ vận tốc, mô hình nghiêng). Không bớt phần an toàn của US-07.
+
+SPRINT REVIEW
+-------------
+Trạng thái: mới có bản increment để cả nhóm xem. Chưa xét tiêu chí chấp nhận, chưa story nào tính là XONG.
+
+Story trong increment: US-07 (8 điểm), US-08 (5 điểm), US-09 (8 điểm). Code đã xong, trừ US-07/T7. Test tự động: 128 passed.
+Phiếu kiểm thử, chưa điền: docs/acceptance/US-07-acceptance.txt, US-08-acceptance.txt, US-09-acceptance.txt.
+
+Đã làm được
+- Lái trên trình duyệt bằng hai cần hoặc bằng phím, có phanh và dừng khẩn; mỗi xe một người lái, người khác xem.
+- Mất người lái hoặc mất kết nối thì xe tự khóa.
+- Camera làm nền trang lái, có vận tốc, chân trời giả và la bàn.
+- Lưu các lần lái vào MySQL, phát lại đường chạy cùng nhật ký.
+
+Chưa làm
+- Kiểm thử chấp nhận: US-07/T6, US-08/T4, US-09/T5.
+- US-07/T7: bỏ app pygame, cập nhật README, đóng lỗi B05.
+
+Phản hồi của khách hàng trong lúc làm (đã sửa trong sprint)
+- Thêm nút phanh; cần ga 80% tiến, 20% lùi; tiến tối đa 100%, lùi tối đa 25% (US-07).
+- Thêm nút toàn màn hình; iPhone mở từ biểu tượng ở màn hình chính thì hết thanh địa chỉ (US-07).
+- Hướng và độ nghiêng hiện giống máy bay; bỏ hai hình xe nghiêng, chỉ giữ chân trời giả và la bàn (US-08).
+- Số độ nghiêng nhảy khi thử với xe giả: xe giả nay chỉ lắc khi đang chạy (US-08).
+- Phát lại thấy mũi tên ngược khi xe lùi: thêm chữ "lùi" (US-09).
+Phản hồi ở buổi review: (chờ bổ sung)
+
+Để lại cho sprint sau
+- Bản đồ có dốc: khách hàng đã có một mô hình bản đồ, để sau. Thêm thành story sau khi sprint kết thúc.
+- US-06 (tỷ lệ gói tin bị rớt) vẫn ở product backlog.
+
+SPRINT RETROSPECTIVE
+--------------------
+(nhóm điền)

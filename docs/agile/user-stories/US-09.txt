@@ -74,11 +74,11 @@ T2  Lưu và đọc MySQL: bảng track_points, ghi theo lô, ghi bù, lấy dan
 T3  Trang Lịch sử: danh sách lần lái, nhật ký của lần lái được chọn (làm trước với số liệu mẫu)
     Người làm   : Hoàng
     Kiểm tay    : AC1
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit 5baa3ec)
 T4  Phát lại: vẽ đường chạy, phát / dừng / kéo, nhật ký chạy theo
     Người làm   : Hoàng
     Kiểm tay    : AC2, AC3, AC5
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit 99fad73)
 T5  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-09-acceptance.txt
     Người làm   : cả nhóm
     Trạng thái  : TODO
