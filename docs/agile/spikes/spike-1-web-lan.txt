@@ -1,0 +1,82 @@
+SPIKE 1 – ĐIỀU KHIỂN XE TỪ TRANG WEB QUA MẠNG LAN
+=================================================
+Câu hỏi    : Điện thoại chung Wi-Fi mở trang web, kéo cần ga và cần lái cùng lúc thì lái được xe không? Độ trễ bao nhiêu?
+             Mất mạng, chuyển tab, khóa màn hình thì xe có an toàn không?
+Giới hạn   : 2,5 giờ
+Nhánh, code: s05/spike-1-web, thư mục spikes/web/ (chỉ dùng lại rover/, không sửa; bản pygame giữ nguyên)
+Trạng thái : ĐẠT trên mạng LAN, kiểm bằng điện thoại Android thật (mục 4).
+
+1. TRẢ LỜI
+----------
+- Lái được từ trang web. Hai cần kéo cùng lúc bằng hai ngón; cần ga giữ nguyên khi nhấc tay, cần lái tự về giữa.
+- Mọi kiểu mất người lái đều đưa ga về 0, chậm nhất khoảng 0,4 s. Lệnh cũ kẹt trên mạng không làm xe chạy lại.
+- Ga = 0 KHÔNG có nghĩa là xe dừng ngay: xe trôi thêm khoảng 3 s. Khóa xe thì dừng trong khoảng 0,5 s (mục 3).
+
+2. CÁCH LÀM
+-----------
+Model      | spikes/web/model.py      | một xe một Model, giữ toàn bộ quy tắc an toàn; nói với xe qua VehicleLink
+Controller | spikes/web/controller.py | nhận WebSocket, kiểm quyền lái, chuyển vào Model
+View       | spikes/web/static/index.html | hai cần gạt, nút, số liệu; không có quy tắc an toàn
+Máy chủ    | spikes/web/server.py     | aiohttp, cổng 8000; tạo driver, chạy vòng điều khiển 30 lần / giây
+
+Quy tắc an toàn trong Model:
+- Trang web gửi lệnh 20 lần / giây kể cả khi cần đứng yên. Quá 0,4 s không có lệnh thì ga = 0.
+- Mỗi lệnh kèm số lượt lái (epoch). Mọi sự cố đều tăng số này, nên lệnh cũ tới muộn bị bỏ; trang web phải kéo cần về 0 rồi
+  mới lái tiếp được.
+- Ga cũng về 0 khi: chuyển tab, khóa màn hình, rời trang, mất kết nối xe, xe bị khóa, dừng khẩn, đổi người lái.
+- Vòng gửi lệnh cho xe tách khỏi vòng gửi số liệu cho trang web, nên điện thoại mạng chậm không làm chậm việc lái.
+
+3. KẾT QUẢ ĐO (2026-12-28, gz_rover_ackermann, PX4 SITL, Chrome giả lập cảm ứng TRÊN CÙNG MÁY)
+------------------------------------------------------------------------------------------
+Test tự động (pytest spikes/web): 5 passed.  Test của app pygame: 67 passed.
+
+Tình huống                                   | Ga về 0 sau | Ghi chú
+---------------------------------------------+-------------+--------------------------------------------
+Trang bị ẩn (sự kiện chuyển tab, giả lập)    |  67 ms      |
+Trình duyệt đứng hẳn 3 s rồi chạy lại        | 412 ms      | chạy lại thì ga vẫn 0, cần trên trang về 0
+Bấm dừng khẩn                                |  64 ms      | xe khóa, dừng sau 0,27 s
+Tắt hẳn trình duyệt                          |  62 ms      | nhả quyền lái
+(Thời gian đo qua số liệu gửi 15 lần / giây nên sai số tới khoảng 67 ms.)
+
+Độ trễ
+- Trang web <-> máy chủ, khứ hồi: khoảng 1 ms (cùng máy, chưa qua Wi-Fi nên chưa đại diện cho điện thoại).
+- Điện thoại qua Wi-Fi: xem mục 4.
+- Từ lúc gửi ga 1,0 tới lúc tốc độ tăng 0,1 m/s: 514–583 ms (3 lần đo). Gần như toàn bộ là phản ứng của PX4 và xe.
+
+Quãng trôi khi đang chạy, tốc độ theo thời gian (m/s)
+Cách dừng | 0 s  | 0,25 s | 0,5 s | 1 s  | 2 s  | 3 s
+ga = 0    | 2,40 | 1,98   | 1,63  | 1,27 | 0,59 | 0,14
+khóa xe   | 1,81 | 0,32   | 0,17  | 0,07 | 0,05 | 0,04
+
+4. THỬ BẰNG ĐIỆN THOẠI (khách hàng thử và xác nhận, 2026-12-28)
+---------------------------------------------------------
+Máy, trình duyệt                                  : Android (người thử không ghi tên trình duyệt)
+Kéo hai cần cùng lúc, xe chạy và rẽ               : Có
+Độ trễ khứ hồi trên trang (trung vị / p95)        : 6 ms / 10–11 ms, lớn nhất 135 ms (4 lần mở trang, 5505 mẫu, log máy chủ 2026-12-28)
+Chuyển ứng dụng khi đang chạy, ga về 0            : Có
+Khóa màn hình khi đang chạy, ga về 0              : Có
+Tắt Wi-Fi khi đang chạy, ga về 0                  : Có
+
+5. CÁCH CHẠY
+------------
+Chuẩn bị một lần:
+    git checkout s05/spike-1-web
+    source venv/bin/activate
+    pip install -r spikes/web/requirements.txt
+Terminal A:  cd ~/PX4-Autopilot && make px4_sitl gz_rover_ackermann
+Terminal B:  python spikes/web/server.py          (tắt app pygame trước: hai app dùng chung cổng 14540)
+Điện thoại chung Wi-Fi mở địa chỉ in ở terminal B, xoay ngang, bấm Lái -> Mở khóa -> kéo cần.
+Không mở được trang: trên máy tính chạy "sudo ufw status"; nếu active thì "sudo ufw allow 8000/tcp". Wi-Fi công cộng
+thường chặn các máy nhìn thấy nhau.
+
+Lỗi thấy khi thử bằng điện thoại, đã sửa: Ctrl+C tắt máy chủ chậm khi trang trên điện thoại không trả lời; cần ga kéo được
+khi xe còn khóa (vô hại nhưng gây khó hiểu); trang chỉ xem không hiện độ trễ.
+
+6. HẠN CHẾ
+----------
+- Chưa có đăng nhập: ai vào được cùng mạng đều lái được. Không mở cổng 8000 ra Internet.
+- Chỉ mới một xe, một người lái (Spike 2).
+
+7. QUYẾT ĐỊNH CỦA KHÁCH HÀNG (2026-12-28)
+----------------------------------------
+Mất người lái thì KHÓA XE (dừng trong khoảng 0,5 s, phải mở khóa lại), không chỉ đưa ga về 0. Làm trong Spike 2.

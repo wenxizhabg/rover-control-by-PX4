@@ -18,7 +18,7 @@ DANH SÁCH SPIKE
 ---------------
 Spike   | Làm gì                  | Giờ | Đạt khi                                                               | Trạng thái
 --------+-------------------------+-----+-----------------------------------------------------------------------+-----------
-SPIKE-1 | Lái từ web qua Wi-Fi    | 2,5 | Kéo cần ga và cần lái cùng lúc thì xe chạy; đo được độ trễ;            | TODO
+SPIKE-1 | Lái từ web qua Wi-Fi    | 2,5 | Kéo cần ga và cần lái cùng lúc thì xe chạy; đo được độ trễ;            | DONE
         |                         |     | mất mạng, chuyển tab, khóa màn hình thì ga về 0                       |
 SPIKE-2 | Nhiều người, nhiều xe   | 2   | 2 xe chung một Gazebo; mỗi xe một người lái, người khác chỉ xem;      | TODO
         |                         |     | người lái rớt mạng thì xe dừng rồi mới nhả cho người khác             |
