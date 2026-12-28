@@ -1,4 +1,4 @@
-"""Controller (MVC): nhận tin WebSocket từ trang web, kiểm quyền lái, chuyển vào đúng Model; gửi số liệu của Model về trang web. Không chứa quy tắc an toàn (nằm ở model.py)."""
+"""Controller (MVC): nhận tin WebSocket từ trang web và chuyển vào đúng Model; gửi số liệu của Model về trang web. Không chứa quy tắc an toàn hay quyền lái (nằm ở model.py)."""
 
 import asyncio
 import json
@@ -8,6 +8,8 @@ from aiohttp import WSMsgType, web
 
 from model import VehicleModel
 
+NAME_LENGTH = 20
+
 
 class Client:
     """Một trang web đang mở."""
@@ -15,17 +17,18 @@ class Client:
     def __init__ (self, ws: web .WebSocketResponse, address: str) -> None:
         self .ws = ws
         self .address = address
-        self .rtt: list [float] = []  # độ trễ khứ hồi trang web đo được (ms)
+        self .name = ""                          # rỗng là chưa nhập tên
+        self .model: VehicleModel | None = None  # xe đang chọn
+        self .rtt: list [float] = []             # độ trễ khứ hồi trang web đo được (ms)
 
 
-class VehicleController:
-    """Nối các trang web với một Model. Mỗi lúc một người lái: ai bấm "Lái" trước thì được, rời trang thì nhả."""
+class FleetController:
+    """Nối các trang web với các Model, mỗi xe một Model."""
 
-    def __init__ (self, model: VehicleModel, clock) -> None:
-        self .model = model
+    def __init__ (self, models: list [VehicleModel], clock) -> None:
+        self .models = models
         self ._clock = clock
         self .clients: set [Client] = set ()
-        self .driver: Client | None = None
 
     async def serve (self, request: web .Request) -> web .WebSocketResponse:
         """Phục vụ một kết nối WebSocket tới khi đóng."""
@@ -43,7 +46,7 @@ class VehicleController:
                     await self ._handle (client, msg .data)
         finally:
             self .clients .discard (client)
-            self ._release (client, "người lái ngắt kết nối")
+            self ._leave (client, "thoát hoặc rớt mạng")
             self ._report (client)
         return ws
 
@@ -56,57 +59,96 @@ class VehicleController:
             return
         now = self ._clock ()
         kind = data .get ("type")
+        model = client .model
 
         if kind == "ping":
             # Đo độ trễ: trang nào cũng đo được, kể cả trang chỉ xem.
-            await client .ws .send_json ({"type": "echo", "t": data .get ("t")})
-        elif kind == "estop":
-            # Dừng khẩn: ai đang xem cũng bấm được.
-            self .model .emergency_stop (now)
-        elif kind == "take" and self .driver is None:
-            self .driver = client
-            self .model .halt ("có người lái mới", now)
-        elif client is not self .driver:
+            await self ._echo (client, data)
+        elif kind == "join":
+            await self ._join (client, data)
+        elif model is None:
             return
+        elif kind == "exit":
+            self ._leave (client, "rời xe")
+            client .model = None
+        elif kind == "take":
+            model .take (client, client .name, now)
+        elif kind == "release":
+            model .leave (client, "nhả lái", now)
         elif kind == "drive":
-            self .model .command (data .get ("epoch"), data .get ("throttle"), data .get ("steer"), now)
+            model .command (client, data .get ("epoch"), data .get ("throttle"), data .get ("steer"), now)
             if isinstance (data .get ("rtt"), (int, float)):
                 client .rtt .append (float (data ["rtt"]))
-            await client .ws .send_json ({"type": "echo", "t": data .get ("t")})
-        elif kind == "stop":
-            self .model .halt (str (data .get ("reason", "người lái dừng")) [:60], now)
+            await self ._echo (client, data)
+        elif kind == "zero":
+            model .zero (client, now)
+        elif kind == "away":
+            model .away (client, str (data .get ("reason", "rời trang")) [:60], now)
         elif kind in ("arm", "disarm"):
-            self .model .request_arm (kind == "arm", now)
-        elif kind == "release":
-            self ._release (client, "người lái nhả quyền")
+            model .request_arm (client, kind == "arm", now)
+        elif kind == "estop":
+            model .emergency_stop (client, now)
+
+    async def _join (self, client: Client, data: dict) -> None:
+        """Nhập tên và chọn xe. Tên đang có người dùng thì từ chối, để nhật ký biết ai là ai."""
+        name = " " .join (str (data .get ("name", "")) .split ()) [:NAME_LENGTH]
+        index = data .get ("vehicle")
+        error = None
+        if not name:
+            error = "Hãy nhập tên"
+        elif not isinstance (index, int) or isinstance (index, bool) or not 0 <= index < len (self .models):
+            error = "Xe không tồn tại"
+        elif any (other is not client and other .name .casefold () == name .casefold () for other in self .clients):
+            error = f"Tên \"{name}\" đang có người dùng"
+        if error:
+            await client .ws .send_json ({"type": "error", "text": error})
+            return
+        if client .model is not self .models [index]:
+            self ._leave (client, "đổi xe")
+        client .name, client .model = name, self .models [index]
+
+    async def _echo (self, client: Client, data: dict) -> None:
+        await client .ws .send_json ({"type": "echo", "t": data .get ("t")})
 
     async def broadcast (self) -> None:
-        """Gửi số liệu mới nhất cho mọi trang cùng lúc. Trang nào nghẽn quá 0,2 s thì bỏ lượt đó."""
-        state = self .model .snapshot ()
-        await asyncio .gather (*(self ._push (client, state) for client in list (self .clients)))
+        """Gửi số liệu mới nhất cho mọi trang cùng lúc: chưa chọn xe thì nhận danh sách xe, đã chọn thì nhận số liệu xe đó."""
+        states = {model: model .snapshot () for model in self .models}
+        lobby = {"type": "lobby", "vehicles": [
+            {"id": i, "viewers": sum (c .model is model for c in self .clients), **{k: states [model] [k] for k in ("vehicle", "link", "armed", "driver", "stopping")}}
+            for i, model in enumerate (self .models)
+        ]}
+        await asyncio .gather (*(self ._push (c, lobby if c .model is None else self ._state (c, states)) for c in list (self .clients)))
 
-    async def _push (self, client: Client, state: dict) -> None:
-        role = "driver" if client is self .driver else ("free" if self .driver is None else "viewer")
+    def _state (self, client: Client, states: dict) -> dict:
+        model = client .model
+        if model .driver is client and not model .leaving:
+            role = "driver"
+        else:
+            role = "free" if model .driver is None else "viewer"
+        return {"type": "state", "role": role, **states [model]}
+
+    async def _push (self, client: Client, data: dict) -> None:
+        """Trang nào nghẽn quá 0,2 s thì bỏ lượt đó."""
         try:
-            await asyncio .wait_for (client .ws .send_json ({"type": "state", "role": role, **state}), 0.2)
+            await asyncio .wait_for (client .ws .send_json (data), 0.2)
         except (ConnectionError, asyncio .TimeoutError, RuntimeError):
             pass
 
     async def shutdown (self) -> None:
-        """Tắt máy chủ: ga về 0 ngay, rồi đóng mọi trang (trang không trả lời thì chỉ chờ 0,5 s)."""
-        self .model .halt ("tắt máy chủ", self ._clock ())
+        """Tắt máy chủ: khóa các xe ngay, rồi đóng mọi trang (trang không trả lời thì chỉ chờ 0,5 s)."""
+        for model in self .models:
+            model .lock ("tắt máy chủ", self ._clock ())
         await asyncio .gather (*(client .ws .close () for client in list (self .clients)), return_exceptions = True)
 
-    def _release (self, client: Client, reason: str) -> None:
-        if client is self .driver:
-            self .driver = None
-            self .model .halt (reason, self ._clock ())
+    def _leave (self, client: Client, reason: str) -> None:
+        if client .model is not None:
+            client .model .leave (client, reason, self ._clock ())
 
     def _report (self, client: Client) -> None:
         if len (client .rtt) >= 20:
             values = sorted (client .rtt)
             print (
-                f"[độ trễ] {client .address}: {len (values)} mẫu, trung vị {statistics .median (values):.0f} ms,"
+                f"[độ trễ] {client .name} ({client .address}): {len (values)} mẫu, trung vị {statistics .median (values):.0f} ms,"
                 f" p95 {values [int (len (values) * 0.95)]:.0f} ms, lớn nhất {values [-1]:.0f} ms",
                 flush = True,
             )

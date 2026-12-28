@@ -20,7 +20,7 @@ Spike   | Làm gì                  | Giờ | Đạt khi                        
 --------+-------------------------+-----+-----------------------------------------------------------------------+-----------
 SPIKE-1 | Lái từ web qua Wi-Fi    | 2,5 | Kéo cần ga và cần lái cùng lúc thì xe chạy; đo được độ trễ;            | DONE
         |                         |     | mất mạng, chuyển tab, khóa màn hình thì ga về 0                       |
-SPIKE-2 | Nhiều người, nhiều xe   | 2   | 2 xe chung một Gazebo; mỗi xe một người lái, người khác chỉ xem;      | TODO
+SPIKE-2 | Nhiều người, nhiều xe   | 2   | 2 xe chung một Gazebo; mỗi xe một người lái, người khác chỉ xem;      | DONE
         |                         |     | người lái rớt mạng thì xe dừng rồi mới nhả cho người khác             |
 SPIKE-3 | Lưu lịch sử vào MySQL   | 1   | Có bảng operators, vehicles, sessions, events; MySQL lỗi vẫn lái được | TODO
 SPIKE-4 | Bản đồ thành phố        | 1,5 | small_city.world chạy được trên Gazebo mới; không được thì thêm       | TODO

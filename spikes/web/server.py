@@ -1,8 +1,11 @@
-"""Spike 1 – máy chủ web: nơi duy nhất tạo driver thật, Model, Controller và chạy vòng lặp 30 lần / giây.
+"""Máy chủ web: nơi duy nhất tạo driver thật, Model, Controller và chạy vòng lặp 30 lần / giây.
 
-Chạy ở thư mục gốc repo:  python spikes/web/server.py [ackermann | r1]
+Chạy ở thư mục gốc repo, liệt kê hồ sơ của từng xe theo thứ tự (xe N nghe cổng UDP 14540 + N):
+    python spikes/web/server.py                        1 xe ackermann
+    python spikes/web/server.py ackermann ackermann    2 xe
 """
 
+import argparse
 import asyncio
 import os
 import pathlib
@@ -16,12 +19,13 @@ sys .path .insert (0, str (HERE .parent .parent))  # để import được packa
 
 from aiohttp import web
 
-from controller import VehicleController
+from controller import FleetController
 from model import VehicleModel
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .drivers .mavlink import MavlinkVehicleLink
 
 PORT = 8000
+FIRST_UDP_PORT = 14540
 TICK_S = 1 / 30
 
 
@@ -35,38 +39,40 @@ def lan_address () -> str:
             return "127.0.0.1"
 
 
-async def _control_loop (model: VehicleModel) -> None:
+async def _control_loop (models: list [VehicleModel]) -> None:
     """Vòng điều khiển 30 lần / giây. Không chờ mạng ở đây, để trang web chậm không làm chậm việc gửi lệnh cho xe."""
     while True:
         started = time .monotonic ()
-        model .tick (started)
+        for model in models:
+            model .tick (started)
         await asyncio .sleep (max (0.0, TICK_S - (time .monotonic () - started)))
 
 
-async def _view_loop (controller: VehicleController) -> None:
+async def _view_loop (controller: FleetController) -> None:
     """Gửi số liệu cho các trang web 15 lần / giây."""
     while True:
         await controller .broadcast ()
         await asyncio .sleep (1 / 15)
 
 
-def make_app (model: VehicleModel) -> web .Application:
+def make_app (models: list [VehicleModel]) -> web .Application:
     """Ghép Model, Controller, View thành ứng dụng web."""
-    controller = VehicleController (model, time .monotonic)
+    controller = FleetController (models, time .monotonic)
     app = web .Application ()
 
     async def index (_request):
         return web .FileResponse (HERE / "static" / "index.html", headers = {"Cache-Control": "no-store"})
 
     async def lifespan (_app):
-        tasks = [asyncio .create_task (_control_loop (model)), asyncio .create_task (_view_loop (controller))]
+        tasks = [asyncio .create_task (_control_loop (models)), asyncio .create_task (_view_loop (controller))]
         # Vòng lặp chết thì dừng cả máy chủ: PX4 hết nhận lệnh lái sẽ tự dừng xe, thay vì chạy tiếp mà không ai giám sát.
         for task in tasks:
             task .add_done_callback (_stop_on_error)
         yield
         for task in tasks:
             task .cancel ()
-        model .close ()
+        for model in models:
+            model .close ()
 
     app .router .add_get ("/", index)
     app .router .add_get ("/ws", controller .serve)
@@ -86,13 +92,22 @@ def _stop_on_error (task: asyncio .Task) -> None:
 
 
 def main () -> int:
-    name = sys .argv [1] if len (sys .argv) > 1 else DEFAULT_PROFILE
-    if name not in PROFILES:
-        print (f"Hồ sơ xe phải là một trong: {', '.join (PROFILES)}")
-        return 2
-    model = VehicleModel ("xe 1", MavlinkVehicleLink (), PROFILES [name])
-    print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{PORT}", flush = True)
-    web .run_app (make_app (model), host = "0.0.0.0", port = PORT, print = None, shutdown_timeout = 1.0)
+    parser = argparse .ArgumentParser (description = "Máy chủ web lái xe rover")
+    parser .add_argument ("profiles", nargs = "*", metavar = "hồ_sơ", help = f"hồ sơ từng xe: {', ' .join (PROFILES)}")
+    parser .add_argument ("--port", type = int, default = PORT, help = "cổng web")
+    parser .add_argument ("--first", type = int, default = 0, help = "số instance PX4 của xe đầu tiên")
+    args = parser .parse_args ()
+    names = args .profiles or [DEFAULT_PROFILE]
+    if any (name not in PROFILES for name in names):
+        parser .error (f"hồ sơ xe phải là một trong: {', ' .join (PROFILES)}")
+
+    models = []
+    for i, name in enumerate (names):
+        udp = FIRST_UDP_PORT + args .first + i
+        models .append (VehicleModel (f"Xe {i + 1}", MavlinkVehicleLink (f"udpin:127.0.0.1:{udp}"), PROFILES [name]))
+        print (f"Xe {i + 1}: {name}, UDP {udp}", flush = True)
+    print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{args .port}", flush = True)
+    web .run_app (make_app (models), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
     return 0
 
 

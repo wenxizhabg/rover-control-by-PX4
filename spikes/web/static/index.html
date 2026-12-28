@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Rover – spike 1</title>
+<title>Rover</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #ddd; font: 15px Arial, sans-serif;
@@ -23,13 +23,19 @@
   #str .axis { top: 0; bottom: 0; left: 50%; width: 2px; }
   #mid { overflow: hidden; }
   #speed { font-size: 38px; }
+  #lobby { position: fixed; inset: 0; background: #111; padding: 16px; overflow: auto; z-index: 2; touch-action: auto; }
+  #lobby input { font-size: 18px; padding: 8px; width: 240px; margin: 6px 0; user-select: text; -webkit-user-select: text; }
+  #list button { display: block; width: 100%; max-width: 460px; margin: 8px 0; text-align: left; }
+  #err { color: #f88; min-height: 20px; }
+  [hidden] { display: none !important; }
   #log { grid-column: 1 / 4; font: 12px monospace; height: 76px; overflow: hidden; border-top: 1px solid #444; padding-top: 4px; white-space: pre; }
 </style>
 </head>
 <body>
+<div id="lobby"><b>Tên của bạn</b><br><input id="name" maxlength="20" autocomplete="off"><div id="err"></div><b>Chọn xe</b><div id="list">đang kết nối…</div></div>
 <div id="top">
   <b id="status">đang kết nối…</b>
-  <button id="take">Lái</button><button id="arm">Mở khóa</button><button id="disarm">Khóa</button>
+  <button id="exit">Đổi xe</button><button id="take">Lái</button><button id="arm">Mở khóa</button><button id="disarm">Khóa</button>
   <button id="zero">Ga = 0</button><button id="estop">DỪNG KHẨN</button>
 </div>
 <div id="thr" class="lever off"><div class="axis"></div><div class="knob"></div></div>
@@ -39,6 +45,8 @@
 <script>
 const $ = id => document.getElementById(id);
 let ws = null, state = null, epoch = 0, lastRtt = null, rtts = [];
+let rejoining = false;
+let joined = null;   // xe đã chọn; mất kết nối rồi nối lại thì tự vào lại xe này (chỉ xem, muốn lái phải bấm Lái)
 
 // Một cần gạt. Mỗi cần nhớ pointerId của ngón tay đang giữ nó, nên hai ngón kéo hai cần cùng lúc được.
 class Lever {
@@ -77,28 +85,55 @@ const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
 const resetLevers = () => { thr.reset(); str.reset(); };
 const isDriver = () => state && state.role === 'driver';
 
-function stopNow(reason) { resetLevers(); if (isDriver()) send({ type: 'stop', reason }); }
+function goAway(reason) { resetLevers(); if (isDriver()) send({ type: 'away', reason }); }   // server khóa xe
+function join(id) { joined = id; localStorage.setItem('name', $('name').value); send({ type: 'join', name: $('name').value, vehicle: id }); }
 
 function connect() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onopen = () => { rejoining = joined !== null; if (rejoining) join(joined); };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
+    if (m.type === 'error') {
+      $('err').textContent = m.text;
+      // Vừa nối lại: máy chủ có thể chưa kịp thấy kết nối cũ của chính mình đã chết nên báo trùng tên. Thử lại mỗi giây.
+      if (rejoining) setTimeout(() => { if (rejoining && joined !== null) join(joined); }, 1000);
+      else joined = null;
+      return;
+    }
+    if (m.type === 'lobby') { state = null; drawLobby(m.vehicles); return; }
     if (m.type === 'echo') {
       lastRtt = performance.now() - m.t; rtts.push(lastRtt); if (rtts.length > 200) rtts.shift();
       return;
     }
     if (m.epoch !== epoch) { resetLevers(); epoch = m.epoch; }  // server vừa đưa ga về 0
-    state = m; draw();
+    state = m; $('lobby').hidden = true; $('err').textContent = ''; draw();
   };
   ws.onclose = () => { state = null; rtts = []; lastRtt = null; resetLevers(); draw(); setTimeout(connect, 700); };
+}
+
+const LINK = { WAITING: 'chưa thấy', CONNECTED: 'đã kết nối', LOST: 'mất tín hiệu' };
+let lobbyKey = '';
+function drawLobby(vehicles) {
+  $('lobby').hidden = false;
+  const key = JSON.stringify(vehicles);
+  if (key === lobbyKey) return;      // chỉ vẽ lại khi có thay đổi, để nút không biến mất đúng lúc đang chạm
+  lobbyKey = key;
+  $('list').replaceChildren(...vehicles.map(v => {
+    const b = document.createElement('button');
+    b.textContent = `${v.vehicle} – ${LINK[v.link]} – ` + (v.stopping ? 'đang dừng xe' : v.driver ? `${v.driver} đang lái` : 'chưa ai lái') + ` – ${v.viewers} người trong xe`;
+    b.onclick = () => { rejoining = false; join(v.id); };
+    return b;
+  }));
 }
 
 function draw() {
   const s = state;
   for (const l of [thr, str]) l.el.classList.toggle('off', !(s && s.role === 'driver' && s.can_drive));
   if (!s) { $('status').textContent = 'MẤT KẾT NỐI MÁY CHỦ'; $('speed').textContent = '– m/s'; $('info').textContent = ''; return; }
-  $('status').textContent = `Xe: ${{ WAITING: 'chưa thấy', CONNECTED: 'đã kết nối', LOST: 'mất tín hiệu' }[s.link]} · ${s.emergency ? 'DỪNG KHẨN' : s.armed ? 'ĐÃ MỞ KHÓA' : 'KHÓA'} · ` +
-    { driver: 'bạn đang lái', viewer: 'đang xem', free: 'chưa ai lái' }[s.role];
+  $('status').textContent = `${s.vehicle}: ${LINK[s.link]} · ${s.emergency ? 'DỪNG KHẨN' : s.armed ? 'ĐÃ MỞ KHÓA' : 'KHÓA'} · ` +
+    (s.role === 'driver' ? 'bạn đang lái' : s.stopping ? 'đang dừng xe…' : s.role === 'free' ? 'chưa ai lái' : `${s.driver} đang lái, bạn đang xem`);
+  for (const id of ['arm', 'disarm', 'zero', 'estop']) $(id).hidden = s.role !== 'driver';
+  $('take').hidden = s.role === 'viewer';
   $('take').textContent = s.role === 'driver' ? 'Nhả lái' : 'Lái';
   $('speed').textContent = s.speed === null ? '– m/s' : `${s.speed.toFixed(2)} m/s`;
   $('info').textContent = `xe nhận: ga ${s.throttle.toFixed(2)}  lái ${s.steer.toFixed(2)} | ngang ${s.roll ?? '–'}° dọc ${s.pitch ?? '–'}°`;
@@ -114,13 +149,15 @@ function draw() {
 $('take').onclick = () => { resetLevers(); send({ type: isDriver() ? 'release' : 'take' }); };
 $('arm').onclick = () => send({ type: 'arm' });
 $('disarm').onclick = () => send({ type: 'disarm' });
-$('zero').onclick = () => stopNow('bấm Ga = 0');
+$('zero').onclick = () => { resetLevers(); send({ type: 'zero' }); };
+$('exit').onclick = () => { resetLevers(); joined = null; send({ type: 'exit' }); };
+$('name').value = localStorage.getItem('name') || '';
 $('estop').onpointerdown = () => { resetLevers(); send({ type: 'estop' }); };
 
-// Chuyển tab, khóa màn hình, rời trang: báo dừng ngay. Nếu tin này không kịp tới thì server tự dừng sau 0,4 s.
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopNow('chuyển tab / khóa màn hình'); });
-addEventListener('pagehide', () => stopNow('rời trang'));
-addEventListener('blur', () => stopNow('cửa sổ mất tiêu điểm'));
+// Chuyển tab, khóa màn hình, rời trang: báo ngay để server khóa xe. Nếu tin này không kịp tới thì server tự khóa sau 0,4 s.
+document.addEventListener('visibilitychange', () => { if (document.hidden) goAway('rời màn hình'); });
+addEventListener('pagehide', () => goAway('rời trang'));
+addEventListener('blur', () => { if (isDriver()) { resetLevers(); send({ type: 'zero' }); } });   // còn thấy trang: chỉ đưa ga về 0
 addEventListener('contextmenu', e => e.preventDefault());
 
 // Gửi 20 lần / giây kể cả khi cần không đổi: server dựa vào nhịp này để biết người lái còn đó.

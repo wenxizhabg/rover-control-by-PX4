@@ -1,0 +1,58 @@
+SPIKE 2 – NHIỀU NGƯỜI, NHIỀU XE
+===============================
+Hỏi     : 2 xe chung một Gazebo, mỗi xe 1 người lái, người khác chỉ xem, được không? Người lái rớt mạng thì xe có dừng không?
+Giờ     : tối đa 2 giờ
+Code    : spikes/web/, nhánh s05/spike-2-nhieu-xe. Không đụng bản pygame.
+Kết quả : ĐẠT
+
+1. CÁCH LÀM
+-----------
+- Xe thứ N (đếm từ 0): chạy "px4 -i N", cổng UDP 14540 + N.
+- Mỗi xe một Model riêng, Model giữ luôn quyền lái.
+- Nhập tên, chọn xe. Không cho trùng tên.
+
+Người lái làm gì              | Xe        | Quyền lái
+------------------------------+-----------+-----------------------------
+Bấm Ga = 0                    | ga về 0   | còn
+Chuyển tab, tắt màn hình      | khóa      | quá 5 s không quay lại thì mất
+Mạng đứng quá 0,4 s           | khóa      | quá 5 s không quay lại thì mất
+Rớt mạng, đóng trang, Nhả lái | khóa      | xe dừng rồi mới nhả
+
+Mất tín hiệu với xe thì chưa nhả quyền lái, vì không biết xe dừng chưa.
+
+2. NHẬT KÝ TEST
+---------------
+2026-12-28, chạy tự động trên máy tính, 2 xe ackermann:
+- 80 test: đạt hết (67 của pygame, 13 của spike).
+- 2 xe chạy cùng lúc: được. Gazebo không chậm (Real Time Factor 1,0).
+- Người xem gửi lệnh lái, khóa, dừng khẩn: xe không nhận.
+- Đang chạy thì cắt kết nối: ga về 0 sau 0,06 s (đo 1 lần). Xe đứng hẳn sau tối đa 0,5 s (4 lần, đất phẳng).
+- Người khác lấy được quyền lái sau 0,7 đến 2,9 s (5 lần).
+- Người lái im lặng, không gửi gì: 0,4 s thì khóa xe, 5 s thì mất quyền lái.
+- LỖI: rớt mạng xong hơn 6 s vẫn chưa nhả quyền lái.
+  Do xe đứng rồi mà PX4 còn báo tốc độ tới 0,7 m/s. So với vị trí trong Gazebo thì xe đứng thật.
+  Sửa: xe khóa đủ 2 s thì coi như đã dừng. Thử lại: được.
+
+2026-12-28, khách hàng thử bằng 2 máy thật ("Iphone" và "android web"):
+- 2 người lái 2 xe cùng lúc: được.
+- Đang lái mà về màn hình chính: xe tự khóa.
+- iPhone rời Xe 1, "android web" vào lái tiếp: được.
+- Độ trễ iPhone: thường 6 ms, cao nhất 51 ms.
+- Tắt Wi-Fi khi đang lái: xe dừng, người khác lái được.
+- Người thứ ba vào xem: không lái được.
+- Khách hàng báo: test ổn hết.
+
+3. CÁCH CHẠY
+------------
+Tắt Gazebo, server web và app pygame đang chạy trước.
+Terminal 1:  spikes/web/sim.sh          (đợi hiện "Xe 2 sẵn sàng")
+Terminal 2:  source venv/bin/activate
+             python spikes/web/server.py ackermann ackermann
+Mở địa chỉ hiện ở terminal 2, nhập tên, chọn xe, bấm Lái -> Mở khóa -> kéo cần.
+
+4. CÒN THIẾU
+------------
+- Tên không có mật khẩu.
+- Chưa đo xe dừng trên dốc.
+- Dừng gấp xong, tốc độ trên màn hình sai vài giây.
+- Hỏi khách hàng: người xem có được bấm DỪNG KHẨN không? Hiện tại là không.
