@@ -1,0 +1,61 @@
+SPRINT 06
+Thời gian    : 2026-12-28 15:00 – 2026-12-29 15:00
+=========
+Mục tiêu     : Lái, theo dõi xe và xem lại lịch sử trên một app web, thay cho app pygame.
+Story chọn   : US-07 (8 điểm), US-08 (5 điểm), US-09 (8 điểm), tổng 21 điểm. Chi tiết: docs/agile/user-stories/US-xx.txt
+Không chọn   : US-06 (tỷ lệ rớt gói), bản đồ có địa hình (làm sau cùng).
+Kiến trúc    : MVC kết hợp phân tầng, US-07 mục 3.
+
+PHÂN CÔNG (việc khó, cần suy luận nhiều: Hoàng, rồi Dương, rồi Phương)
+----------------------------------------------------------------------
+Thành viên             | Phần                                 | Lý do
+-----------------------+--------------------------------------+----------------------------------------------------------
+Trương Nhật Hoàng      | Interface, Model, an toàn, lái phím, | Sai là xe chạy ngoài ý muốn; mọi phần khác nối vào đây
+                       | vận tốc, ghi điểm đường chạy         |
+Vũ Duy Dương           | Camera, MySQL, phát lại              | Có code spike làm nền, phải xử lý lỗi mạng và ghi bù
+Đinh Trần Thảo Phương  | Phác thảo, trang lái, vẽ số liệu,    | Phần nhìn thấy được, thử ngay bằng số liệu mẫu
+                       | danh sách lịch sử, bỏ pygame         |
+
+SPRINT BACKLOG
+--------------
+Task      | Người   | Mô tả ngắn                              | Phụ thuộc                | Trạng thái | Commit
+----------+---------+-----------------------------------------+--------------------------+------------+-------
+US-07/T1  | Hoàng   | Interface, tin WebSocket, số liệu mẫu   | –                        | TODO       |
+US-07/T2  | Phương  | Phác thảo giao diện, khách hàng duyệt   | –                        | TODO       |
+US-07/T3  | Hoàng   | Model, Controller vào rover/            | US-07/T1                 | TODO       |
+US-08/T1  | Dương   | Camera vào đúng tầng                    | US-07/T1                 | TODO       |
+US-09/T2  | Dương   | Lưu và đọc MySQL                        | –                        | TODO       |
+US-07/T4  | Phương  | Trang lái: bố cục, hai cần, nhật ký     | US-07/T1, T2             | TODO       |
+US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T3                 | TODO       |
+US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T3                 | TODO       |
+US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T3                 | TODO       |
+US-09/T4  | Dương   | Phát lại đường chạy                     | US-09/T2, US-07/T2       | TODO       |
+US-08/T3  | Phương  | Vẽ camera, vận tốc, mô hình nghiêng     | US-07/T4                 | TODO       |
+US-09/T3  | Phương  | Danh sách lần lái, nhật ký              | US-07/T1, T2             | TODO       |
+US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07  | TODO       |
+US-08/T4  | cả nhóm | Kiểm thử chấp nhận US-08                | các task code của US-08  | TODO       |
+US-09/T5  | cả nhóm | Kiểm thử chấp nhận US-09                | các task code của US-09  | TODO       |
+US-07/T7  | Phương  | Bỏ app pygame, cập nhật README          | US-07/T6                 | TODO       |
+S06/DOC   | Hoàng   | Sơ đồ lớp, sơ đồ tổng quan (.mmd, .svg) | US-07/T7                 | TODO       |
+
+THỨ TỰ LÀM SONG SONG
+--------------------
+Đợt | Hoàng                           | Dương                | Phương
+----+---------------------------------+----------------------+---------------------
+1   | US-07/T1                        | US-09/T2             | US-07/T2
+2   | US-07/T3                        | US-08/T1             | US-07/T4
+3   | US-07/T5, US-08/T2, US-09/T1    | US-09/T4             | US-08/T3, US-09/T3
+4   | Cả nhóm ghép lại và kiểm thử chấp nhận: US-07/T6, US-08/T4, US-09/T5
+5   | S06/DOC                         | –                    | US-07/T7
+
+- Đợt 1, Dương làm bảng và phần đọc ghi MySQL dựa trên code spike; tên hàm thống nhất với Hoàng trong US-07/T1.
+- Hết đợt 1 phải merge US-07/T1 vào main thì Dương và Phương mới bắt đầu đợt 2.
+- Trong đợt 2 và 3, Phương làm với số liệu mẫu, không phải chờ Hoàng và Dương.
+- Tách file để không sửa trùng: trang lái, phần phím, camera, trang lịch sử, phần phát lại mỗi phần một file.
+
+CÁCH LÀM (từ retrospective Sprint 04)
+-------------------------------------
+- Chốt interface trước. Mỗi task một nhánh, một commit; merge khi pytest toàn bộ passed.
+- Khách hàng duyệt phác thảo giao diện trước khi code.
+- Sửa .mmd thì xuất .svg trong cùng commit.
+- Không kịp thì bỏ bớt theo thứ tự: US-09/T4 (phát lại), rồi US-08/T3 phần mô hình nghiêng. Không bớt phần an toàn của US-07.
