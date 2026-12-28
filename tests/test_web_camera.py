@@ -36,8 +36,9 @@ def test_only_the_driver_changes_camera_fps ():
 class FakeSource:
     """Nguồn hình giả: có sẵn một hình mới mỗi lần được hỏi."""
 
-    def __init__ (self): self .fps, self .calls, self .at = 15, [], 0.0
+    def __init__ (self): self .fps, self .pan, self .tilt, self .calls, self .at = 15, 0.0, 0.0, [], 0.0
     def set_fps (self, fps): return True
+    def set_look (self, pan, tilt): self .pan, self .tilt = pan, tilt; return True
     async def start (self): self .calls .append ("start")
     async def stop (self): self .calls .append ("stop")
 
@@ -51,8 +52,11 @@ class BrokenSource:
     """Nguồn hình lúc nào cũng báo lỗi."""
 
     fps = 15
+    pan = 0.0
+    tilt = 0.0
     def __init__ (self, error): self ._error = error
     def set_fps (self, fps): raise self ._error
+    def set_look (self, pan, tilt): raise self ._error
     async def start (self): pass
     async def stop (self): raise self ._error
     async def next_frame (self, after): raise self ._error
@@ -117,7 +121,82 @@ def test_broken_camera_does_not_stop_driving (error):
             await page .send_json ({"type": "take"})
             assert await until (lambda: model .driver is not None)
             await page .send_json ({"type": "camera_fps", "fps": 30})
+            await page .send_json ({"type": "camera_look", "pan": 45, "tilt": 10})
             await page .send_json ({"type": "drive", "epoch": model .epoch, "throttle": 0.5, "steer": 0.0})
             assert await until (lambda: link .sent_drive [-1] == (0.5, 0.0))
 
     asyncio .run (asyncio .wait_for (run (), 10))
+
+
+def test_only_the_driver_turns_camera ():
+    model, _ = ready ()
+    camera = VehicleCamera ("xe", GazeboCamera ("xe", "/camera/0"))
+    controller = FleetController ([model], lambda: 0.0, [camera])
+    driver, viewer = Client (None, "a"), Client (None, "b")
+    driver .model = viewer .model = model
+    model .driver = driver
+
+    def ask (client, pan, tilt):
+        asyncio .run (controller ._handle (client, json .dumps ({"type": "camera_look", "pan": pan, "tilt": tilt})))
+        return camera .look
+
+    assert ask (viewer, 90, 15) == (0.0, 0.0)
+    assert ask (driver, 90, 15) == (90.0, 15.0)
+    # Đang rời xe thì không cho xoay nữa.
+    model .leaving = True
+    assert ask (driver, 0, 0) == (90.0, 15.0)
+
+
+@pytest .mark .parametrize ("pan, tilt", [
+    ("90", 0), (0, "10"), (None, 0), (0, None), (True, 0), (0, False),
+    ([10], 0), (float ("nan"), 0), (0, float ("inf")), (float ("-inf"), 0),
+])
+def test_camera_look_rejects_bad_values (pan, tilt):
+    camera = VehicleCamera ("xe", GazeboCamera ("xe", "/camera/0"))
+    assert camera .set_look (45, 10) is True
+    assert camera .set_look (pan, tilt) is False
+    assert camera .look == (45.0, 10.0)
+
+
+def test_camera_look_clamps_tilt_and_wraps_pan ():
+    camera = GazeboCamera ("xe", "/camera/0")
+    assert camera .set_look (270, 60) is True
+    assert camera .pan == -90.0
+    assert camera .tilt == 30.0
+    assert camera .set_look (-270, -55) is True
+    assert camera .pan == 90.0
+    assert camera .tilt == -30.0
+    assert camera .set_look (180, 0) is True
+    assert camera .pan == 180.0
+    assert camera .set_look (-180, 0) is True
+    assert camera .pan == 180.0
+
+
+def test_state_includes_camera_look ():
+    model, _ = ready ()
+    viewer = Client (None, "a")
+    viewer .model = model
+    without_cam = FleetController ([model], lambda: 0.0)
+    s0 = without_cam ._state (viewer, {model: model .snapshot ()})
+    assert s0 ["camera_pan"] is None and s0 ["camera_tilt"] is None
+
+    source = GazeboCamera ("xe", "/camera/0")
+    source .set_look (-45, 12)
+    with_cam = FleetController ([model], lambda: 0.0, [VehicleCamera ("xe", source)])
+    s1 = with_cam ._state (viewer, {model: model .snapshot ()})
+    assert s1 ["camera_pan"] == -45.0 and s1 ["camera_tilt"] == 12.0
+
+
+def test_gazebo_camera_writes_look_command ():
+    class FakeStdin:
+        def __init__ (self): self .lines = []
+        def write (self, data): self .lines .append (data)
+
+    class FakeProcess:
+        returncode = None
+        def __init__ (self): self .stdin = FakeStdin ()
+
+    source = GazeboCamera ("xe", "/camera/0")
+    source ._process = FakeProcess ()
+    assert source .set_look (45, -15) is True
+    assert source ._process .stdin .lines == [b"look 45.00 -15.00\n"]

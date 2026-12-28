@@ -61,10 +61,16 @@ class DriveHistory (Protocol):
 class CameraSource (Protocol):
     """Nguồn hình của một xe. Hiện thực thật: GazeboCamera (drivers/gazebo_camera.py)."""
 
-    fps: int  # số hình / giây đang chọn
+    fps: int      # số hình / giây đang chọn
+    pan: float    # góc xoay ngang (độ), trong (-180, 180], 0 là nhìn thẳng, dương là quay trái
+    tilt: float   # góc ngẩng / cúi (độ), trong [-30, 30], dương là ngẩng lên
 
     def set_fps (self, fps: int) -> bool:
         """Đổi số hình / giây; trả False nếu không phải mức cho phép."""
+        ...
+
+    def set_look (self, pan: float, tilt: float) -> bool:
+        """Đặt góc xoay ngang và ngẩng / cúi (độ); trả False nếu góc không hợp lệ."""
         ...
 
     async def start (self) -> None:

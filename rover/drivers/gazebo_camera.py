@@ -1,11 +1,13 @@
 """Lấy hình camera của xe từ Gazebo (CameraSource trong rover/hal.py). Hình do gazebo_camera_reader.py đọc và nén ở một chương trình riêng."""
 
 import asyncio
+import math
 import pathlib
 import struct
 
 READER = pathlib .Path (__file__) .resolve () .parent / "gazebo_camera_reader.py"
 FPS_CHOICES = (5, 10, 15, 30)
+MAX_TILT_DEG = 30.0
 HEADER = struct .Struct ("<Id")
 
 
@@ -14,6 +16,8 @@ class GazeboCamera:
 
     def __init__ (self, name: str, topic: str, fps: int = 15) -> None:
         self .fps = fps
+        self .pan = 0.0
+        self .tilt = 0.0
         self ._name = name
         self ._topic = topic
         self ._process = None
@@ -28,6 +32,19 @@ class GazeboCamera:
         self .fps = fps
         if self ._process is not None and self ._process .returncode is None:
             self ._process .stdin .write (f"{fps}\n" .encode ())
+        return True
+
+    def set_look (self, pan: float, tilt: float) -> bool:
+        """Xoay camera ngang (đủ vòng) và ngẩng / cúi (±30 độ). Trả False nếu sai kiểu hoặc không hữu hạn."""
+        if isinstance (pan, bool) or isinstance (tilt, bool) or not isinstance (pan, (int, float)) or not isinstance (tilt, (int, float)):
+            return False
+        if not math .isfinite (pan) or not math .isfinite (tilt):
+            return False
+        wrapped = ((float (pan) + 180.0) % 360.0) - 180.0
+        self .pan = 180.0 if wrapped == -180.0 else wrapped
+        self .tilt = max (-MAX_TILT_DEG, min (MAX_TILT_DEG, float (tilt)))
+        if self ._process is not None and self ._process .returncode is None:
+            self ._process .stdin .write (f"look {self .pan:.2f} {self .tilt:.2f}\n" .encode ())
         return True
 
     async def start (self) -> None:
@@ -54,6 +71,8 @@ class GazeboCamera:
                     "/usr/bin/python3", str (READER), self ._topic, str (self .fps), stdin = asyncio .subprocess .PIPE, stdout = asyncio .subprocess .PIPE
                 )
                 self ._process = process
+                if self .pan != 0.0 or self .tilt != 0.0:
+                    process .stdin .write (f"look {self .pan:.2f} {self .tilt:.2f}\n" .encode ())
                 while True:
                     size, at = HEADER .unpack (await process .stdout .readexactly (HEADER .size))
                     frame = (at, await process .stdout .readexactly (size))

@@ -106,6 +106,9 @@ class FleetController:
         elif kind == "camera_fps":
             if model .driver is client and not model .leaving and self .cameras:
                 self .cameras [self .models .index (model)] .set_fps (data .get ("fps"))
+        elif kind == "camera_look":
+            if model .driver is client and not model .leaving and self .cameras:
+                self .cameras [self .models .index (model)] .set_look (data .get ("pan"), data .get ("tilt"))
         elif kind == "estop":
             model .emergency_stop (client, now)
 
@@ -146,8 +149,12 @@ class FleetController:
         else:
             role = "free" if model .driver is None else "viewer"
         index = self .models .index (model)
-        fps = self .cameras [index] .fps if self .cameras else None
-        return {"type": "state", "id": index, "role": role, "camera_fps": fps, **states [model]}
+        if self .cameras:
+            fps = self .cameras [index] .fps
+            pan, tilt = self .cameras [index] .look
+        else:
+            fps = pan = tilt = None
+        return {"type": "state", "id": index, "role": role, "camera_fps": fps, "camera_pan": pan, "camera_tilt": tilt, **states [model]}
 
     async def _push (self, client: Client, data: dict) -> None:
         """Trang nào nghẽn quá 0,2 s thì bỏ lượt đó."""

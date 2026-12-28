@@ -25,10 +25,22 @@ class VehicleCamera:
     def fps (self) -> int:
         return self ._source .fps
 
+    @property
+    def look (self) -> tuple [float, float]:
+        return self ._source .pan, self ._source .tilt
+
     def set_fps (self, fps) -> bool:
         """Đổi số hình / giây. Trả False nếu không đổi được."""
         try:
             return self ._source .set_fps (fps)
+        except Exception as error:  # tin này đi chung đường với lệnh lái, nên lỗi của camera không được lọt ra
+            self ._complain (error)
+            return False
+
+    def set_look (self, pan, tilt) -> bool:
+        """Đặt góc xoay camera (độ). Trả False nếu góc sai hoặc nguồn hình lỗi."""
+        try:
+            return self ._source .set_look (pan, tilt)
         except Exception as error:  # tin này đi chung đường với lệnh lái, nên lỗi của camera không được lọt ra
             self ._complain (error)
             return False
