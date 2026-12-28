@@ -1,0 +1,63 @@
+USER STORY US-11 – Camera trên nóc xe, xoay được ra xung quanh
+==============================================================
+Yêu cầu gốc của khách hàng (sprint review Sprint 06): camera đặt trên nóc xe và cho xoay góc nhìn ra xung quanh.
+Làm rõ ở refinement 2026-12-30:
+  - Mỗi xe một camera, mọi người xem chung một hình, nên chỉ người lái xoay được.
+  - Xoay bằng cách vuốt (điện thoại) hoặc kéo chuột (máy tính) trên hình camera; có nút về nhìn thẳng.
+  - Xoay ngang đủ một vòng, ngẩng và cúi tối đa 30 độ.
+Người làm  : chia ở sprint planning
+Điểm       : chưa ước lượng
+Sprint     : dự kiến S7
+
+1. STORY
+--------
+Là người lái, tôi xoay camera trên nóc xe để nhìn hai bên và phía sau mà không phải quay xe.
+
+Ngoài phạm vi: góc nhìn từ bên ngoài xe, phóng to, mỗi người xem một góc riêng, quay video.
+
+2. TIÊU CHÍ CHẤP NHẬN
+---------------------
+AC1  Camera trên nóc
+     Cách kiểm : bật mô phỏng, chọn xe, xem hình lúc chưa xoay; lái xe chạy
+     Đạt khi   : hình nhìn từ nóc xe về phía trước, không bị thân xe che quá 1/4 hình; hình không rung khi xe chạy đều
+
+AC2  Xoay camera
+     Cách kiểm : người lái vuốt ngang, vuốt dọc trên hình (điện thoại); kéo chuột (máy tính)
+     Đạt khi   : hình xoay theo, nhìn được đủ một vòng quanh xe; ngẩng, cúi dừng ở 30 độ; người đang xem thấy cùng hình
+
+AC3  Về nhìn thẳng
+     Cách kiểm : xoay camera sang bên, bấm nút về nhìn thẳng
+     Đạt khi   : camera quay về phía trước; nút chỉ hiện khi camera đang lệch, để người lái biết mình không nhìn thẳng
+
+AC4  Chỉ người lái xoay được
+     Cách kiểm : trang đang xem vuốt trên hình
+     Đạt khi   : camera không xoay
+
+AC5  Vừa lái vừa xoay
+     Cách kiểm : điện thoại, một ngón giữ cần lái, ngón khác vuốt hình; đang xoay thì bấm DỪNG KHẨN
+     Đạt khi   : xe chạy đúng theo cần, không khựng; dừng khẩn có tác dụng ngay; camera xoay không làm lệch hướng xe
+
+AC6  Camera hỏng vẫn lái được
+     Cách kiểm : bật mô phỏng với CAMERAS=0 rồi lái, vuốt trên màn hình
+     Đạt khi   : trang báo không có hình, vẫn lái và dừng khẩn được
+
+3. TASK – YÊU CẦU TEST
+----------------------
+T1  Mô phỏng: đặt camera lên nóc, gắn khớp xoay ngang và khớp ngẩng, cúi (sim/sim.sh)
+    Kiểm tay    : AC1; đo lại số hình mỗi giây và Real Time Factor với 2 xe
+    Trạng thái  : TODO
+T2  Máy chủ: thêm lệnh xoay vào CameraSource, driver Gazebo và tin WebSocket; giới hạn góc
+    Test        : không phải người lái thì bỏ qua (AC4); góc sai kiểu hoặc quá giới hạn; camera lỗi thì Model vẫn nhận lệnh lái (AC6)
+    Trạng thái  : TODO
+T3  Trang lái: vuốt, kéo chuột để xoay, nút về nhìn thẳng. Làm sau US-10/T1 vì cùng sửa trang lái
+    Kiểm tay    : AC2, AC3, AC5
+    Trạng thái  : TODO
+T4  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-11-acceptance.txt
+    Người làm   : cả nhóm
+    Trạng thái  : TODO
+
+4. CĂN CỨ
+---------
+- Camera hiện gắn cứng ở đầu xe trong sim/sim.sh, không xoay được.
+- Gazebo có sẵn plugin điều khiển góc khớp (joint-position-controller), dự kiến dùng cho T1. Chưa thử.
+- Lệnh xoay đi chung đường với lệnh lái nên lỗi của camera không được lọt ra ngoài, giống lệnh đổi số hình mỗi giây (US-08).

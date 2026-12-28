@@ -20,9 +20,9 @@ Quy tắc:
 8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  5   |  S6    | XONG       | US-08.txt
 9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  8   |  S6    | XONG       | US-09.txt
 10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
-11      | US-10  | Trang lái gọn gàng, ít nút                         |  –   |  –     | MOI        | (chưa có)
-12      | US-11  | Camera trên nóc xe, xoay được ra xung quanh        |  –   |  –     | MOI        | (chưa có)
-13      | US-12  | Vẽ lộ trình trên bản đồ, xe tự chạy theo           |  –   |  –     | MOI        | (chưa có)
+11      | US-10  | Trang lái gọn gàng, ít nút                         |  –   |  –     | SAN_SANG   | US-10.txt
+12      | US-11  | Camera trên nóc xe, xoay được ra xung quanh        |  –   |  –     | SAN_SANG   | US-11.txt
+13      | US-12  | Vẽ lộ trình trên bản đồ, xe tự chạy theo           |  –   |  –     | MOI        | US-12.txt
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
@@ -82,8 +82,17 @@ Ghi chú sprint review Sprint 06 (2026-12-28)
 - Bỏ US-06: xe mô phỏng và máy chủ chạy cùng một máy, gói MAVLink không đi qua Wi-Fi nên gần như không có gói rớt để đo. Giữ dòng US-06 trong bảng để tra lại.
 - US-10, US-11, US-12 chưa ước lượng; tiêu chí chấp nhận làm rõ ở refinement đầu sprint sau.
 
+Ghi chú refinement (2026-12-30)
+-------------------------------
+- US-10: khi lái chỉ hiện hai cần, PHANH, DỪNG KHẨN và một nút Mở khóa / Khóa; các nút khác vào menu.
+- US-11: chỉ người lái xoay được camera, bằng cách vuốt hoặc kéo chuột trên hình; có nút về nhìn thẳng.
+- US-12: người lái rời trang thì xe khóa; chạm cần thì về lái tay. Cần spike trước, nên giữ trạng thái MOI.
+- Dự kiến Sprint 07: US-10, US-11 và spike của US-12. Phần còn lại của US-12 để Sprint 08.
+- Điểm của US-10, US-11 chưa ước lượng, chốt ở sprint planning Sprint 07.
+
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-30  Refinement: US-10, US-11: MOI -> SAN_SANG, dự kiến Sprint 07. US-12 làm rõ một phần, đợi spike.
 2026-12-30  Kiểm thử chấp nhận US-07, US-08, US-09 đạt toàn bộ: DANG_LAM -> XONG.
 2026-12-28  Bỏ US-06 (quyết định ở sprint review Sprint 06).
 2026-12-28  Thêm US-10, US-11, US-12 (MOI) từ phản hồi khách hàng ở sprint review Sprint 06.

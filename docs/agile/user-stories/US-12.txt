@@ -1,0 +1,40 @@
+USER STORY US-12 – Vẽ lộ trình trên bản đồ, xe tự chạy theo
+===========================================================
+Yêu cầu gốc của khách hàng (sprint review Sprint 06): muốn vẽ lộ trình trên bản đồ để xe tự động chạy theo.
+Làm rõ ở refinement 2026-12-30:
+  - Xe đi thẳng giữa các điểm, không né vật cản.
+  - Chỉ người lái vẽ và cho xe chạy. Người lái rời trang hoặc mất mạng thì xe khóa ngay, giống lúc lái tay.
+  - Đang tự chạy mà người lái chạm cần hoặc bấm phím lái thì dừng tự chạy, quay về lái tay.
+Người làm  : chia ở sprint planning
+Điểm       : chưa ước lượng, đợi kết quả spike
+Sprint     : spike dự kiến S7, phần còn lại dự kiến S8
+
+1. STORY
+--------
+Là người lái, tôi vẽ một lộ trình trên bản đồ để xe tự chạy theo, trong lúc tôi vẫn theo dõi và dừng được xe bất cứ lúc nào.
+
+Ngoài phạm vi: né vật cản, tự tìm đường, chạy khi không có người lái theo dõi, lộ trình cho nhiều xe cùng lúc.
+
+2. TIÊU CHÍ CHẤP NHẬN (bản nháp, chốt lại sau spike)
+----------------------------------------------------
+AC1  Vẽ lộ trình    : người lái chấm các điểm trên bản đồ, xóa được điểm; thấy vị trí xe trên cùng bản đồ
+AC2  Tự chạy        : xe đi qua các điểm đúng thứ tự, tới điểm cuối thì dừng; sai lệch cho phép chốt sau spike
+AC3  Về lái tay     : chạm cần, bấm phím lái hoặc PHANH thì dừng tự chạy
+AC4  Dừng khẩn      : bấm DỪNG KHẨN thì xe khóa; mở khóa lại không tự chạy tiếp
+AC5  Mất người lái  : chuyển tab, khóa màn hình, mất mạng thì xe khóa; quay lại không tự chạy tiếp
+AC6  Quyền lái      : người xem thấy lộ trình nhưng không sửa, không cho chạy được
+
+3. TASK – YÊU CẦU TEST
+----------------------
+T0  Spike có giới hạn thời gian, ghi kết quả vào docs/agile/spikes/spike-6-lo-trinh.txt. Phải trả lời được:
+      - Dùng chế độ tự chạy của PX4 hay để Model tính ga, lái theo vị trí rồi gửi như lái tay?
+      - Cách nào giữ được quy tắc an toàn: lệnh cũ mất hiệu lực, quá 0,4 s không có tin từ người lái thì khóa?
+      - Xe lệch khỏi đường vẽ bao nhiêu mét khi chạy thẳng và khi vào góc?
+      - Bản đồ nền trên trang lấy từ đâu, khớp với vị trí GPS của xe thế nào?
+    Trạng thái  : TODO
+Các task còn lại chia sau spike.
+
+4. CĂN CỨ
+---------
+- Đã có vị trí GPS của xe theo mét, hướng Bắc và Đông (US-09), và trang Lịch sử đã vẽ được đường chạy từ các điểm này.
+- Bản PX4 đang dùng có module rover_ackermann với phần điều khiển vị trí. Chưa thử với app.

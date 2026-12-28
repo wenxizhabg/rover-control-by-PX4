@@ -1,0 +1,51 @@
+USER STORY US-10 – Trang lái gọn gàng, ít nút
+=============================================
+Yêu cầu gốc của khách hàng (sprint review Sprint 06): trang lái còn nhiều nút, cần gọn gàng lại.
+Làm rõ ở refinement 2026-12-30:
+  - Luôn hiện khi đang lái: hai cần, PHANH, DỪNG KHẨN và một nút Mở khóa / Khóa (gộp hai nút cũ).
+  - Đưa vào một menu: Nhả lái, Đổi xe, số hình mỗi giây, Toàn màn hình.
+Người làm  : chia ở sprint planning
+Điểm       : chưa ước lượng
+Sprint     : dự kiến S7
+
+1. STORY
+--------
+Là người lái, tôi chỉ thấy những nút cần dùng trong lúc lái, để nhìn được nhiều hình camera hơn và không bấm nhầm.
+
+Ngoài phạm vi: đổi chỗ hai cần, đổi đồng hồ (vận tốc, chân trời giả, la bàn), đổi phím, đổi quy tắc an toàn.
+
+2. TIÊU CHÍ CHẤP NHẬN
+---------------------
+AC1  Ít nút khi lái
+     Cách kiểm : bấm Lái trên máy tính và trên điện thoại cầm ngang
+     Đạt khi   : ngoài hai cần chỉ còn PHANH, DỪNG KHẨN, nút Mở khóa / Khóa và nút mở menu; không nút nào đè lên nhau
+
+AC2  Một nút Mở khóa / Khóa
+     Cách kiểm : bấm nút khi xe đang khóa, rồi bấm lại khi xe đã mở khóa; bấm DỪNG KHẨN rồi xem nút
+     Đạt khi   : chữ trên nút theo trạng thái xe báo về, không theo lần bấm; xe khóa hoặc dừng khẩn thì nút ghi Mở khóa, xe đã mở khóa thì ghi Khóa
+
+AC3  Menu
+     Cách kiểm : mở menu, dùng lần lượt từng mục; bấm ra ngoài menu
+     Đạt khi   : Nhả lái, Đổi xe, số hình mỗi giây, Toàn màn hình chạy như trước; bấm ra ngoài thì menu đóng
+
+AC4  Menu không ảnh hưởng việc lái
+     Cách kiểm : cho xe chạy ga khoảng 30%, mở rồi đóng menu; mở menu rồi bấm DỪNG KHẨN
+     Đạt khi   : xe chạy tiếp, không bị khóa; menu đang mở vẫn thấy và bấm được PHANH, DỪNG KHẨN
+
+AC5  Người xem
+     Cách kiểm : trang thứ hai vào xem xe đang có người lái, rồi người lái nhả lái
+     Đạt khi   : lúc xem không có nút lái nào, menu chỉ có Đổi xe và Toàn màn hình; khi xe trống thì hiện nút Lái
+
+3. TASK – YÊU CẦU TEST
+----------------------
+T1  Gộp nút Mở khóa / Khóa, đưa các nút còn lại vào menu (rover/web/static/)
+    Kiểm tay    : AC1–AC5 trên máy tính, Android, iPhone; làm bằng chế độ --demo trước
+    Trạng thái  : TODO
+T2  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-10-acceptance.txt; kiểm lại US-07 AC2–AC5 vì có đổi nút
+    Người làm   : cả nhóm
+    Trạng thái  : TODO
+
+4. CĂN CỨ
+---------
+Trang hiện có: Lái / Nhả lái, Mở khóa, Khóa, số hình mỗi giây, Đổi xe, DỪNG KHẨN, PHANH, Toàn màn hình.
+Quy tắc an toàn nằm ở Model nên story này chỉ sửa View.
