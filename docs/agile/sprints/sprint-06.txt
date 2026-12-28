@@ -22,8 +22,8 @@ Task      | Người   | Mô tả ngắn                              | Phụ th
 ----------+---------+-----------------------------------------+-------------------------+------------+--------
 US-07/T3  | Hoàng   | Model, Controller vào rover/            | –                       | DONE       | bb9920d
 US-07/T1  | Hoàng   | Interface, chế độ --demo                | US-07/T3                | DONE       | c95e916
-US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T1                | TODO       |
-US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1                | TODO       |
+US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T1                | DONE       | ed6108f
+US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1                | DONE       | ed6108f
 US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | TODO       |
 US-07/T2  | Phương  | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
 US-07/T4  | Phương  | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |

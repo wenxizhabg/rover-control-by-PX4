@@ -106,7 +106,7 @@ T5  Lái bằng phím: trang gửi phím đang giữ, Model tính mức ga, lái
     Người làm   : Hoàng
     Test        : giữ rồi nhả phím; hết giờ lệnh khi đang giữ phím thì ga về 0; không phải người lái thì phím không có tác dụng
     Kiểm tay    : AC3, AC5; gồm nhả phím lúc trang mất tiêu điểm
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit ed6108f)
 T6  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-07-acceptance.txt
     Người làm   : cả nhóm
     Trạng thái  : TODO

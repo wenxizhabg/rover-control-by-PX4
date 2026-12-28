@@ -47,7 +47,7 @@ T1  Đưa camera vào đúng tầng: nguồn hình ở rover/drivers/, gửi hì
 T2  Vận tốc từ GPS trong Model
     Người làm   : Hoàng
     Test        : dưới mức nhiễu thì trả 0; số GPS quá cũ hoặc mất tín hiệu thì không trả số cũ (AC4)
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit ed6108f)
 T3  Vẽ hình camera, vận tốc, mô hình xe nghiêng ngang và dọc
     Người làm   : Phương
     Kiểm tay    : AC1, AC2, AC5
