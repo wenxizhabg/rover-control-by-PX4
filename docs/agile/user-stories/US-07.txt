@@ -113,10 +113,10 @@ T5  Lái bằng phím: trang gửi phím đang giữ, Model tính mức ga, lái
     Trạng thái  : DONE (commit ed6108f)
 T6  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-07-acceptance.txt
     Người làm   : cả nhóm
-    Trạng thái  : TODO
+    Trạng thái  : DONE (cả nhóm kiểm, đạt AC1–AC7)
 T7  Bỏ app pygame (danh sách ở mục 3), cập nhật README, đóng lỗi B05. Chỉ làm sau khi T6 đạt
     Người làm   : Phương
-    Trạng thái  : TODO
+    Trạng thái  : DONE
 
 5. CĂN CỨ TỪ SPIKE
 ------------------

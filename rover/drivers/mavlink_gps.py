@@ -1,4 +1,4 @@
-"""Kênh xe cho bản web: như MavlinkVehicleLink của app pygame, thêm tốc độ và vị trí GPS.
+"""Kênh xe cho bản web: như MavlinkVehicleLink, thêm tốc độ và vị trí GPS.
 
 Lý do lấy tốc độ: tốc độ trong LOCAL_POSITION_NED là số PX4 ước lượng. Xe mô phỏng tăng tốc và phanh gần như tức thời nên số này
 sai nhiều: xe chạy 3,0 m/s báo tới 4,3; xe đã dừng còn báo khoảng 3 m/s trong 2 giây. Tốc độ GPS lệch không quá 0,1 m/s

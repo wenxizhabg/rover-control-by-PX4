@@ -1,6 +1,6 @@
-"""Giả lập tầng 3 dùng trong test: màn hình, đồng hồ và kênh xe, để kiểm RoverApp mà không cần cửa sổ thật hay xe thật."""
+"""Giả lập tầng 3 dùng trong test: đồng hồ và kênh xe, để kiểm Model mà không cần chờ giờ thật hay xe thật."""
 
-from rover .core .model import InputState, VehicleEvent
+from rover .core .model import VehicleEvent
 
 
 class FakeClock:
@@ -16,43 +16,6 @@ class FakeClock:
     def advance (self, seconds: float) -> None:
         """Tăng thời gian giả lập."""
         self ._time += seconds
-
-
-class FakeScreen:
-    """Màn hình giả lập: trả lần lượt các InputState đã xếp sẵn và lưu các dòng chữ cuối cùng được vẽ."""
-
-    def __init__ (self, inputs: list [InputState] | None = None) -> None:
-        self ._inputs = list (inputs or [])
-        self .lines: list [str] = []
-        self .closed = False
-
-    def read_input (self) -> InputState:
-        """Trả InputState kế tiếp; hết danh sách thì trả trạng thái không có phím nào."""
-        if not self ._inputs:
-            return InputState ()
-        return self ._inputs .pop (0)
-
-    def draw (self, lines: list [str]) -> None:
-        """Lưu khung cuối cùng được yêu cầu vẽ để test kiểm tra."""
-        self .lines = list (lines)
-
-    def text (self) -> str:
-        """Toàn bộ khung cuối nối thành một chuỗi, để test tìm chữ cho gọn."""
-        return "\n" .join (self .lines)
-
-    def close (self) -> None:
-        """Đánh dấu màn hình giả lập đã được đóng."""
-        self .closed = True
-
-
-def press (*keys: str) -> InputState:
-    """InputState có các phím vừa bấm (lệnh một lần), ví dụ press ("r")."""
-    return InputState (pressed = tuple (keys))
-
-
-def hold (*keys: str, pressed: tuple [str, ...] = ()) -> InputState:
-    """InputState có các phím đang giữ (phím lái), ví dụ hold ("w", "a")."""
-    return InputState (held = frozenset (keys), pressed = pressed)
 
 
 class FakeVehicleLink:

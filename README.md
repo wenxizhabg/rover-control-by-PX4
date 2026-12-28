@@ -21,9 +21,12 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 4 đã xong – US-05: lái giữ phím kiểu game trong cửa sổ pygame, dừng khẩn, màn hình số liệu thô; đạt AC1–AC7 với xe mô phỏng.
-Yêu cầu mới từ sprint review (US-07, US-08, US-09) đã vào product backlog, chờ làm rõ ở Sprint 5.
-Tóm tắt 4 use case cho buổi trình bày: [docs/agile/use-cases.txt](docs/agile/use-cases.txt).
+Sprint 6 – app web thay cho app cửa sổ của Sprint 4. US-07, US-08, US-09 đã đạt kiểm thử chấp nhận với xe mô phỏng:
+- Lái bằng hai cần gạt hoặc bằng phím, nhiều người dùng, mỗi xe một người lái, người khác chỉ xem.
+- Xem camera trên xe, vận tốc, độ nghiêng, hướng xe.
+- Lưu các lần lái vào MySQL, phát lại đường chạy cùng nhật ký.
+
+Việc tiếp theo (US-10, US-11, US-12): [docs/agile/product-backlog.txt](docs/agile/product-backlog.txt).
 
 ## Tổng quan hệ thống
 ![Tổng quan hệ thống](docs/diagrams/system-overview/system-overview.svg)
@@ -108,7 +111,7 @@ Thư mục `docs/` chia theo người đọc:
 | `docs/agile/user-stories/US-xx.txt` | Chi tiết từng story: tiêu chí chấp nhận, task, yêu cầu test |
 | `docs/agile/sprints/sprint-xx.txt` | Mục tiêu sprint, sprint backlog, kết quả review và retrospective |
 | `docs/acceptance/US-xx-acceptance.txt` | Thủ tục kiểm thử chấp nhận từng story: lệnh chạy, kết quả mong đợi cho từng AC |
-| `docs/agile/use-cases.txt` | 4 use case gom từ các story: luồng chính, tiêu chí đang áp dụng, test tương ứng |
+| `docs/agile/use-cases.txt` | 4 use case của app cửa sổ (tới Sprint 4), chưa cập nhật theo app web |
 | `docs/diagrams/system-overview/` | Sơ đồ tổng quan hệ thống |
 | `docs/diagrams/use-case/` | Sơ đồ use case |
 | `docs/diagrams/class/` | Sơ đồ lớp theo 4 tầng; `class.txt` là hợp đồng API đầy đủ |
@@ -118,8 +121,9 @@ Thư mục `docs/` chia theo người đọc:
 
 ## Môi trường
 - Ubuntu, VS Code
-- PX4-Autopilot (PX4 SITL + Gazebo)
+- PX4-Autopilot (PX4 SITL + Gazebo), đặt ở `~/PX4-Autopilot`
 - Python 3
+- MySQL 8, chỉ cần khi muốn lưu và xem lại lịch sử lái
 
 ## Cài đặt (lần đầu sau khi clone)
 
@@ -129,6 +133,16 @@ Thư mục `docs/` chia theo người đọc:
     source venv/bin/activate
     pip install -r requirements.txt
 
+Biên dịch PX4 một lần, mất vài phút:
+
+    cd ~/PX4-Autopilot && make px4_sitl
+
+Tạo database lịch sử (chạy lại không mất dữ liệu):
+
+    sudo apt install mysql-server
+    sudo mysql < db/schema.sql
+
+Thông tin kết nối MySQL đổi bằng biến môi trường `ROVER_DB_HOST`, `ROVER_DB_PORT`, `ROVER_DB_USER`, `ROVER_DB_PASSWORD`, `ROVER_DB_NAME`.
 
 ## Chạy test
 
@@ -138,79 +152,84 @@ Thư mục `docs/` chia theo người đọc:
 Kết quả đạt: dòng cuối báo toàn bộ `passed`, không có `failed`.
 
 
-## Bật và tắt mô phỏng
+## Chạy app
+Mở hai terminal ở thư mục gốc của repo.
 
-### Bật
-Mở một terminal riêng cho mô phỏng (giữ nguyên terminal này trong suốt quá trình làm việc):
-
-    cd ~/PX4-Autopilot
-    make px4_sitl gz_rover_ackermann     # xe lái như ô tô (mặc định của app)
-    make px4_sitl gz_r1_rover            # hoặc: xe vi sai Aion R1, quay tại chỗ được
-
-- Lần đầu chạy sẽ biên dịch PX4, mất vài phút. Những lần sau chạy nhanh hơn.
-- Bật xong khi: cửa sổ Gazebo hiện xe và terminal hiện dấu nhắc `pxh>`.
-
-### Kiểm tra PX4 đang gửi MAVLink cho ứng dụng
-Tại dấu nhắc `pxh>`, gõ:
-
-    mavlink status
-
-Tìm instance có `mode: Onboard` và dòng:
-
-    transport protocol: UDP (14580, remote port: 14540)
-
-Nghĩa là PX4 gửi MAVLink  tới cổng 14540 trên localhost. Đây là cổng ứng dụng của nhóm nghe.
-Instance mà có `remote port: 14550` dành cho QGroundControl.
-
-### Tắt
-Tại dấu nhắc `pxh>`, gõ `shutdown`, hoặc nhấn `Ctrl+C` trong terminal mô phỏng.
-
-Nếu lần bật sau báo lỗi do Gazebo cũ vẫn còn chạy:
-
-    pkill -9 -f "gz sim"
-
-## Chạy app điều khiển
-
-Kích hoạt môi trường ảo rồi chạy:
+### Thử nhanh trang web, không cần PX4
 
     source venv/bin/activate
-    python -m rover          # xe gz_rover_ackermann
-    python -m rover r1       # xe gz_r1_rover
+    python -m rover --demo
 
-Tham số là hồ sơ xe, phải khớp với xe đang bật trong Gazebo: cùng một mức lái, xe ackermann hiểu là góc bẻ bánh trước, xe vi sai hiểu là tốc độ quay (HEARTBEAT của hai xe giống nhau nên app không tự nhận ra được). Thông số và số đo của từng xe nằm ở `PROFILES` trong `rover/core/vehicle.py`.
+Có 2 xe giả, không có camera.
 
-App mở một cửa sổ (pygame) và tự kết nối tới xe: dòng `KẾT NỐI` chuyển từ `WAITING` sang `CONNECTED`. Bấm chuột vào cửa sổ app để cửa sổ nhận phím.
+### Terminal 1: mô phỏng
 
-Màn hình in số liệu thô: các trường gốc của HEARTBEAT (`base_mode`, `custom_mode`, `system_status`), LOCAL_POSITION_NED, ATTITUDE, tổng số gói đã nhận, giá trị `send_drive` đang gửi, và nhật ký sự kiện có mốc thời gian (lệnh gửi, COMMAND_ACK `result`, đổi trạng thái kết nối / khóa).
+    sim/sim.sh                    # 2 xe ackermann (lái như ô tô)
+    MAP=city sim/sim.sh           # chạy trong thành phố; lần đầu tải mẫu nhà, cây 2-4 phút, cần Internet
+    sim/sim.sh 1 gz_r1_rover      # 1 xe vi sai Aion R1, quay tại chỗ được
 
-Lái kiểu game: **giữ** phím thì xe chạy, **nhả** thì xe chậm dần rồi dừng.
+Chờ dòng `Ctrl+C để tắt tất cả.` rồi mới bật máy chủ. Các biến khác (tắt camera, không mở cửa sổ Gazebo) ghi ở đầu file `sim/sim.sh`.
 
-| Phím | Tác dụng |
-|---|---|
-| `R` / `F` | mở khóa xe (arm) / khóa xe (disarm) |
-| giữ `W` / `S` | tiến / lùi, ga tăng dần như đạp ga (khoảng 1.25 s tới hết ga); đang tiến mà giữ `S` thì phanh trước rồi mới lùi |
-| giữ `A` / `D` | rẽ trái / phải; giữ cùng `W` hoặc `S` thì vừa chạy vừa rẽ. Xe ackermann đứng yên chỉ bẻ bánh, không quay; xe r1 quay tại chỗ |
-| giữ `Space` | phanh: ga và lái về 0 ngay |
-| `X` | dừng khẩn: về 0 ngay, gửi lệnh khóa xe; bấm `R` để chạy lại |
-| `Q` | thoát (đóng cửa sổ hoặc `Ctrl+C` cũng thoát) |
+Nếu báo có Gazebo khác đang chạy: `pkill -f "gz sim"`.
 
+### Terminal 2: máy chủ
+
+    source venv/bin/activate
+    python -m rover ackermann ackermann     # mỗi xe một tên, đúng thứ tự và số xe đang bật
+    python -m rover r1                      # khi mô phỏng là xe r1
+
+Tên phải khớp với xe trong Gazebo: cùng một mức lái, xe ackermann hiểu là góc bẻ bánh trước, xe r1 hiểu là tốc độ quay. Thông số từng xe nằm ở `PROFILES` trong `rover/core/vehicle.py`.
+
+Thêm `--no-db` để không lưu lịch sử. MySQL chưa chạy thì vẫn lái được, chỉ không xem được lịch sử.
+
+### Mở trang
+- Trên máy đang chạy: `http://localhost:8000`
+- Điện thoại chung Wi-Fi: địa chỉ máy chủ in ra, dạng `http://<IP máy>:8000`, cầm ngang để lái. Trên iPhone muốn toàn màn hình thì thêm trang vào màn hình chính rồi mở từ biểu tượng.
+- Lịch sử các lần lái: `http://localhost:8000/history`
+
+App chưa có mật khẩu, nên chỉ dùng trong mạng nội bộ, không mở cổng 8000 ra Internet.
+
+## Cách lái
+Nhập tên, chọn xe, bấm **Lái** rồi **Mở khóa**.
+
+| Thao tác | Cần gạt, nút | Phím (máy tính) |
+|---|---|---|
+| Tiến / lùi | cần ga bên trái, buông tay thì đứng yên; lùi tối đa 25% | giữ `W` / `S`, nhả thì ga giảm dần về 0 |
+| Rẽ trái / phải | cần lái bên phải, buông tay thì về giữa | giữ `A` / `D` |
+| Phanh: ga và lái về 0 ngay | PHANH | giữ `Space` |
+| Dừng khẩn: về 0 và khóa xe, mở khóa lại mới chạy | DỪNG KHẨN | `X` |
+
+Xe tự khóa khi người lái chuyển tab, khóa màn hình hoặc mất mạng. Chỉ bấm sang cửa sổ khác thì ga về 0, xe không khóa.
 
 ## Cấu trúc code
-
-Code chia 4 tầng; tầng trên gọi tầng dưới, không gọi ngược lại. Chi tiết API: [docs/diagrams/class/class.txt](docs/diagrams/class/class.txt).
+MVC kết hợp 4 tầng; tầng trên gọi tầng dưới, không gọi ngược lại. Chi tiết API: [docs/diagrams/class/class.txt](docs/diagrams/class/class.txt).
 
     rover/
-    ├── __main__.py        python -m rover -> chạy app
-    ├── app.py             Tầng 1  ứng dụng: RoverApp (vòng lặp chính), run_app (nơi duy nhất tạo driver)
-    ├── core/              Tầng 2  xử lý thuần, không dùng pymavlink, pygame, time
-    │   ├── model.py       kiểu dữ liệu dùng chung: LinkState, Action, InputState, VehicleInfo, Heartbeat, ArmAck
-    │   ├── vehicle.py     trạng thái xe: LinkMonitor (kết nối), ArmControl (mở / khóa), DriveController (ga, lái), VehicleProfile (thông số lái từng xe)
-    │   └── view.py        giao diện: phím -> hành động, nhật ký sự kiện (EventLog), dựng các dòng chữ thô của màn hình
-    ├── hal.py             Tầng 3  interface: VehicleLink, Screen, Clock
-    └── drivers/           Tầng 4  driver thật
-        ├── mavlink.py     MAVLink qua UDP: MavlinkVehicleLink, parse_heartbeat
-        └── screen.py      cửa sổ, bàn phím (pygame) và đồng hồ hệ thống
-    tests/                 test tự động; fakes.py, mavlink_sim.py là giả lập dùng chung
+    ├── __main__.py            python -m rover -> chạy máy chủ web
+    ├── web/                   Tầng 1
+    │   ├── static/            View: trang lái và trang lịch sử, chỉ vẽ và gửi thao tác
+    │   ├── controller.py      Controller: nhận tin WebSocket, chuyển vào đúng xe
+    │   ├── history_api.py     đọc lịch sử qua HTTP
+    │   ├── camera.py          gửi hình camera ra trang
+    │   └── server.py          nơi duy nhất tạo driver, chạy vòng lặp 30 lần / giây
+    ├── core/                  Tầng 2, không dùng pymavlink, aiohttp, MySQL
+    │   ├── vehicle_model.py   Model: mỗi xe một VehicleModel, giữ quyền lái và mọi quy tắc an toàn
+    │   ├── vehicle.py         LinkMonitor (kết nối), ArmControl (mở / khóa), DriveController (ga, lái), VehicleProfile
+    │   ├── activity.py        ghi nhật ký xe đang chạy thế nào
+    │   └── model.py           kiểu dữ liệu dùng chung
+    ├── hal.py                 Tầng 3  interface: VehicleLink, DriveHistory, CameraSource
+    └── drivers/               Tầng 4  MAVLink, xe giả, MySQL, camera Gazebo
+    db/                        bảng MySQL
+    sim/                       script mô phỏng, bản đồ
+    tests/                     test tự động; fakes.py, mavlink_sim.py là giả lập dùng chung
+
+## Nguồn và giấy phép bản đồ thành phố
+
+| Phần | Nguồn | Giấy phép |
+|---|---|---|
+| Bố cục (`sim/worlds/city.sdf`) | `small_city.world`, github.com/leonhartyao/gazebo_models_worlds_collection | GPL-3.0 |
+| Nhà, cây, ô tô | Gazebo Fuel, OpenRobotics (máy tự tải, không chép vào repo) | CC0 1.0 |
+| Mặt đất, ánh sáng | PX4-Autopilot, `rover.sdf` | BSD-3-Clause |
 
 ## Quy ước đặt tên (theo PEP 8)
 

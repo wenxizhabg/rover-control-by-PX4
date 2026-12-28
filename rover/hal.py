@@ -1,4 +1,4 @@
-"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, DriveHistory, CameraSource, Screen, Clock). Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, pygame hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
+"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, DriveHistory, CameraSource). Giống HAL trên STM32: tầng trên gọi các hàm ở đây mà không biết bên dưới là MAVLink, MySQL hay Gazebo; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
 
 # Cho phép ghi kiểu ở dạng chuỗi được đánh giá muộn (ví dụ list [VehicleEvent]) mà không cần đúng thứ tự khai báo.
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 # Protocol: khai báo interface chỉ gồm chữ ký hàm. Lớp nào có đủ các hàm đúng tên và tham số thì dùng thay được, không cần kế thừa; giống một struct gồm các con trỏ hàm trong C.
 from typing import Protocol
 
-from rover .core .model import InputState, VehicleEvent
+from rover .core .model import VehicleEvent
 
 
 class VehicleLink (Protocol):
@@ -77,28 +77,4 @@ class CameraSource (Protocol):
 
     async def next_frame (self, after: float) -> tuple [float, bytes]:
         """Chờ hình mới hơn thời điểm after; trả (thời điểm vẽ xong, ảnh JPEG)."""
-        ...
-
-
-class Screen (Protocol):
-    """Cửa sổ hiển thị và bàn phím. Hiện thực thật: PygameScreen (drivers/screen.py); giả lập trong test: FakeScreen."""
-
-    def read_input (self) -> InputState:
-        """Đọc bàn phím một lần: phím đang giữ, phím vừa bấm từ lần đọc trước, và người dùng có đóng cửa sổ không. Hàm này cũng giữ nhịp vòng lặp (khoảng 30 vòng / giây)."""
-        ...
-
-    def draw (self, lines: list [str]) -> None:
-        """Xóa và vẽ lại toàn bộ cửa sổ bằng các dòng chữ lines (font đơn cách, mỗi phần tử một dòng)."""
-        ...
-
-    def close (self) -> None:
-        """Đóng cửa sổ; gọi nhiều lần không gây lỗi."""
-        ...
-
-
-class Clock (Protocol):
-    """Đồng hồ. Hiện thực thật: SystemClock (drivers/screen.py); giả lập trong test: FakeClock."""
-
-    def now (self) -> float:
-        """Thời điểm hiện tại tính bằng giây, chỉ tăng (không lùi khi đổi giờ hệ thống)."""
         ...

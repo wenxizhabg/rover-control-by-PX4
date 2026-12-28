@@ -16,8 +16,7 @@ các tầng; chữ ký đầy đủ ở mục 4. Ký hiệu mũi tên ở mục 
   PX4, trình duyệt hay MySQL (tests/fakes.py thay tầng 4 bằng bản giả lập).
 - Đổi giao diện từ cửa sổ pygame sang trang web chỉ viết mới tầng 1 và VehicleModel; LinkMonitor, ArmControl, DriveController và
   driver MAVLink dùng lại.
-Không vẽ, vì đang chờ bỏ: app pygame cũ (rover/app.py, rover/core/view.py, rover/drivers/screen.py, interface Screen và Clock).
-Các file này vẫn còn trong code, bản web không dùng tới.
+App pygame cũ và interface Screen, Clock của nó đã bỏ ở US-07/T7.
 
 1. QUY ƯỚC
 ----------

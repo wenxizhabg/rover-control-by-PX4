@@ -1,4 +1,4 @@
-"""Tầng 2 – kiểu dữ liệu dùng chung cho mọi tầng: trạng thái kết nối, hành động người dùng, thông tin xe và các sự kiện driver trả về. File này chỉ định nghĩa kiểu, không có xử lý (hợp đồng API: docs/diagrams/class/class.txt)."""
+"""Tầng 2 – kiểu dữ liệu dùng chung cho mọi tầng: trạng thái kết nối, thông tin xe và các sự kiện driver trả về. File này chỉ định nghĩa kiểu, không có xử lý (hợp đồng API: docs/diagrams/class/class.txt)."""
 
 # Cho phép ghi kiểu ở dạng chuỗi được đánh giá muộn, không cần đúng thứ tự khai báo.
 from __future__ import annotations
@@ -15,29 +15,6 @@ class LinkState (Enum):
     WAITING = auto ()    # chưa nhận HEARTBEAT nào của xe từ lúc mở app
     CONNECTED = auto ()  # HEARTBEAT cuối cách hiện tại không quá 3 s
     LOST = auto ()       # đã từng nhận HEARTBEAT, nhưng quá 3 s chưa có HEARTBEAT mới
-
-
-class Action (Enum):
-    """Việc người dùng muốn làm khi VỪA BẤM một phím (mỗi lần bấm một hành động), đổi từ tên phím bằng view .action_for. Các phím lái W / S / A / D và Space không nằm ở đây vì chúng có tác dụng trong suốt thời gian GIỮ phím (đọc từ InputState .held)."""
-
-    QUIT = auto ()            # thoát app
-    ARM = auto ()             # mở khóa xe
-    DISARM = auto ()          # khóa xe
-    EMERGENCY_STOP = auto ()  # dừng khẩn cấp: về ga 0 ngay và gửi lệnh khóa xe
-
-
-@dataclass (frozen = True)
-class InputState:
-    """Trạng thái bàn phím trong MỘT vòng lặp, do Screen .read_input () trả về. Tên phím viết thường: "w", "a", "1", "space"...
-
-    Hai cách đọc phím khác nhau, giống trong game:
-    - held   : các phím ĐANG GIỮ tại thời điểm đọc -> dùng cho lái (giữ W thì xe còn chạy, nhả ra thì giảm ga).
-    - pressed: các phím VỪA BẤM XUỐNG từ lần đọc trước, theo đúng thứ tự -> dùng cho lệnh một lần (R, F, X, Q).
-    """
-
-    held: frozenset [str] = frozenset ()
-    pressed: tuple [str, ...] = ()
-    closed: bool = False  # True khi người dùng bấm nút đóng cửa sổ
 
 
 @dataclass (frozen = True)
