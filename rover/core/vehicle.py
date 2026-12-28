@@ -140,8 +140,9 @@ class DriveController:
     Lớp này không đọc đồng hồ: app truyền dt (số giây từ vòng trước) để test kiểm được chính xác.
     """
 
-    def __init__ (self, profile: VehicleProfile = PROFILES [DEFAULT_PROFILE]) -> None:
+    def __init__ (self, profile: VehicleProfile = PROFILES [DEFAULT_PROFILE], max_reverse: float = MAX_THROTTLE) -> None:
         self .profile = profile
+        self ._max_reverse = max_reverse
         self ._throttle: float = 0.0  # dương là tiến, âm là lùi
         self ._steer: float = 0.0     # dương là rẽ phải, âm là rẽ trái
         self ._braking: bool = False
@@ -174,7 +175,7 @@ class DriveController:
             self .stop ()
             return
 
-        target = throttle_dir * MAX_THROTTLE
+        target = MAX_THROTTLE if throttle_dir > 0 else -self ._max_reverse if throttle_dir < 0 else 0.0
         if throttle_dir == 0:
             # Nhả ga: trôi chậm dần về 0.
             self ._throttle = _approach (self ._throttle, 0.0, COAST_DECEL_PER_S, dt)

@@ -10,6 +10,8 @@ Làm rõ ở refinement 2026-12-28:
   - App pygame sẽ bỏ sau khi story này đạt; phần còn dùng được thì giữ lại (mục 3).
   - Mất người lái (chuyển tab, khóa màn hình, mất mạng) thì khóa xe, không chỉ đưa ga về 0.
   - Chỉ người đang lái được bấm dừng khẩn; người xem không được.
+  - Khách hàng yêu cầu thêm khi xem trang lái, 28/12/2026: có nút phanh và nút toàn màn hình; cần ga chia 80% tiến, 20% lùi,
+    tiến tối đa 100%, lùi tối đa 25%, tuyến tính. Giới hạn lùi nằm ở Model nên áp dụng cho cả phím.
 Người làm  : cả nhóm (chia ở mục 4)
 Điểm       : 8
 Sprint     : S6
@@ -30,8 +32,10 @@ AC1  Bố cục
 
 AC2  Lái bằng cần
      Cách kiểm : bấm Lái, Mở khóa; đẩy cần ga rồi buông; kéo cần lái rồi buông;
-                 sau đó kéo cả hai cùng lúc bằng hai ngón trên điện thoại; đang chạy thì bấm Khóa
+                 sau đó kéo cả hai cùng lúc bằng hai ngón trên điện thoại; đang chạy thì bấm PHANH;
+                 kéo cần ga xuống hết cỡ; đang chạy thì bấm Khóa
      Đạt khi   : cần ga đứng yên chỗ buông và xe chạy tiếp; cần lái tự về giữa; kéo cả hai thì xe vừa chạy vừa rẽ;
+                 bấm PHANH thì ga về 0 và xe đứng lại; kéo xuống hết cỡ thì xe lùi, ga không quá 25%;
                  bấm Khóa thì xe dừng và không lái được cho tới khi mở khóa lại
 
 AC3  Lái bằng phím

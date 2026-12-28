@@ -153,3 +153,23 @@ def test_losing_the_vehicle_is_not_logged_as_stopped ():
         model .tick (i / 10)
     lines = [text for _, text in model .events]
     assert "mất tín hiệu xe" in lines and "đã dừng, đứng yên" not in lines
+
+
+def test_reverse_is_limited_to_a_quarter_for_lever_and_keys ():
+    model, link = ready ()
+    model .command (DRIVER, model .epoch, -1.0, 0.0, 0.0)
+    assert link .sent_drive [-1] == (-0.25, 0.0)
+    model .command (DRIVER, model .epoch, 1.0, 0.0, 0.1)
+    assert model .throttle == 1.0
+    model .command (DRIVER, model .epoch, 0.0, 0.0, 0.2)
+    for i in range (30):
+        now = 0.2 + i * 0.05
+        model .drive_keys (DRIVER, model .epoch, -1, 0, False, now)
+        model .tick (now)
+    assert model .throttle == -0.25
+    # Nhả S là giảm ga ngay, không phải chờ mức ga ẩn đi từ -1 về.
+    for i in range (5):
+        now += 0.05
+        model .drive_keys (DRIVER, model .epoch, 0, 0, False, now)
+        model .tick (now)
+    assert model .throttle == 0.0

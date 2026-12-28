@@ -25,13 +25,19 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .lever { position: absolute; bottom: var(--edge); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; touch-action: none; }
 #thr { left: var(--edge); width: 100px; height: min(360px, calc(100% - 94px)); }
 #str { right: var(--edge); width: clamp(230px, 28%, 360px); height: 100px; }
-.knob { position: absolute; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: var(--blue); left: 50%; top: 50%; pointer-events: none; }
+.knob { position: absolute; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: var(--blue); pointer-events: none; }
 .lever.off .knob { background: #5c676f; }
 .axis { position: absolute; background: var(--line); pointer-events: none; }
-#thr .axis { left: 0; right: 0; top: 50%; height: 2px; }
+#thr .knob { left: 50%; bottom: calc(32px + .2 * (100% - 64px)); margin: 0 -32px -32px; }
+#str .knob { left: 50%; top: 50%; }
+/* Mức 0 của cần ga ở 20% từ dưới lên: phần trên là tiến, phần dưới là lùi. */
+#thr .axis { left: 0; right: 0; bottom: calc(31px + .2 * (100% - 64px)); height: 2px; }
 #str .axis { top: 0; bottom: 0; left: 50%; width: 2px; }
 
-#hud { position: absolute; bottom: var(--edge); left: 120px; right: calc(clamp(230px, 28%, 360px) + 20px); text-align: center; pointer-events: none; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+/* Nằm sát cần ga để ngón cái trái trượt sang là phanh được. */
+#brake { position: absolute; bottom: var(--edge); left: 120px; width: 76px; height: 100px; padding: 0; font-weight: bold; border-width: 2px; border-color: var(--text); touch-action: none; }
+#brake:active { background: var(--text); color: var(--bg); }
+#hud { position: absolute; bottom: var(--edge); left: 206px; right: calc(clamp(230px, 28%, 360px) + 20px); text-align: center; pointer-events: none; text-shadow: 0 0 4px #000, 0 0 2px #000; }
 #hud .small { color: var(--text); }
 #gauges { display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
 #speed { font-size: 15px; min-width: 72px; }
@@ -54,6 +60,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 /* Dồn chữ xuống đáy để dòng mới nhất luôn nằm dưới cùng, dòng cũ tràn lên trên thì bị che. */
 #bottom { position: relative; flex: 1 1 0; min-height: 0; }
 #full { position: absolute; right: var(--edge); bottom: 8px; }
+#homehint { position: fixed; top: 110px; left: 50%; width: min(420px, 60vw); transform: translateX(-50%); padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
 #log { height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 4px var(--edge);
        border-top: 1px solid var(--line); font: 12px/1.35 monospace; white-space: pre-wrap; }
 
@@ -81,9 +88,12 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 }
 @media (max-width: 760px) {
   button, select { padding: 0 8px; font-size: 14px; }
+  #brake { width: 64px; }
+  #hud { left: 190px; }
   #gauges { gap: 4px; }
-  #speed { min-width: 76px; }
-  #gauges figure { width: 88px; }
+  #speed { min-width: 64px; }
+  #speed b { font-size: 36px; }
+  #gauges figure { width: 72px; font-size: 12px; padding: 2px; }
   #estop { width: 100px; font-size: 17px; }
   #status { max-width: calc(100% - 372px); font-size: 14px; }
 }

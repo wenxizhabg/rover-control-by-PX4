@@ -5,8 +5,9 @@ let joined = null;   // xe đã chọn; mất kết nối rồi nối lại thì
 
 // Một cần gạt. Mỗi cần nhớ pointerId của ngón tay đang giữ nó, nên hai ngón kéo hai cần cùng lúc được.
 class Lever {
-  constructor(el, vertical, selfCentering) {
-    this.el = el; this.vertical = vertical; this.selfCentering = selfCentering; this.value = 0; this.pointer = null;
+  // reverse là mức âm lớn nhất; vị trí 0 chia cần theo đúng tỉ lệ đó, nên cần ga có 80% là tiến, 20% là lùi mà vẫn tuyến tính.
+  constructor(el, vertical, selfCentering, reverse = 1) {
+    this.el = el; this.reverse = reverse; this.vertical = vertical; this.selfCentering = selfCentering; this.value = 0; this.pointer = null;
     el.addEventListener('pointerdown', e => {
       if (this.pointer !== null || !state || state.role !== 'driver' || !state.can_drive || held.size) return;
       keyMode = false;   // chạm vào cần là quay lại lái bằng cần
@@ -22,21 +23,20 @@ class Lever {
   }
   move(e) {
     const r = this.el.getBoundingClientRect(), pad = 32;
-    let v = this.vertical ? (r.top + r.height / 2 - e.clientY) / (r.height / 2 - pad)
-                          : (e.clientX - r.left - r.width / 2) / (r.width / 2 - pad);
-    v = Math.max(-1, Math.min(1, v));
+    const along = this.vertical ? (r.bottom - pad - e.clientY) / (r.height - 2 * pad) : (e.clientX - r.left - pad) / (r.width - 2 * pad);
+    const v = Math.max(0, Math.min(1, along)) * (1 + this.reverse) - this.reverse;
     this.set(Math.abs(v) < 0.06 ? 0 : v);   // vùng chết quanh giữa để dễ đặt về đúng 0
   }
   set(v) {
     this.value = v;
     const k = this.el.querySelector('.knob'), px = 32;
-    if (this.vertical) k.style.top = `calc(50% - ${v} * (50% - ${px}px))`;
-    else k.style.left = `calc(50% + ${v} * (50% - ${px}px))`;
+    const along = (v + this.reverse) / (1 + this.reverse);
+    k.style[this.vertical ? 'bottom' : 'left'] = `calc(${px}px + ${along} * (100% - ${2 * px}px))`;
   }
   // Về 0 và bỏ luôn ngón tay đang giữ: phải nhấc tay rồi chạm lại mới kéo tiếp được.
   reset() { this.pointer = null; this.set(0); }
 }
-const thr = new Lever($('thr'), true, false), str = new Lever($('str'), false, true);
+const thr = new Lever($('thr'), true, false, 0.25), str = new Lever($('str'), false, true);
 const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
 // Lái bằng phím. held là các phím đang giữ; keyMode còn bật sau khi nhả hết phím, tới khi máy chủ báo ga và lái đã về 0.
@@ -131,7 +131,7 @@ function draw() {
   show('link', LINK[s.link], s.link === 'LOST');
   show('lock', s.emergency ? 'DỪNG KHẨN' : s.armed ? 'ĐÃ MỞ KHÓA' : 'KHÓA', s.emergency);
   show('who', s.role === 'driver' ? 'bạn đang lái' : s.stopping ? 'đang dừng xe…' : s.role === 'free' ? 'chưa ai lái' : `${s.driver} đang lái, bạn đang xem`);
-  for (const id of ['arm', 'disarm', 'zero', 'estop', 'fps', 'keys']) $(id).hidden = s.role !== 'driver';
+  for (const id of ['arm', 'disarm', 'brake', 'estop', 'fps', 'keys']) $(id).hidden = s.role !== 'driver';
   if (keyMode) { thr.set(s.throttle); str.set(s.steer); }   // cần trên màn hình chạy theo phím
   if (s.camera_fps === null) $('fps').hidden = true;   // xe không có camera
   if (document.activeElement !== $('fps')) $('fps').value = s.camera_fps;
@@ -181,7 +181,8 @@ $('fps').onchange = () => { send({ type: 'camera_fps', fps: Number($('fps').valu
 $('take').onclick = () => { resetLevers(); send({ type: isDriver() ? 'release' : 'take' }); };
 $('arm').onclick = () => send({ type: 'arm' });
 $('disarm').onclick = () => send({ type: 'disarm' });
-$('zero').onclick = () => { resetLevers(); send({ type: 'zero' }); };
+// Phanh: ga về 0 ngay (xe đứng lại sau khoảng nửa giây), vẫn giữ tay lái để phanh được trong lúc rẽ.
+$('brake').onpointerdown = () => { thr.reset(); held.clear(); keyMode = false; sendDrive(); };
 $('exit').onclick = () => { resetLevers(); joined = null; send({ type: 'exit' }); };
 $('name').value = localStorage.getItem('name') || '';
 const estop = () => { resetLevers(); send({ type: 'estop' }); };
@@ -193,8 +194,14 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
 // Toàn màn hình để ẩn thanh địa chỉ. Trình duyệt chỉ cho vào ngay sau một lần chạm, nên trên điện thoại thì vào luôn lúc chạm chọn xe.
 const root = document.documentElement;
 const enterFull = () => root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-$('full').hidden = !root.requestFullscreen;   // iPhone không cho trang web làm việc này
-$('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else enterFull(); };
+// iPhone không cho trang web làm việc này: nút chỉ hiện cách làm khác, và ẩn đi khi đã mở từ biểu tượng.
+$('full').hidden = !root.requestFullscreen && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
+$('full').onclick = () => {
+  if (!root.requestFullscreen) $('homehint').hidden = !$('homehint').hidden;
+  else if (document.fullscreenElement) document.exitFullscreen();
+  else enterFull();
+};
+$('homehint').onclick = () => { $('homehint').hidden = true; };
 $('list').addEventListener('click', e => {
   if (e.target.closest('button') && root.requestFullscreen && !document.fullscreenElement && matchMedia('(pointer: coarse)').matches) enterFull();
 });

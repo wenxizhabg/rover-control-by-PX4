@@ -58,6 +58,8 @@ class NoHistory:
     def event (self, text: str) -> None: ...
     def track (self, x: float, y: float, heading: float, speed: float | None) -> None: ...
 
+MAX_REVERSE = 0.25       # khách hàng chốt 28/12/2026: lùi chậm, tối đa 25% ga
+
 
 class VehicleModel:
     """Một xe: nhận lệnh đã được Controller chuyển vào, giữ quy tắc an toàn, gửi lệnh cho xe."""
@@ -80,7 +82,7 @@ class VehicleModel:
         self .steer = 0.0
         # Lái bằng phím: _keys là (ga, lái, phanh) đang giữ, None là đang lái bằng cần gạt.
         # _send nhân max_steer nên bộ lái phím phải tính theo thang [-1, 1], nếu không sẽ bị nhân hai lần.
-        self ._keyboard = DriveController (replace (profile, max_steer = 1.0, steer_rate_per_s = profile .steer_rate_per_s / profile .max_steer))
+        self ._keyboard = DriveController (replace (profile, max_steer = 1.0, steer_rate_per_s = profile .steer_rate_per_s / profile .max_steer), MAX_REVERSE)
         self ._keys: tuple [int, int, bool] | None = None
         self ._keys_at = 0.0  # lần cuối tính mức ga theo phím
         self .epoch = 1
@@ -137,7 +139,7 @@ class VehicleModel:
 
     def command (self, who, epoch, throttle, steer, now: float) -> bool:
         """Lệnh lái. Trả False nếu bị bỏ qua (không phải người lái, sai epoch hoặc chưa lái được)."""
-        throttle, steer = _unit (throttle), _unit (steer)
+        throttle, steer = max (-MAX_REVERSE, _unit (throttle)), _unit (steer)
         if not self ._accept (who, epoch, throttle, steer, "chưa mở khóa, kéo ga về 0 đã", now):
             return False
         self ._keys = None
