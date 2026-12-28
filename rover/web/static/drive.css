@@ -15,10 +15,12 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 #stage { position: relative; flex: 0 0 80%; overflow: hidden; background: #1a1f23; }
 #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #nocam { position: absolute; top: 42%; left: 120px; right: 120px; transform: translateY(-50%); text-align: center; font-size: 20px; color: var(--dim); }
-#status { position: absolute; top: var(--edge); left: var(--edge); max-width: calc(100% - 450px); padding: 5px 10px; border-radius: 8px; background: var(--panel); }
+#status { position: absolute; top: var(--edge); left: var(--edge); max-width: calc(100% - 320px); padding: 5px 10px; border-radius: 8px; background: var(--panel); }
 #buttons { position: absolute; top: var(--edge); right: var(--edge); display: flex; gap: 6px; }
-#controls { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; align-content: start; }
-#controls:has(+ #estop[hidden]) { display: flex; }
+#controls { position: relative; display: flex; gap: 6px; align-items: flex-start; }
+/* Hai cột để trên điện thoại menu không chạm tới cần lái. */
+#menu { position: absolute; top: 48px; right: 0; z-index: 1; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#menu button, #menu select { width: 100%; }
 /* Nằm trên cả lời nhắc xoay ngang: đang lái mà xoay dọc máy thì vẫn dừng khẩn được. */
 #estop { z-index: 2; width: 124px; min-height: 90px; background: var(--red); border-color: var(--red); color: #fff; font-size: 19px; font-weight: bold; }
 
@@ -59,7 +61,6 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 
 /* Dồn chữ xuống đáy để dòng mới nhất luôn nằm dưới cùng, dòng cũ tràn lên trên thì bị che. */
 #bottom { position: relative; flex: 1 1 0; min-height: 0; }
-#full { position: absolute; right: var(--edge); bottom: 8px; }
 #homehint { position: fixed; top: 110px; left: 50%; width: min(420px, 60vw); transform: translateX(-50%); padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
 #log { height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 4px var(--edge);
        border-top: 1px solid var(--line); font: 12px/1.35 monospace; white-space: pre-wrap; }
@@ -84,7 +85,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
   #nocam { top: 95px; transform: none; font-size: 15px; }
   #gauges figure { width: 96px; padding: 2px; }
   #thr { height: calc(100% - 2 * var(--edge)); }
-  #status { left: 120px; max-width: calc(100% - 560px); }
+  #status { left: 120px; max-width: calc(100% - 430px); }
 }
 @media (max-width: 760px) {
   button, select { padding: 0 8px; font-size: 14px; }
@@ -95,9 +96,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
   #speed b { font-size: 36px; }
   #gauges figure { width: 72px; font-size: 12px; padding: 2px; }
   #estop { width: 100px; font-size: 17px; }
-  #status { max-width: calc(100% - 372px); font-size: 14px; }
+  #status { max-width: calc(100% - 284px); font-size: 14px; }
 }
-@media (max-height: 420px) and (max-width: 760px) { #status { max-width: calc(100% - 482px); } }
+@media (max-height: 420px) and (max-width: 760px) { #status { max-width: calc(100% - 392px); } }
 @media (max-height: 330px) { #gauges figure { width: 78px; font-size: 12px; } }
 @media (min-height: 600px) {
   #gauges figure { width: 140px; font-size: 15px; }

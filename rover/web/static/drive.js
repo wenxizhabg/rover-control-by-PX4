@@ -62,7 +62,7 @@ function connect() {
       else joined = null;
       return;
     }
-    if (m.type === 'lobby') { state = null; drawLobby(m.vehicles); return; }
+    if (m.type === 'lobby') { state = null; showMenu(false); drawLobby(m.vehicles); return; }
     if (m.type === 'echo') {
       lastRtt = performance.now() - m.t; rtts.push(lastRtt); if (rtts.length > 200) rtts.shift();
       return;
@@ -124,6 +124,7 @@ function draw() {
   const s = state;
   for (const l of [thr, str]) l.el.classList.toggle('off', !(s && s.role === 'driver' && s.can_drive));
   if (!s) {
+    showMenu(false);
     show('link', 'MẤT KẾT NỐI MÁY CHỦ', true); show('lock', ''); show('who', '');
     drawMotion(null, null, null, null); $('info').textContent = ''; return;
   }
@@ -131,14 +132,13 @@ function draw() {
   show('link', LINK[s.link], s.link === 'LOST');
   show('lock', s.emergency ? 'DỪNG KHẨN' : s.armed ? 'ĐÃ MỞ KHÓA' : 'KHÓA', s.emergency);
   show('who', s.role === 'driver' ? 'bạn đang lái' : s.stopping ? 'đang dừng xe…' : s.role === 'free' ? 'chưa ai lái' : `${s.driver} đang lái, bạn đang xem`);
-  for (const id of ['arm', 'disarm', 'brake', 'estop', 'fps', 'keys']) $(id).hidden = s.role !== 'driver';
+  for (const id of ['thr', 'str', 'unlock', 'release', 'brake', 'estop', 'fps', 'keys']) $(id).hidden = s.role !== 'driver';
   if (keyMode) { thr.set(s.throttle); str.set(s.steer); }   // cần trên màn hình chạy theo phím
   if (s.camera_fps === null) $('fps').hidden = true;   // xe không có camera
   if (document.activeElement !== $('fps')) $('fps').value = s.camera_fps;
-  $('take').hidden = s.role === 'viewer';
-  $('take').textContent = s.role === 'driver' ? 'Nhả lái' : 'Lái';
-  $('take').classList.toggle('next', s.role === 'free');          // tô màu nút cần bấm tiếp theo
-  $('arm').classList.toggle('next', s.role === 'driver' && !s.can_drive);
+  $('take').hidden = s.role !== 'free';
+  $('unlock').textContent = unlocked(s) ? 'Khóa' : 'Mở khóa';
+  $('unlock').classList.toggle('next', !s.can_drive);   // tô màu nút cần bấm tiếp theo
   drawMotion(s.speed, s.roll, s.pitch, s.heading);
   $('info').textContent = `xe nhận: ga ${s.throttle.toFixed(2)}  lái ${s.steer.toFixed(2)}`;
   if (s.role === 'driver' && !s.can_drive) $('info').textContent = 'Bấm "Mở khóa" để kéo được cần';
@@ -176,11 +176,18 @@ function openCamera(id) {
   ws.onclose = () => { if (cam === ws) { cam = null; setTimeout(() => { if (camFor === id && !cam) openCamera(id); }, 1000); } };
 }
 setInterval(syncCamera, 250);
-$('fps').onchange = () => { send({ type: 'camera_fps', fps: Number($('fps').value) }); $('fps').blur(); };
+$('fps').onchange = () => { send({ type: 'camera_fps', fps: Number($('fps').value) }); $('fps').blur(); showMenu(false); };
 
-$('take').onclick = () => { resetLevers(); send({ type: isDriver() ? 'release' : 'take' }); };
-$('arm').onclick = () => send({ type: 'arm' });
-$('disarm').onclick = () => send({ type: 'disarm' });
+$('take').onclick = () => { resetLevers(); send({ type: 'take' }); };
+$('release').onclick = () => { resetLevers(); send({ type: 'release' }); };
+// Theo trạng thái xe báo về chứ không theo lần bấm: lệnh có thể bị xe từ chối hoặc tới trễ cả giây.
+const unlocked = s => s.armed === true && !s.emergency;
+$('unlock').onclick = () => { if (state) send({ type: unlocked(state) ? 'disarm' : 'arm' }); };
+
+function showMenu(open) { $('menu').hidden = !open; $('more').setAttribute('aria-expanded', open); }
+$('more').onclick = () => showMenu($('menu').hidden);
+$('menu').addEventListener('click', e => { if (e.target.closest('button')) showMenu(false); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #more')) showMenu(false); });
 // Phanh: ga về 0 ngay (xe đứng lại sau khoảng nửa giây), vẫn giữ tay lái để phanh được trong lúc rẽ.
 $('brake').onpointerdown = () => { thr.reset(); held.clear(); keyMode = false; sendDrive(); };
 $('exit').onclick = () => { resetLevers(); joined = null; send({ type: 'exit' }); };
