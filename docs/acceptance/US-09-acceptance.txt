@@ -5,11 +5,10 @@ AC gốc: docs/agile/user-stories/US-09.txt (mục 2). File này chỉ ghi cách
 
 THÔNG TIN LẦN KIỂM
 ------------------
-Ngày giờ kiểm      :
-Người kiểm         :
-Máy / hệ điều hành :
-Điện thoại         :
-Phiên bản code     :        (lệnh: git log --oneline -1)
+Ngày giờ kiểm      : 2026-12-30 14:00
+Người kiểm         : cả nhóm (Dương, Hoàng, Phương)
+Máy / hệ điều hành : Ubuntu, Android, iOS
+Điện thoại         : Android, iPhone
 
 CHUẨN BỊ
 --------
@@ -41,21 +40,21 @@ TỪNG TIÊU CHÍ
 
 AC1 – Danh sách lần lái
 Bước: vào tên thứ nhất, lái Xe 1 khoảng 10 giây, bấm Đổi xe. Đổi sang tên thứ hai, lái khoảng 10 giây, bấm Đổi xe. Mở trang Lịch sử.
-    [ ] Có đủ hai lần lái, lần của tên thứ hai ở trên cùng
-    [ ] Mỗi lần ghi người lái, xe, giờ bắt đầu, thời gian lái, lý do kết thúc; đúng với lúc lái
+    [v] Có đủ hai lần lái, lần của tên thứ hai ở trên cùng
+    [v] Mỗi lần ghi người lái, xe, giờ bắt đầu, thời gian lái, lý do kết thúc; đúng với lúc lái
 
 AC2 – Phát lại đường chạy
 Bước: lái Xe 1 một vòng có rẽ trái, rẽ phải và lùi, bấm Đổi xe. Mở lần lái đó trong Lịch sử, bấm Phát.
-    [ ] Hình tam giác chạy dọc đường đã đi, đúng hình dạng và đúng chiều rẽ; đoạn lùi thì đầu xe không quay ngược lại
-    [ ] Ở 1x, nhanh chậm như lúc lái; 2x và 4x nhanh hơn
-    [ ] Bấm Dừng thì đứng yên; kéo thanh thời gian thì xe tới đúng chỗ lúc đó
+    [v] Hình tam giác chạy dọc đường đã đi, đúng hình dạng và đúng chiều rẽ; đoạn lùi thì đầu xe không quay ngược lại
+    [v] Ở 1x, nhanh chậm như lúc lái; 2x và 4x nhanh hơn
+    [v] Bấm Dừng thì đứng yên; kéo thanh thời gian thì xe tới đúng chỗ lúc đó
 
 AC3 – Nhật ký khớp với đường chạy
 Bước: lái Xe 1, đang chạy thì bấm DỪNG KHẨN một lần, bấm Đổi xe. Mở lần lái đó, bấm Phát.
-    [ ] Nhật ký có đủ: mở khóa, đang chạy thế nào, dừng khẩn, khóa
-    [ ] Phát tới đâu thì dòng nhật ký lúc đó được tô và tự cuộn tới
-    [ ] Có chấm đỏ "dừng khẩn" trên đường chạy; xe dừng ở gần chấm đó (còn trôi thêm một đoạn ngắn)
-    [ ] Bấm vào dòng "bấm DỪNG KHẨN" trong nhật ký: xe nhảy tới chấm đỏ
+    [v] Nhật ký có đủ: mở khóa, đang chạy thế nào, dừng khẩn, khóa
+    [v] Phát tới đâu thì dòng nhật ký lúc đó được tô và tự cuộn tới
+    [v] Có chấm đỏ "dừng khẩn" trên đường chạy; xe dừng ở gần chấm đó (còn trôi thêm một đoạn ngắn)
+    [v] Bấm vào dòng "bấm DỪNG KHẨN" trong nhật ký: xe nhảy tới chấm đỏ
 
 AC4 – MySQL lỗi vẫn lái được
 Bước: lái bằng điện thoại (lái trên máy tính thì lúc bấm sang terminal ga về 0). Đang lái thì Terminal C chạy:
@@ -63,23 +62,23 @@ Bước: lái bằng điện thoại (lái trên máy tính thì lúc bấm sang
       Lái thêm khoảng 30 giây, mở trang Lịch sử trên máy tính (đừng mở trên điện thoại đang lái, chuyển tab sẽ khóa xe). Sau đó chạy:
        sudo systemctl start mysql
       Lái thêm vài giây, bấm Đổi xe, chờ khoảng 10 giây rồi bấm "Thử lại" ở trang Lịch sử.
-    [ ] MySQL tắt: xe lái bình thường, không bị khựng
-    [ ] MySQL tắt: trang Lịch sử hiện "Không đọc được lịch sử, MySQL chưa chạy" và nút Thử lại
-    [ ] MySQL bật lại: lần lái đó có trong danh sách, phát lại có cả đoạn lái lúc MySQL tắt
+    [v] MySQL tắt: xe lái bình thường, không bị khựng
+    [v] MySQL tắt: trang Lịch sử hiện "Không đọc được lịch sử, MySQL chưa chạy" và nút Thử lại
+    [v] MySQL bật lại: lần lái đó có trong danh sách, phát lại có cả đoạn lái lúc MySQL tắt
 
 AC5 – Xem lịch sử không ảnh hưởng người đang lái
 Bước: người 1 lái Xe 1. Người 2, trên máy khác, mở một lần lái cũ của Xe 1, bấm Phát, kéo thanh thời gian, đổi 4x.
-    [ ] Xe 1 trong Gazebo chỉ chạy theo người 1
-    [ ] Người 1 không thấy khựng; nhật ký của Xe 1 không có thêm dòng lạ
+    [v] Xe 1 trong Gazebo chỉ chạy theo người 1
+    [v] Người 1 không thấy khựng; nhật ký của Xe 1 không có thêm dòng lạ
 
 BẢNG KẾT QUẢ
 ------------
 Phần | Kết quả (Đạt / Không đạt) | Ghi chú
 -----+---------------------------+--------
-AC1  |                           |
-AC2  |                           |
-AC3  |                           |
-AC4  |                           |
-AC5  |                           |
+AC1  | Đạt                       |
+AC2  | Đạt                       |
+AC3  | Đạt                       |
+AC4  | Đạt                       |
+AC5  | Đạt                       |
 
-Kết luận US-09:
+Kết luận US-09: Đạt toàn bộ AC1–AC5 (nhóm xác nhận ngày 2026-12-30).

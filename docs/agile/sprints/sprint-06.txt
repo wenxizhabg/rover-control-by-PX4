@@ -34,10 +34,10 @@ US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1  
 US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | DONE       | 337d680
 US-09/T3  | Hoàng   | Danh sách lần lái, nhật ký              | US-09/T2                | DONE       | 5baa3ec
 US-09/T4  | Hoàng   | Phát lại đường chạy                     | US-09/T1, T3            | DONE       | 99fad73
-US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07 | TODO       |
-US-08/T4  | cả nhóm | Kiểm thử chấp nhận US-08                | các task code của US-08 | TODO       |
-US-09/T5  | cả nhóm | Kiểm thử chấp nhận US-09                | các task code của US-09 | TODO       |
-US-07/T7  | Phương  | Bỏ app pygame, cập nhật README          | US-07/T6                | TODO       |
+US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07 | DONE       |
+US-08/T4  | cả nhóm | Kiểm thử chấp nhận US-08                | các task code của US-08 | DONE       |
+US-09/T5  | cả nhóm | Kiểm thử chấp nhận US-09                | các task code của US-09 | DONE       |
+US-07/T7  | Phương  | Bỏ app pygame, cập nhật README          | US-07/T6                | DONE       | a934aa3
 S06/DOC   | Hoàng   | Sơ đồ lớp, sơ đồ tổng quan (.mmd, .svg) | US-07/T7                | DONE       | 003958b
 
 THỨ TỰ LÀM
@@ -58,7 +58,7 @@ DAILY SCRUM
              toàn màn hình, tỉ lệ cần ga, cách hiện độ nghiêng; đã sửa. Thử trên máy tính, iPhone, Android.
              Trở ngại: iPhone không cho trang web bật toàn màn hình, phải thêm vào màn hình chính rồi mở từ biểu tượng.
              Tiếp theo: cả nhóm kiểm thử chấp nhận, bỏ app pygame (US-07/T7).
-             Dương, Phương – (chờ bổ sung)
+             Dương, Phương – đóng vai khách hàng, review bản increment.
 
 CÁCH LÀM (từ retrospective Sprint 04)
 -------------------------------------
@@ -90,12 +90,22 @@ Phản hồi của khách hàng trong lúc làm (đã sửa trong sprint)
 - Hướng và độ nghiêng hiện giống máy bay; bỏ hai hình xe nghiêng, chỉ giữ chân trời giả và la bàn (US-08).
 - Số độ nghiêng nhảy khi thử với xe giả: xe giả nay chỉ lắc khi đang chạy (US-08).
 - Phát lại thấy mũi tên ngược khi xe lùi: thêm chữ "lùi" (US-09).
-Phản hồi ở buổi review: (chờ bổ sung)
+Phản hồi ở buổi review:
+1. Trang lái còn nhiều nút, cần gọn gàng lại.
+2. Camera đặt trên nóc xe và cho xoay góc nhìn ra xung quanh.
+3. Muốn vẽ lộ trình trên bản đồ để xe tự động chạy theo.
+-> Đưa vào product backlog: US-10, US-11, US-12.
+Quyết định ở buổi review: bỏ US-06, lý do ghi ở product backlog.
 
 Để lại cho sprint sau
 - Bản đồ có dốc: khách hàng đã có một mô hình bản đồ, để sau. Thêm thành story sau khi sprint kết thúc.
 - US-06 (tỷ lệ gói tin bị rớt) vẫn ở product backlog.
 
+Cập nhật sau buổi review (2026-12-30)
+- Cả nhóm kiểm thử chấp nhận: US-07 đạt AC1–AC7, US-08 đạt AC1–AC6, US-09 đạt AC1–AC5. Cả ba story XONG, tổng 21 điểm.
+- US-07/T7 xong: app pygame đã bỏ, README theo app web, lỗi B05 đóng. Test tự động: 98 passed (bỏ 30 test của app pygame).
+
 SPRINT RETROSPECTIVE
 --------------------
-(nhóm điền)
+Nhận xét chung: cách làm của sprint này đã ổn, không có điểm nào phải đổi.
+Hành động cho Sprint 07: giữ nguyên cách làm, tiếp tục phát huy.

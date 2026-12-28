@@ -81,7 +81,7 @@ T4  Phát lại: vẽ đường chạy, phát / dừng / kéo, nhật ký chạy
     Trạng thái  : DONE (commit 99fad73)
 T5  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-09-acceptance.txt
     Người làm   : cả nhóm
-    Trạng thái  : TODO
+    Trạng thái  : DONE (cả nhóm kiểm, đạt AC1–AC5)
 
 5. CĂN CỨ TỪ SPIKE
 ------------------

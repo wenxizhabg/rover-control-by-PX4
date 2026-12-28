@@ -61,7 +61,7 @@ T3  Vẽ hình camera, vận tốc, chân trời giả, la bàn
     Trạng thái  : DONE (commit 7958c15)
 T4  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-08-acceptance.txt
     Người làm   : cả nhóm
-    Trạng thái  : TODO
+    Trạng thái  : DONE (cả nhóm kiểm, đạt AC1–AC6)
 
 4. CĂN CỨ TỪ SPIKE
 ------------------

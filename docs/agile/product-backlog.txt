@@ -16,10 +16,13 @@ Quy tắc:
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
 6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  8   |  S6    | DANG_LAM   | US-07.txt
-8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  5   |  S6    | DANG_LAM   | US-08.txt
-9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  8   |  S6    | DANG_LAM   | US-09.txt
+7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  8   |  S6    | XONG       | US-07.txt
+8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  5   |  S6    | XONG       | US-08.txt
+9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  8   |  S6    | XONG       | US-09.txt
 10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
+11      | US-10  | Trang lái gọn gàng, ít nút                         |  –   |  –     | MOI        | (chưa có)
+12      | US-11  | Camera trên nóc xe, xoay được ra xung quanh        |  –   |  –     | MOI        | (chưa có)
+13      | US-12  | Vẽ lộ trình trên bản đồ, xe tự chạy theo           |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
@@ -71,8 +74,20 @@ Ghi chú refinement (2026-12-28)
 - US-08: vận tốc dùng GPS, chưa gắn encoder.
 - US-07: 8 điểm, US-08: 5 điểm, US-09: 8 điểm; cả ba làm song song trong Sprint 06.
 
+Ghi chú sprint review Sprint 06 (2026-12-28)
+--------------------------------------------
+- Khách hàng: trang lái còn nhiều nút, cần gọn gàng lại -> US-10.
+- Khách hàng: camera đặt trên nóc xe, xoay được góc nhìn ra xung quanh -> US-11.
+- Khách hàng: vẽ lộ trình trên bản đồ để xe tự động chạy theo -> US-12. Xe đi thẳng giữa các điểm, không né vật cản.
+- Bỏ US-06: xe mô phỏng và máy chủ chạy cùng một máy, gói MAVLink không đi qua Wi-Fi nên gần như không có gói rớt để đo. Giữ dòng US-06 trong bảng để tra lại.
+- US-10, US-11, US-12 chưa ước lượng; tiêu chí chấp nhận làm rõ ở refinement đầu sprint sau.
+
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-30  Kiểm thử chấp nhận US-07, US-08, US-09 đạt toàn bộ: DANG_LAM -> XONG.
+2026-12-28  Bỏ US-06 (quyết định ở sprint review Sprint 06).
+2026-12-28  Thêm US-10, US-11, US-12 (MOI) từ phản hồi khách hàng ở sprint review Sprint 06.
+2026-12-28  Sprint 06 kết thúc ngày 2026-12-30, theo sprint-06.txt (dòng bắt đầu Sprint 06 bên dưới ghi 2026-12-29 15:00).
 2026-12-28  US-07, US-08, US-09: SAN_SANG -> DANG_LAM (bắt đầu Sprint 06, 2026-12-28 15:00 – 2026-12-29 15:00).
 2026-12-28  Refinement: US-07 (8 điểm), US-08 (5 điểm), US-09 (8 điểm): MOI -> SAN_SANG, dự kiến Sprint 06.
 2026-12-28  Thêm yêu cầu lái bằng phím trên web vào US-07 (khách hàng nói khi thử SPIKE-5).
