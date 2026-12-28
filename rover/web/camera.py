@@ -1,43 +1,37 @@
-"""Đưa hình camera của xe lên trang web. Tách hẳn khỏi đường lái: hình đi bằng WebSocket riêng, hỏng thì vẫn lái được.
+"""Gửi hình camera của xe ra trang web. Tách hẳn khỏi đường lái: hình đi bằng WebSocket riêng, nguồn hình hỏng thì vẫn lái được.
 
 Không để hình bị trễ dồn: mỗi trang chỉ nhận hình tiếp theo sau khi báo đã hiện xong hình trước. Mạng chậm thì trang nhận
-ít hình hơn, nhưng hình nào cũng là hình mới nhất. Không ai xem thì tắt hẳn, Gazebo cũng không vẽ nữa.
+ít hình hơn, nhưng hình nào cũng là hình mới nhất. Không ai xem thì tắt hẳn nguồn hình.
 """
 
 import asyncio
-import pathlib
 import statistics
-import struct
 import time
 
 from aiohttp import WSMsgType, web
 
-READER = pathlib .Path (__file__) .resolve () .parents [1] / "drivers" / "gazebo_camera_reader.py"
-FPS_CHOICES = (5, 10, 15, 30)
-HEADER = struct .Struct ("<Id")
+from rover .hal import CameraSource
 
 
 class VehicleCamera:
-    """Camera của một xe."""
+    """Camera của một xe: các trang đang xem và nguồn hình chung của chúng."""
 
-    def __init__ (self, name: str, topic: str, fps: int = 15) -> None:
+    def __init__ (self, name: str, source: CameraSource) -> None:
         self .name = name
-        self .fps = fps
-        self ._topic = topic
+        self ._source = source
         self ._viewers = 0
-        self ._process = None
-        self ._task: asyncio .Task | None = None
-        self ._frame: tuple [float, bytes] | None = None
-        self ._fresh = asyncio .Condition ()
+
+    @property
+    def fps (self) -> int:
+        return self ._source .fps
 
     def set_fps (self, fps) -> bool:
-        """Đổi số hình / giây ngay trong Gazebo. Trả False nếu không phải mức cho phép."""
-        if fps not in FPS_CHOICES:
+        """Đổi số hình / giây. Trả False nếu không đổi được."""
+        try:
+            return self ._source .set_fps (fps)
+        except Exception as error:  # tin này đi chung đường với lệnh lái, nên lỗi của camera không được lọt ra
+            self ._complain (error)
             return False
-        self .fps = fps
-        if self ._process is not None and self ._process .returncode is None:
-            self ._process .stdin .write (f"{fps}\n" .encode ())
-        return True
 
     async def serve (self, request: web .Request) -> web .WebSocketResponse:
         """Phục vụ một trang đang xem, tới khi trang đóng."""
@@ -45,24 +39,26 @@ class VehicleCamera:
         await ws .prepare (request)
         delays: list [float] = []
         self ._viewers += 1
-        if self ._task is None:
-            self ._task = asyncio .create_task (self ._read ())
         try:
+            if self ._viewers == 1:
+                await self ._source .start ()
             shown = 0.0
             while not ws .closed:
-                async with self ._fresh:
-                    # Chờ từng quãng ngắn để biết trang đã đóng, kể cả khi camera không ra hình.
-                    try:
-                        await asyncio .wait_for (self ._fresh .wait_for (lambda: self ._frame is not None and self ._frame [0] > shown), 1.0)
-                    except asyncio .TimeoutError:
-                        continue
-                    shown, jpeg = self ._frame
+                # Chờ từng quãng ngắn để biết trang đã đóng, kể cả khi camera không ra hình.
+                try:
+                    shown, jpeg = await asyncio .wait_for (self ._source .next_frame (shown), 1.0)
+                except asyncio .TimeoutError:
+                    await asyncio .sleep (0.05)  # nguồn hình báo lỗi này ngay lập tức thì cũng không chiếm hết vòng lặp
+                    continue
                 await ws .send_bytes (jpeg)
                 if (await ws .receive (timeout = 5.0)) .type != WSMsgType .TEXT:
                     break
                 delays .append ((time .monotonic () - shown) * 1000)
-        except (ConnectionError, asyncio .TimeoutError, RuntimeError):
-            pass
+        except (ConnectionError, asyncio .TimeoutError):
+            pass  # trang đóng hoặc không trả lời
+        except Exception as error:
+            if not ws .closed:
+                self ._complain (error)
         finally:
             self ._viewers -= 1
             if self ._viewers == 0:
@@ -76,30 +72,10 @@ class VehicleCamera:
         return ws
 
     async def stop (self) -> None:
-        task, self ._task = self ._task, None
-        if task is not None:
-            task .cancel ()
-            await asyncio .gather (task, return_exceptions = True)
+        try:
+            await self ._source .stop ()
+        except Exception as error:
+            self ._complain (error)
 
-    async def _read (self) -> None:
-        """Chạy gazebo_camera_reader.py và giữ hình mới nhất. Chương trình đó chết thì 2 giây sau bật lại."""
-        while True:
-            process = None
-            try:
-                process = await asyncio .create_subprocess_exec (
-                    "/usr/bin/python3", str (READER), self ._topic, str (self .fps), stdin = asyncio .subprocess .PIPE, stdout = asyncio .subprocess .PIPE
-                )
-                self ._process = process
-                while True:
-                    size, at = HEADER .unpack (await process .stdout .readexactly (HEADER .size))
-                    frame = (at, await process .stdout .readexactly (size))
-                    async with self ._fresh:
-                        self ._frame = frame
-                        self ._fresh .notify_all ()
-            except (OSError, asyncio .IncompleteReadError):
-                print (f"[camera] {self .name}: không đọc được hình, thử lại sau 2 giây", flush = True)
-            finally:
-                self ._process = self ._frame = None
-                if process is not None and process .returncode is None:
-                    process .kill ()
-            await asyncio .sleep (2.0)
+    def _complain (self, error: Exception) -> None:
+        print (f"[camera] {self .name}: lỗi, vẫn lái được: {error}", flush = True)

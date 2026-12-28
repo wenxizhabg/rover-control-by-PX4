@@ -1,4 +1,4 @@
-"""Đọc hình camera từ Gazebo, nén JPEG rồi ghi ra stdout. Do rover/web/camera.py bật, chạy bằng Python của hệ thống vì thư viện
+"""Đọc hình camera từ Gazebo, nén JPEG rồi ghi ra stdout. Do gazebo_camera.py bật, chạy bằng Python của hệ thống vì thư viện
 gz.transport được cài theo Gazebo, không có trong venv.
 
     /usr/bin/python3 rover/drivers/gazebo_camera_reader.py <chủ đề> <fps>

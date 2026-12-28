@@ -59,7 +59,7 @@ class DriveHistory (Protocol):
 
 
 class CameraSource (Protocol):
-    """Nguồn hình của một xe. Thẻ US-08/T1 viết hiện thực thật cho camera Gazebo."""
+    """Nguồn hình của một xe. Hiện thực thật: GazeboCamera (drivers/gazebo_camera.py)."""
 
     fps: int  # số hình / giây đang chọn
 

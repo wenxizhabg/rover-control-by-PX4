@@ -21,6 +21,7 @@ from aiohttp import web
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .core .vehicle_model import VehicleModel
 from rover .drivers .demo_link import DemoVehicleLink
+from rover .drivers .gazebo_camera import GazeboCamera
 from rover .drivers .mavlink_gps import WebVehicleLink
 from rover .drivers .mysql_history import HistoryWriter, VehicleHistory, settings
 from rover .drivers .mysql_reader import HistoryReader
@@ -131,7 +132,7 @@ def main () -> int:
         else:
             udp = FIRST_UDP_PORT + args .first + i
             link = WebVehicleLink (f"udpin:127.0.0.1:{udp}")
-            cameras .append (VehicleCamera (title, f"/camera/{args .first + i}"))
+            cameras .append (VehicleCamera (title, GazeboCamera (title, f"/camera/{args .first + i}")))
             print (f"{title}: {name}, UDP {udp}", flush = True)
         models .append (VehicleModel (title, link, PROFILES [name], history))
     print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{args .port}", flush = True)
