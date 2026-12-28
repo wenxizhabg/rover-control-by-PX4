@@ -38,3 +38,21 @@ PHÁT SINH TRONG SPRINT (bàn ở sprint review)
 SAU KHI XONG SPIKE
 ------------------
 Làm rõ và ước lượng US-07, US-08, US-09, chia task cho cả ba người.
+
+SPRINT REVIEW
+-------------
+Kết quả: cả 5 spike đạt. Chi tiết: docs/agile/spikes/
+Phản hồi của khách hàng khi thử từng spike (đã ghi trong file spike):
+- SPIKE-3: nhật ký chung chung; xe đứng yên mà tốc độ nhảy. Đã sửa trong sprint, thử lại ổn.
+- SPIKE-5: muốn lái bằng phím trên web nữa -> US-07.
+Đã chốt các ý phát sinh:
+- Encoder: chưa gắn, dùng GPS (US-08).
+- B05: không sửa trên pygame, vì sẽ bỏ pygame sau khi US-07 đạt.
+- Bản đồ có dốc: làm sau cùng, PO tự tìm bản đồ khác.
+Phản hồi khác ở buổi review: (nhóm điền)
+
+SPRINT RETROSPECTIVE
+--------------------
+Điều làm tốt: (nhóm điền)
+Điều chưa tốt: (nhóm điền)
+Hành động cho Sprint 06: (nhóm điền)
