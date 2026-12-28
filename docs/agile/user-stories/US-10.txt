@@ -43,7 +43,7 @@ T1  Gộp nút Mở khóa / Khóa, đưa các nút còn lại vào menu (rover/w
     Trạng thái  : DONE (45e8a25)
 T2  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-10-acceptance.txt; kiểm lại US-07 AC2–AC5 vì có đổi nút
     Người làm   : cả nhóm
-    Trạng thái  : TODO
+    Trạng thái  : DONE (2026-12-29, Hoàng xác nhận; cần bổ sung thiết bị đã thử trong phiếu)
 
 4. CĂN CỨ
 ---------

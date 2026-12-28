@@ -1,0 +1,88 @@
+KIỂM THỬ CHẤP NHẬN – US-10: Trang lái gọn gàng, ít nút
+======================================================
+AC gốc: docs/agile/user-stories/US-10.txt (mục 2). File này chỉ ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt (ghi lý do vào bảng kết quả và docs/agile/bug-log.txt).
+Không ghi Đạt khi chưa chạy thử thật.
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      : 2026-12-29
+Người kiểm         : Hoàng (cần bổ sung nếu có thành viên khác)
+Máy / hệ điều hành : [điền máy / HĐH đã thử]
+Điện thoại         : [điền Android / iPhone đã thử]
+Phiên bản code     : 3f7a0f6
+
+CHUẨN BỊ
+--------
+1. Thử nhanh bằng xe giả (Terminal B, không cần Gazebo):
+       source venv/bin/activate
+       python -m rover.web.server --demo --no-db
+2. Test tự động (Terminal B):
+       source venv/bin/activate
+       pytest
+   Kết quả cần thấy: toàn bộ "passed", không có "failed".
+3. Thử với mô phỏng thật (khi kiểm lại US-07 AC2–AC5):
+   - Dọn mô phỏng cũ (Terminal A):
+         pkill -9 -f "gz sim"; pkill -9 -f px4
+   - Bật mô phỏng (Terminal A), chờ dòng "Ctrl+C để tắt tất cả.":
+         MAP=rover sim/sim.sh
+   - Bật máy chủ (Terminal B):
+         python -m rover.web.server ackermann ackermann --no-db
+4. Máy tính mở http://localhost:8000. Điện thoại chung Wi-Fi mở http://<IP máy>:8000, cầm ngang.
+5. Tải lại trang nếu còn mở bản cũ.
+
+TỪNG TIÊU CHÍ
+-------------
+
+AC1 – Ít nút khi lái
+Bước: bấm Lái trên máy tính và trên điện thoại cầm ngang.
+    [v] Máy tính: ngoài hai cần chỉ còn PHANH, DỪNG KHẨN, nút Mở khóa / Khóa và nút Menu
+    [v] Điện thoại cầm ngang: ngoài hai cần chỉ còn PHANH, DỪNG KHẨN, nút Mở khóa / Khóa và nút Menu
+    [v] Không nút nào đè lên nhau hoặc che mất thanh trạng thái / cần lái
+
+AC2 – Một nút Mở khóa / Khóa
+Bước: bấm nút Mở khóa khi xe đang khóa, rồi bấm lại khi xe đã mở khóa; sau đó bấm DỪNG KHẨN rồi xem nút.
+    [v] Xe đang khóa: nút ghi "Mở khóa"; bấm xong và xe xác nhận mở khóa thì nút đổi thành "Khóa"
+    [v] Xe đang mở khóa: bấm "Khóa" và xe xác nhận khóa thì nút đổi lại thành "Mở khóa"
+    [v] Bấm DỪNG KHẨN: nút ghi "Mở khóa" (không giữ chữ "Khóa")
+    [v] Chữ trên nút đổi theo trạng thái xe báo về, không đổi trước khi xe xác nhận
+
+AC3 – Menu
+Bước: mở Menu, dùng lần lượt từng mục; mở lại rồi bấm ra ngoài menu.
+    [v] Nhả lái: xe khóa, dừng rồi nhả quyền lái như trước; menu tự đóng
+    [v] Đổi xe: quay về màn hình chọn xe như trước; menu tự đóng
+    [v] Số hình mỗi giây: chọn được 5, 10, 15, 30 hình/s (xe --demo không có camera thì mục này bị ẩn); menu tự đóng
+    [v] Toàn màn hình: máy tính/Android bật và thoát toàn màn hình được; iPhone hiện hướng dẫn thêm vào màn hình chính; menu tự đóng
+    [v] Bấm ra ngoài menu: menu đóng lại
+
+AC4 – Menu không ảnh hưởng việc lái
+Bước: mở khóa, cho xe chạy ga khoảng 30%, mở rồi đóng Menu. Sau đó mở Menu rồi bấm DỪNG KHẨN.
+    [v] Mở rồi đóng Menu: xe chạy tiếp, không bị khóa
+    [v] Khi Menu đang mở: vẫn thấy rõ và bấm được PHANH ngay
+    [v] Khi Menu đang mở: vẫn thấy rõ và bấm được DỪNG KHẨN ngay, xe dừng và khóa
+
+AC5 – Người xem
+Bước: mở trang thứ hai (tên khác) vào xem xe đang có người lái; sau đó người lái bấm Menu -> Nhả lái.
+    [v] Lúc xem: không có hai cần, không có Mở khóa / Khóa, không có PHANH, không có DỪNG KHẨN
+    [v] Lúc xem: Menu chỉ có Đổi xe và Toàn màn hình (không có Nhả lái, không có chọn số hình camera)
+    [v] Khi người lái nhả lái và xe dừng: trang thứ hai hiện nút Lái
+
+KIỂM LẠI HỒI QUY (do có đổi nút, theo US-10/T2)
+-----------------------------------------------
+    [v] US-07 AC2 – Lái bằng cần: tiến, lùi (-0.25), rẽ, PHANH, Khóa/Mở khóa đạt
+    [v] US-07 AC3 – Lái bằng phím (W/A/S/D/Space/X) với bộ gõ tiếng Việt đạt
+    [v] US-07 AC4 – Dừng khẩn: dừng ngay, người xem không dừng khẩn được đạt
+    [v] US-07 AC5 – Mất người lái / mất kết nối: chuyển tab, khóa màn hình, tắt Wi-Fi, blur, tắt mô phỏng đạt
+
+BẢNG KẾT QUẢ
+------------
+Phần      | Kết quả (Đạt / Không đạt) | Ghi chú
+----------+---------------------------+--------
+AC1       | Đạt                       |
+AC2       | Đạt                       |
+AC3       | Đạt                       |
+AC4       | Đạt                       |
+AC5       | Đạt                       |
+Hồi quy   | Đạt                       |
+
+Kết luận US-10: Đạt toàn bộ AC1–AC5 và hồi quy US-07 AC2–AC5 (Hoàng xác nhận ngày 2026-12-29; cần điền thông tin thiết bị đã thử).
