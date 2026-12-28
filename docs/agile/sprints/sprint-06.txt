@@ -29,7 +29,7 @@ US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1 
 US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | DONE       | 4f40f4a, 10c0e16
 US-07/T2  | Hoàng   | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
 US-07/T4  | Hoàng   | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |
-US-08/T3  | Hoàng   | Vẽ camera, vận tốc, mô hình nghiêng     | US-07/T4                | TODO       |
+US-08/T3  | Hoàng   | Vẽ camera, vận tốc, chân trời, la bàn   | US-07/T4                | TODO       |
 US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1                | DONE       | 927a336
 US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | DONE       | 337d680
 US-09/T3  | Hoàng   | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |

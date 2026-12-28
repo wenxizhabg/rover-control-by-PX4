@@ -355,7 +355,8 @@ class VehicleModel:
 
     def snapshot (self) -> dict:
         """Số liệu cho View."""
-        speed, att = self ._shown_speed (), self ._attitude
+        speed = self ._shown_speed ()
+        att = self ._attitude if self ._link_state == LinkState .CONNECTED else None  # mất tín hiệu thì không giữ góc cũ
         return {
             "vehicle": self .name,
             "link": self ._link_state .name,
@@ -370,6 +371,7 @@ class VehicleModel:
             "stopping": self .leaving,
             "roll": None if att is None else round (math .degrees (att .roll), 1),
             "pitch": None if att is None else round (math .degrees (att .pitch), 1),
+            "heading": None if att is None else round (math .degrees (att .yaw)) % 360,  # 0 là Bắc, tăng theo chiều kim đồng hồ
             "log": [f"{clock} {self .name}: {text}" for clock, text in list (self .events) [-6:]],
         }
 

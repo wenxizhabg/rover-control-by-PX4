@@ -1,8 +1,10 @@
 """Test quy tắc an toàn của Model (giả lập, không cần PX4). Chạy: pytest"""
 
+import math
+
 from fakes import FakeVehicleLink
 from rover .core .activity import Activity
-from rover .core .model import GpsSpeed, Heartbeat, LocalPosition, VehicleInfo
+from rover .core .model import Attitude, GpsSpeed, Heartbeat, LocalPosition, VehicleInfo
 from rover .core .vehicle import PROFILES
 from rover .core .vehicle_model import VehicleModel
 
@@ -188,6 +190,20 @@ def test_gps_speed_is_used_and_noise_is_shown_as_zero ():
     link .push (moving (3.0))
     model .tick (1.3)  # mất GPS quá 1 s: quay về số ước lượng
     assert model .snapshot () ["speed"] == 3.0
+
+
+def test_attitude_is_shown_in_degrees_and_hidden_when_the_vehicle_is_lost ():
+    model, link = ready ()
+    link .push (Attitude (math .radians (5), math .radians (-3), math .radians (-90), 0.0))
+    model .tick (0.1)
+    shown = model .snapshot ()
+    assert (shown ["roll"], shown ["pitch"], shown ["heading"]) == (5.0, -3.0, 270)
+    link .push (Attitude (0.0, 0.0, math .radians (-0.2), 0.0))
+    model .tick (0.2)
+    assert model .snapshot () ["heading"] == 0  # không hiện 360
+    model .tick (3.5)
+    shown = model .snapshot ()
+    assert shown ["link"] == "LOST" and shown ["roll"] is shown ["pitch"] is shown ["heading"] is None
 
 
 def test_activity_says_what_the_vehicle_is_doing_once ():

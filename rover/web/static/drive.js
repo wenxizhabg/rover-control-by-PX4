@@ -93,12 +93,39 @@ function drawLobby(vehicles) {
 
 function show(id, text, bad = false) { $(id).textContent = text; $(id).classList.toggle('bad', bad); }
 
+// Góc nằm sát giữa hai số nguyên sẽ làm số nhảy qua lại, nên lệch đủ 0,8 độ so với số đang hiện mới đổi số.
+const shownAngles = {};
+function drawAngle(id, sign, degrees) {
+  if (degrees === null) shownAngles[id] = null;
+  else if (shownAngles[id] == null || Math.abs(degrees - shownAngles[id]) >= 0.8) shownAngles[id] = Math.round(degrees);
+  $(id).textContent = shownAngles[id] === null ? '–' : `${sign} ${shownAngles[id]}°`;
+}
+// Chân trời giả như trên máy bay: xe đứng yên trong hình, đường chân trời xoay và dịch ngược lại. Góc vẽ đúng thật, 1,2 đơn vị vẽ mỗi độ.
+function drawHorizon(roll, pitch) {
+  const shift = 1.2 * Math.max(-30, Math.min(30, pitch ?? 0));
+  $('horizon').querySelector('.card').setAttribute('transform', `rotate(${-(roll ?? 0)}) translate(0 ${shift})`);
+  drawAngle('rolltext', '↔', roll); drawAngle('pitchtext', '↕', pitch);
+  $('horizon').classList.toggle('unknown', roll === null);
+  $('horizon').classList.toggle('steep', Math.max(Math.abs(roll ?? 0), Math.abs(pitch ?? 0)) > 20);
+}
+// La bàn: hướng xe luôn ở trên, mặt chữ xoay ngược lại.
+const POINTS = ['Bắc', 'ĐB', 'Đông', 'ĐN', 'Nam', 'TN', 'Tây', 'TB'];
+function drawCompass(heading) {
+  $('compass').querySelector('.card').setAttribute('transform', `rotate(${-(heading ?? 0)})`);
+  $('compass').querySelector('figcaption').textContent = heading === null ? '–' : `${heading}° ${POINTS[Math.round(heading / 45) % 8]}`;
+  $('compass').classList.toggle('unknown', heading === null);
+}
+function drawMotion(speed, roll, pitch, heading) {
+  drawHorizon(roll, pitch); drawCompass(heading);
+  $('speed').firstElementChild.textContent = speed === null ? '–' : speed.toFixed(1);
+}
+
 function draw() {
   const s = state;
   for (const l of [thr, str]) l.el.classList.toggle('off', !(s && s.role === 'driver' && s.can_drive));
   if (!s) {
     show('link', 'MẤT KẾT NỐI MÁY CHỦ', true); show('lock', ''); show('who', '');
-    $('speed').textContent = '– m/s'; $('info').textContent = ''; return;
+    drawMotion(null, null, null, null); $('info').textContent = ''; return;
   }
   $('vehicle').textContent = s.vehicle;
   show('link', LINK[s.link], s.link === 'LOST');
@@ -106,13 +133,14 @@ function draw() {
   show('who', s.role === 'driver' ? 'bạn đang lái' : s.stopping ? 'đang dừng xe…' : s.role === 'free' ? 'chưa ai lái' : `${s.driver} đang lái, bạn đang xem`);
   for (const id of ['arm', 'disarm', 'zero', 'estop', 'fps', 'keys']) $(id).hidden = s.role !== 'driver';
   if (keyMode) { thr.set(s.throttle); str.set(s.steer); }   // cần trên màn hình chạy theo phím
+  if (s.camera_fps === null) $('fps').hidden = true;   // xe không có camera
   if (document.activeElement !== $('fps')) $('fps').value = s.camera_fps;
   $('take').hidden = s.role === 'viewer';
   $('take').textContent = s.role === 'driver' ? 'Nhả lái' : 'Lái';
   $('take').classList.toggle('next', s.role === 'free');          // tô màu nút cần bấm tiếp theo
   $('arm').classList.toggle('next', s.role === 'driver' && !s.can_drive);
-  $('speed').textContent = s.speed === null ? '– m/s' : `${s.speed.toFixed(2)} m/s`;
-  $('info').textContent = `xe nhận: ga ${s.throttle.toFixed(2)}  lái ${s.steer.toFixed(2)} | ngang ${s.roll ?? '–'}° dọc ${s.pitch ?? '–'}°`;
+  drawMotion(s.speed, s.roll, s.pitch, s.heading);
+  $('info').textContent = `xe nhận: ga ${s.throttle.toFixed(2)}  lái ${s.steer.toFixed(2)}`;
   if (s.role === 'driver' && !s.can_drive) $('info').textContent = 'Bấm "Mở khóa" để kéo được cần';
   $('log').textContent = s.log.join('\n');
   $('lat').textContent = 'trễ: đang đo…';
@@ -134,7 +162,8 @@ function syncCamera() {
   const now = performance.now();
   camTimes = camTimes.filter(t => now - t < 2000);
   $('cam').hidden = !camTimes.length;    // hình đứng quá 2 giây thì ẩn, để không lái theo hình cũ
-  $('camtext').textContent = want === null ? '' : camTimes.length ? `camera ${(camTimes.length / 2).toFixed(0)} hình/s` : 'không có hình camera';
+  $('camtext').textContent = camTimes.length ? `camera ${(camTimes.length / 2).toFixed(0)} hình/s` : '';
+  $('nocam').hidden = want === null || camTimes.length > 0;
 }
 function openCamera(id) {
   const ws = cam = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/camera?vehicle=${id}`);
@@ -161,13 +190,16 @@ $('estop').onpointerdown = estop;
 // Dùng event.code vì bộ gõ tiếng Việt đổi chữ W thành ư. Nút vừa bấm phải bỏ tiêu điểm, nếu không Space sẽ bấm lại nút đó.
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
 
-// Điện thoại: ẩn thanh địa chỉ. Trình duyệt chỉ cho làm việc này ngay sau một lần chạm, nên bám theo các nút; máy nào không hỗ trợ thì vẫn dùng như thường.
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'), root = document.documentElement;
-  if (!b || b.id === 'estop' || !matchMedia('(pointer: coarse)').matches) return;   // đang dừng khẩn thì không làm trang nhảy
-  if (b.id === 'exit') { if (document.fullscreenElement) document.exitFullscreen(); }
-  else if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+// Toàn màn hình để ẩn thanh địa chỉ. Trình duyệt chỉ cho vào ngay sau một lần chạm, nên trên điện thoại thì vào luôn lúc chạm chọn xe.
+const root = document.documentElement;
+const enterFull = () => root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+$('full').hidden = !root.requestFullscreen;   // iPhone không cho trang web làm việc này
+$('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else enterFull(); };
+$('list').addEventListener('click', e => {
+  if (e.target.closest('button') && root.requestFullscreen && !document.fullscreenElement && matchMedia('(pointer: coarse)').matches) enterFull();
 });
+document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình'; });
+
 addEventListener('keydown', e => {
   if (!$('lobby').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
   const drives = DRIVE_KEYS.includes(e.code);

@@ -6,13 +6,15 @@ Làm rõ ở refinement 2026-12-28:
   - Hình cố định 640x480; người lái chỉnh số hình mỗi giây, người xem thì không (chốt khi thử SPIKE-5).
   - Bản đồ có dốc làm sau cùng, không thuộc story này. Khi có thì kiểm lại AC5 trên dốc.
   - Vận tốc: dùng GPS, chưa gắn encoder.
+  - Khách hàng yêu cầu thêm khi đang làm, 28/12/2026: có biểu tượng hướng và độ nghiêng giống trên máy bay.
+    Dùng một chân trời giả thay cho hai hình xe nghiêng, và một la bàn (AC5, AC6).
 Người làm  : cả nhóm (chia ở mục 3)
 Điểm       : 5
 Sprint     : S6
 
 1. STORY
 --------
-Là người vận hành, tôi thấy hình từ camera trên xe, vận tốc và mô hình xe nghiêng theo xe thật, để lái được khi không nhìn thấy xe.
+Là người vận hành, tôi thấy hình từ camera trên xe, vận tốc, độ nghiêng và hướng của xe thật, để lái được khi không nhìn thấy xe.
 
 Ngoài phạm vi: quay và lưu video; đổi độ phân giải; encoder; bản đồ có dốc.
 
@@ -34,9 +36,14 @@ AC4  Vận tốc
      Cách kiểm : cho xe chạy đều, rồi dừng hẳn; so với tốc độ xe trong Gazebo
      Đạt khi   : chạy đều thì lệch không quá 0,2 m/s; đứng yên thì hiện 0; mất tín hiệu xe thì hiện "–", không giữ số cũ
 
-AC5  Mô hình nghiêng
+AC5  Độ nghiêng
      Cách kiểm : trong Gazebo đặt một khối thấp, cho hai bánh bên trái leo lên; rồi cho hai bánh trước leo lên (cách này chưa thử)
-     Đạt khi   : mô hình nghiêng đúng bên, đúng chiều trước/sau, có số độ kèm theo; trên mặt phẳng thì gần 0 độ
+     Đạt khi   : chân trời giả nghiêng ngược phía xe nghiêng, đầu xe ngẩng thì đường chân trời hạ xuống; có số độ ngang và dọc kèm theo;
+                 trên mặt phẳng thì gần 0 độ; mất tín hiệu xe thì hiện "–"
+
+AC6  Hướng xe
+     Cách kiểm : cho xe quay một vòng ở chỗ trống, so hướng với Gazebo
+     Đạt khi   : la bàn chỉ đúng hướng đầu xe (B, Đ, N, T) và quay theo xe; mất tín hiệu xe thì hiện "–"
 
 3. TASK – YÊU CẦU TEST
 ----------------------
@@ -48,7 +55,7 @@ T2  Vận tốc từ GPS trong Model
     Người làm   : Hoàng
     Test        : dưới mức nhiễu thì trả 0; số GPS quá cũ hoặc mất tín hiệu thì không trả số cũ (AC4)
     Trạng thái  : DONE (commit ed6108f)
-T3  Vẽ hình camera, vận tốc, mô hình xe nghiêng ngang và dọc
+T3  Vẽ hình camera, vận tốc, chân trời giả, la bàn
     Người làm   : Hoàng
     Kiểm tay    : AC1, AC2, AC5
     Trạng thái  : TODO

@@ -11,11 +11,11 @@ MAX_SPEED = 3.0          # m/s khi ga hết cỡ, gần bằng xe ackermann tron
 ACCELERATION = 3.0       # m/s2
 LOCK_DECELERATION = 6.0  # m/s2: từ tốc độ cao nhất dừng trong 0,5 giây
 TURN_RADIUS = 1.5        # m khi bẻ hết lái
-TILT = math .radians (8)
+TILT = math .radians (4)     # nghiêng nhiều nhất khi chạy hết tốc độ
 
 
 class DemoVehicleLink:
-    """Một xe giả chạy trên mặt phẳng, tự lắc nhẹ để thử mô hình nghiêng."""
+    """Một xe giả chạy trên mặt phẳng, lắc nhẹ khi chạy để thử chân trời giả, đứng yên thì nằm phẳng."""
 
     def __init__ (self, clock: Callable [[], float] = time .monotonic) -> None:
         self ._clock = clock
@@ -39,10 +39,11 @@ class DemoVehicleLink:
             self ._next_heartbeat = now + 1.0
             events .append (Heartbeat (INFO, armed = self ._armed))
         elapsed = now - self ._started
+        tilt = TILT * abs (self ._speed) / MAX_SPEED
         events += [
             LocalPosition (self ._x, self ._y, 0.0, self ._speed * math .cos (self ._yaw), self ._speed * math .sin (self ._yaw), 0.0),
             # Hai chu kỳ khác nhau để thấy đủ các kiểu nghiêng ngang và dọc.
-            Attitude (TILT * math .sin (elapsed * math .tau / 8), TILT * math .sin (elapsed * math .tau / 11), self ._yaw, yawspeed),
+            Attitude (tilt * math .sin (elapsed * math .tau / 8), tilt * math .sin (elapsed * math .tau / 11), self ._yaw, yawspeed),
             GpsSpeed (abs (self ._speed)),
             GpsPosition (self ._x, self ._y),
         ]

@@ -64,3 +64,14 @@ def test_arm_is_acknowledged_and_heartbeat_comes_every_second ():
     assert ArmAck (accepted = True) in link .poll ()
     beats = [e for e in run (link, clock, 5.0) if isinstance (e, Heartbeat)]
     assert 4 <= len (beats) <= 5 and all (b .armed for b in beats)
+
+
+def test_vehicle_is_level_at_rest_and_tilts_only_while_moving ():
+    link, clock = armed_link ()
+
+    def largest_roll () -> float:
+        return max (abs (e .roll) for e in run (link, clock, 10.0) if isinstance (e, Attitude))
+
+    assert largest_roll () == 0.0
+    link .send_drive (1.0, 0.0)
+    assert 0.03 < largest_roll () < 0.09  # từ 2 đến 5 độ

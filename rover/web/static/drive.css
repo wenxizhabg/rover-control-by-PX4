@@ -14,6 +14,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 
 #stage { position: relative; flex: 0 0 80%; overflow: hidden; background: #1a1f23; }
 #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#nocam { position: absolute; top: 42%; left: 120px; right: 120px; transform: translateY(-50%); text-align: center; font-size: 20px; color: var(--dim); }
 #status { position: absolute; top: var(--edge); left: var(--edge); max-width: calc(100% - 450px); padding: 5px 10px; border-radius: 8px; background: var(--panel); }
 #buttons { position: absolute; top: var(--edge); right: var(--edge); display: flex; gap: 6px; }
 #controls { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; align-content: start; }
@@ -31,12 +32,29 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 #str .axis { top: 0; bottom: 0; left: 50%; width: 2px; }
 
 #hud { position: absolute; bottom: var(--edge); left: 120px; right: calc(clamp(230px, 28%, 360px) + 20px); text-align: center; pointer-events: none; text-shadow: 0 0 4px #000, 0 0 2px #000; }
-#speed { font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-#keys { color: var(--text); }
+#hud .small { color: var(--text); }
+#gauges { display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
+#speed { font-size: 15px; min-width: 72px; }
+#speed b { display: block; font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums; }
+#gauges figure { margin: 0; width: 100px; padding: 4px; border-radius: 8px; background: var(--panel); font-size: 13px; text-shadow: none; font-variant-numeric: tabular-nums; }
+#gauges figcaption span { display: inline-block; min-width: 3.2em; }   /* rộng cố định để chữ không xê dịch khi số đổi */
+#gauges svg { display: block; width: 100%; }
+.ring { fill: none; stroke: var(--dim); stroke-width: 1.5; }
+.sky { fill: #2a5f8a; }
+.ground { fill: #6b5236; }
+#horizon path, #compass .card path { fill: none; stroke: var(--text); stroke-width: 1; }
+#horizon .mark { stroke: #f0b45a; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+#compass .car { fill: #f0b45a; }
+#compass text { fill: var(--text); font-size: 13px; font-weight: bold; text-anchor: middle; }
+#compass .north { fill: #7db8ea; }
+.unknown svg { opacity: .35; }
+.steep figcaption { color: #f0b45a; font-weight: bold; }
 @media (pointer: coarse) { #keys { display: none; } }
 
 /* Dồn chữ xuống đáy để dòng mới nhất luôn nằm dưới cùng, dòng cũ tràn lên trên thì bị che. */
-#log { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 4px var(--edge);
+#bottom { position: relative; flex: 1 1 0; min-height: 0; }
+#full { position: absolute; right: var(--edge); bottom: 8px; }
+#log { height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 4px var(--edge);
        border-top: 1px solid var(--line); font: 12px/1.35 monospace; white-space: pre-wrap; }
 
 #rotate { display: none; position: fixed; inset: 0; z-index: 1; place-items: center; padding: 24px; background: var(--bg); font-size: 22px; text-align: center; }
@@ -54,15 +72,25 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 #list span:last-child { flex-basis: 100%; color: var(--dim); }
 #lobby a { display: inline-block; padding: 10px 0; color: #7db8ea; }
 
-@media (max-width: 760px) {
-  button, select { padding: 0 8px; font-size: 14px; }
-  #estop { width: 100px; font-size: 17px; }
-  #status { max-width: calc(100% - 372px); font-size: 14px; }
-}
 /* Màn hình thấp: bảng trạng thái nhường chỗ để cần ga dài hết cỡ, dễ chỉnh mức ga hơn. */
 @media (max-height: 420px) {
+  #nocam { top: 95px; transform: none; font-size: 15px; }
+  #gauges figure { width: 96px; padding: 2px; }
   #thr { height: calc(100% - 2 * var(--edge)); }
   #status { left: 120px; max-width: calc(100% - 560px); }
 }
+@media (max-width: 760px) {
+  button, select { padding: 0 8px; font-size: 14px; }
+  #gauges { gap: 4px; }
+  #speed { min-width: 76px; }
+  #gauges figure { width: 88px; }
+  #estop { width: 100px; font-size: 17px; }
+  #status { max-width: calc(100% - 372px); font-size: 14px; }
+}
 @media (max-height: 420px) and (max-width: 760px) { #status { max-width: calc(100% - 482px); } }
-@media (min-height: 600px) { #log { font-size: 14px; } }
+@media (max-height: 330px) { #gauges figure { width: 78px; font-size: 12px; } }
+@media (min-height: 600px) {
+  #gauges figure { width: 140px; font-size: 15px; }
+  #speed { min-width: 130px; }
+  #speed b { font-size: 64px; }
+  #log { font-size: 14px; } }

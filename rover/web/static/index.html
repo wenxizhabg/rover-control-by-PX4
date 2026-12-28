@@ -22,6 +22,7 @@
 
 <div id="stage">
   <img id="cam" alt="" hidden>
+  <div id="nocam" hidden>không có hình camera</div>
   <div id="status">
     <div><b id="vehicle"></b> <span id="link">đang kết nối…</span></div>
     <div><b id="lock"></b> <span id="who"></span></div>
@@ -36,13 +37,23 @@
   </div>
   <div id="thr" class="lever off"><div class="axis"></div><div class="knob"></div></div>
   <div id="hud">
-    <div id="speed">– m/s</div>
-    <div id="info"></div>
+    <div id="gauges">
+      <figure id="horizon">
+        <svg viewBox="-42 -42 84 84" aria-hidden="true"><clipPath id="dial"><circle r="38"/></clipPath><g clip-path="url(#dial)"><g class="card"><rect class="sky" x="-90" y="-130" width="180" height="130"/><rect class="ground" x="-90" width="180" height="130"/><path d="M-90 0H90"/><path d="M-12 -24H12"/><path d="M-7 -12H7"/><path d="M-7 12H7"/><path d="M-12 24H12"/></g></g><circle class="ring" r="38"/><path d="M-32.9 -19.0L-28.6 -16.5"/><path d="M-19.0 -32.9L-16.5 -28.6"/><path d="M0.0 -38.0L0.0 -33.0"/><path d="M19.0 -32.9L16.5 -28.6"/><path d="M32.9 -19.0L28.6 -16.5"/><path class="mark" d="M-26 0H-10L-5 5M26 0H10L5 5M-1 0H1"/></svg>
+        <figcaption><span id="rolltext"></span><span id="pitchtext"></span></figcaption>
+      </figure>
+      <div id="speed"><b>–</b> m/s</div>
+      <figure id="compass">
+        <svg viewBox="-42 -42 84 84" aria-hidden="true"><circle class="ring" r="38"/><g class="card"><path d="M0.0 -38.0L0.0 -32.0"/><path d="M19.0 -32.9L17.5 -30.3"/><path d="M32.9 -19.0L30.3 -17.5"/><path d="M38.0 -0.0L32.0 -0.0"/><path d="M32.9 19.0L30.3 17.5"/><path d="M19.0 32.9L17.5 30.3"/><path d="M0.0 38.0L0.0 32.0"/><path d="M-19.0 32.9L-17.5 30.3"/><path d="M-32.9 19.0L-30.3 17.5"/><path d="M-38.0 0.0L-32.0 0.0"/><path d="M-32.9 -19.0L-30.3 -17.5"/><path d="M-19.0 -32.9L-17.5 -30.3"/><text class="north" transform="rotate(0) translate(0 -21)">B</text><text transform="rotate(90) translate(0 -21)">Đ</text><text transform="rotate(180) translate(0 -21)">N</text><text transform="rotate(270) translate(0 -21)">T</text></g><path class="car" d="M0 -13L8 11L0 6L-8 11Z"/><path class="car" d="M0 -32L-5 -41H5Z"/></svg>
+        <figcaption></figcaption>
+      </figure>
+    </div>
+    <div id="info" class="small"></div>
     <div id="keys" class="small">W S ga · A D lái · Space phanh · X dừng khẩn</div>
   </div>
   <div id="str" class="lever off"><div class="axis"></div><div class="knob"></div></div>
 </div>
-<div id="log"></div>
+<div id="bottom"><div id="log"></div><button id="full">Toàn màn hình</button></div>
 <div id="rotate">Xoay ngang điện thoại để lái</div>
 <script src="/static/drive.js"></script>
 </body>
