@@ -16,9 +16,9 @@ Quy tắc:
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
 6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  –   |  –     | MOI        | (chưa có)
-8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  –   |  –     | MOI        | (chưa có)
-9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  –   |  –     | MOI        | (chưa có)
+7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  8   |  S6    | SAN_SANG   | US-07.txt
+8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  5   |  S6    | SAN_SANG   | US-08.txt
+9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  8   |  S6    | SAN_SANG   | US-09.txt
 10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
@@ -60,8 +60,20 @@ Ghi chú từ spike Sprint 05 (2026-12-28)
 - US-08 (vận tốc): xe mô phỏng không có cảm biến đo vòng quay bánh xe (encoder). Bản web tạm dùng tốc độ GPS vì số PX4 ước lượng sai nhiều (bug-log B05). Khi làm rõ US-08 phải quyết định: gắn encoder làm nguồn chính, GPS làm dự phòng, hay giữ GPS.
 - US-07 (điều khiển): khách hàng muốn app web cho lái bằng phím nữa, ngoài hai cần gạt. App pygame đã lái được bằng phím (US-05), bản web chưa có. Khi làm rõ US-07 phải chốt phím nào làm gì, và giữ quy tắc an toàn: nhả phím, mất tiêu điểm thì ga về 0.
 
+Ghi chú refinement (2026-12-28)
+-------------------------------
+- Kiến trúc: MVC kết hợp phân tầng, mô tả ở US-07 mục 3.
+- US-07: chỉ người đang lái được bấm dừng khẩn. Mất người lái thì khóa xe. App web dùng qua mạng LAN.
+- App pygame sẽ bỏ sau khi US-07 đạt; phần tận dụng được ghi ở US-07 mục 3.
+- Bản đồ thành phố có địa hình, ghi nguồn và giấy phép: làm sau cùng, PO tự tìm bản đồ khác. Thêm thành story sau khi kết thúc Sprint 05.
+  SPIKE-4 đã có bản đồ thành phố phẳng để dùng tạm.
+- US-09: xem lại lịch sử là phát lại đường xe đã chạy.
+- US-08: vận tốc dùng GPS, chưa gắn encoder.
+- US-07: 8 điểm, US-08: 5 điểm, US-09: 8 điểm; cả ba làm song song trong Sprint 06.
+
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-28  Refinement: US-07 (8 điểm), US-08 (5 điểm), US-09 (8 điểm): MOI -> SAN_SANG, dự kiến Sprint 06.
 2026-12-28  Thêm yêu cầu lái bằng phím trên web vào US-07 (khách hàng nói khi thử SPIKE-5).
 2026-12-28  Thêm ghi chú encoder vào US-08 (kết quả SPIKE-3). Chưa tạo story mới, vì sprint chưa kết thúc.
 2026-12-27  Sắp lại ưu tiên: US-07, US-08, US-09 xếp trước US-06.

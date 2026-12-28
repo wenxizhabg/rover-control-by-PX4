@@ -1,0 +1,70 @@
+USER STORY US-09 – Lưu lịch sử lái và phát lại đường xe chạy
+============================================================
+Yêu cầu gốc của khách hàng (sprint review Sprint 04): có cơ sở dữ liệu để lưu và xem lại lịch sử các lần lái.
+Làm rõ ở refinement 2026-12-28: xem lại lịch sử là phát lại được đường xe đã chạy.
+Người làm  : cả nhóm (chia ở mục 4)
+Điểm       : 8
+Sprint     : S6
+
+1. STORY
+--------
+Là người vận hành, tôi chọn một lần lái cũ và xem lại đường xe đã chạy cùng nhật ký lúc đó, để biết ai đã lái, xe đi đâu và
+sự cố xảy ra ở chỗ nào.
+
+Ngoài phạm vi: sự kiện lúc không có ai lái (có lưu trong MySQL, chưa hiện trên trang); phát lại video camera; cho xe tự chạy lại đường cũ; sửa hoặc xóa lịch sử; vẽ bản đồ thành phố làm nền.
+
+2. TIÊU CHÍ CHẤP NHẬN
+---------------------
+AC1  Danh sách lần lái
+     Cách kiểm : lái hai lần bằng hai tên, mở trang Lịch sử
+     Đạt khi   : có đủ hai lần, lần mới nhất ở trên, ghi rõ người lái, xe, giờ bắt đầu, thời gian lái, lý do kết thúc
+
+AC2  Phát lại đường chạy
+     Cách kiểm : lái một vòng có rẽ trái và rẽ phải, thoát, mở lần lái đó và bấm Phát
+     Đạt khi   : hình xe chạy dọc đường đã đi, đúng hình dạng và hướng rẽ, nhanh chậm như lúc lái; dừng và kéo tới lúc khác được
+
+AC3  Nhật ký khớp với đường chạy
+     Cách kiểm : trong lúc lái bấm Dừng khẩn một lần; phát lại lần lái đó
+     Đạt khi   : hiện đủ nhật ký của lần lái đó (mở khóa, khóa, đang chạy thế nào, dừng khẩn...); phát tới đâu thì dòng nhật ký
+                 lúc đó hiện tới đó; xe dừng ở đúng chỗ bấm dừng khẩn
+
+AC4  MySQL lỗi vẫn lái được
+     Cách kiểm : tắt MySQL khi đang lái, lái thêm khoảng 30 giây, bật lại; mở trang Lịch sử
+     Đạt khi   : lái không bị khựng; phần lái lúc MySQL tắt được ghi bù; khi MySQL đang tắt, trang Lịch sử báo lỗi rõ ràng
+
+AC5  Xem lịch sử không ảnh hưởng người đang lái
+     Cách kiểm : một người lái xe, người khác phát lại một lần lái cũ
+     Đạt khi   : xe thật không nhận lệnh nào từ việc phát lại; người lái không thấy khựng
+
+3. DỮ LIỆU
+----------
+Giữ 4 bảng của SPIKE-3 (operators, vehicles, sessions, events). Thêm bảng track_points: lần lái, thời điểm, vị trí x/y (m), hướng, vận tốc.
+Ghi 5 điểm mỗi giây khi có người lái, tức 18 000 dòng cho một giờ lái một xe.
+Cần kiểm trong T1: vị trí lấy từ GPS hay từ LOCAL_POSITION_NED. Vận tốc trong LOCAL_POSITION_NED đã biết là sai; vị trí chưa đo.
+Hàng đợi hiện chứa 10 000 việc và ghi từng dòng một: phải ghi điểm theo lô, và khi đầy thì bỏ điểm đường chạy trước, giữ lại nhật ký.
+
+4. TASK – YÊU CẦU TEST
+----------------------
+T1  Đo hai nguồn vị trí so với Gazebo, chọn một; Model gửi điểm đường chạy cho nơi lưu
+    Người làm   : Hoàng
+    Test        : đúng 5 điểm mỗi giây; không có người lái thì không ghi
+    Trạng thái  : TODO
+T2  Lưu và đọc MySQL: bảng track_points, ghi theo lô, ghi bù, lấy danh sách lần lái và dữ liệu một lần lái
+    Người làm   : Dương
+    Test        : chuyển test_history.py của spike vào tests/; thêm test hàng đợi đầy thì giữ nhật ký (AC4)
+    Trạng thái  : TODO
+T3  Trang Lịch sử: danh sách lần lái, nhật ký của lần lái được chọn (làm trước với số liệu mẫu)
+    Người làm   : Phương
+    Kiểm tay    : AC1
+    Trạng thái  : TODO
+T4  Phát lại: vẽ đường chạy, phát / dừng / kéo, nhật ký chạy theo
+    Người làm   : Dương
+    Kiểm tay    : AC2, AC3, AC5
+    Trạng thái  : TODO
+T5  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-09-acceptance.txt
+    Người làm   : cả nhóm
+    Trạng thái  : TODO
+
+5. CĂN CỨ TỪ SPIKE
+------------------
+SPIKE-3 đã lưu được người lái, xe, lần lái, nhật ký và ghi bù khi MySQL lỗi. Chưa lưu vị trí, chưa có trang xem lịch sử.

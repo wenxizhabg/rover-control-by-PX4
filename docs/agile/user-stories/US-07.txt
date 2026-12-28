@@ -1,0 +1,118 @@
+USER STORY US-07 – Lái xe trên app web, có cần ga, cần lái và phím
+==================================================================
+Yêu cầu gốc của khách hàng:
+  - Sprint review Sprint 04: giao diện trực quan hơn, khoảng 80% phía trên là đồ họa, phía dưới là log; cần ga bên trái
+    (không tự về 0), cần lái bên phải (tự về giữa).
+  - Khi thử SPIKE-5: app cho lái bằng phím nữa.
+Làm rõ ở refinement 2026-12-28:
+  - Kiến trúc MVC kết hợp phân tầng (mục 3).
+  - Dùng app web, qua mạng LAN.
+  - App pygame sẽ bỏ sau khi story này đạt; phần còn dùng được thì giữ lại (mục 3).
+  - Mất người lái (chuyển tab, khóa màn hình, mất mạng) thì khóa xe, không chỉ đưa ga về 0.
+  - Chỉ người đang lái được bấm dừng khẩn; người xem không được.
+Người làm  : cả nhóm (chia ở mục 4)
+Điểm       : 8
+Sprint     : S6
+
+1. STORY
+--------
+Là người vận hành, tôi mở app trên trình duyệt của điện thoại hoặc máy tính, chọn xe rồi lái bằng hai cần gạt hoặc bằng phím,
+để lái xe trực quan mà không phải cài app.
+
+Thay đổi so với US-05: cửa sổ pygame và màn hình số liệu thô được thay bằng app web. An toàn chặt hơn: mất người lái thì khóa xe.
+Ngoài phạm vi: hình camera, vận tốc, độ nghiêng (US-08); lịch sử (US-09); tỷ lệ rớt gói (US-06); đăng nhập bằng mật khẩu.
+
+2. TIÊU CHÍ CHẤP NHẬN
+---------------------
+AC1  Bố cục
+     Cách kiểm : mở app trên máy tính và trên điện thoại cầm ngang, chọn một xe
+     Đạt khi   : phần đồ họa chiếm khoảng 80% phía trên, nhật ký ở dưới; cần ga bên trái, cần lái bên phải; không phải cuộn trang để lái
+
+AC2  Lái bằng cần
+     Cách kiểm : bấm Lái, Mở khóa; đẩy cần ga rồi buông; kéo cần lái rồi buông;
+                 sau đó kéo cả hai cùng lúc bằng hai ngón trên điện thoại; đang chạy thì bấm Khóa
+     Đạt khi   : cần ga đứng yên chỗ buông và xe chạy tiếp; cần lái tự về giữa; kéo cả hai thì xe vừa chạy vừa rẽ;
+                 bấm Khóa thì xe dừng và không lái được cho tới khi mở khóa lại
+
+AC3  Lái bằng phím
+     Cách kiểm : giữ W + A, nhả ra; giữ S; giữ W rồi bấm thêm Space; bấm X
+     Đạt khi   : W/S tiến/lùi, A/D rẽ trái/phải; nhả W hoặc S thì ga giảm dần về 0; Space phanh ngay; X dừng khẩn;
+                 cần trên màn hình di chuyển theo phím
+
+AC4  Dừng khẩn
+     Cách kiểm : người lái cho xe chạy rồi bấm Dừng khẩn; mở thêm một trang chỉ xem
+     Đạt khi   : ga và lái về 0, xe khóa và dừng, nhật ký ghi rõ xe và người bấm; phải mở khóa lại mới lái được;
+                 trang chỉ xem không có nút Dừng khẩn và bấm X không có tác dụng
+
+AC5  Mất người lái hoặc mất kết nối thì xe dừng
+     Cách kiểm : khi xe đang chạy, lần lượt: (a) chuyển tab; (b) khóa màn hình điện thoại; (c) tắt Wi-Fi của điện thoại;
+                 (d) bấm sang cửa sổ khác mà trang vẫn còn thấy; (e) tắt PX4 của xe đó rồi bật lại
+     Đạt khi   : lần nào ga cũng về 0, cần ga trên màn hình cũng về 0 và phải tự đẩy lên lại xe mới chạy;
+                 (a), (b), (c): xe bị khóa, phải mở khóa lại; (d): chỉ ga về 0; (e): app báo mất tín hiệu xe, không lái được
+
+AC6  Nhiều người, nhiều xe
+     Cách kiểm : hai người chọn hai xe; người thứ ba vào xem một xe rồi bấm Lái; người đang lái xe đó thoát
+     Đạt khi   : hai xe chạy độc lập; khi đang có người lái thì người thứ ba không giành được; người lái thoát thì xe khóa,
+                 dừng hẳn rồi mới cho người khác lái
+
+AC7  Mạng LAN
+     Cách kiểm : điện thoại chung Wi-Fi với máy chạy app, mở app rồi lái, dừng khẩn
+     Đạt khi   : lái và dừng khẩn được, app hiện độ trễ
+
+3. KIẾN TRÚC: MVC KẾT HỢP PHÂN TẦNG
+-----------------------------------
+Tầng trên gọi tầng dưới, không gọi ngược lại. Giữ 4 tầng hiện có, MVC nằm ở tầng 1 và tầng 2.
+
+Tầng | Vai trò MVC      | Nội dung                                                        | Chỗ đặt (đề xuất)
+-----+------------------+-----------------------------------------------------------------+-----------------------------
+1    | View             | Trang web: vẽ và nhận thao tác, không giữ quy tắc an toàn       | rover/web/static/
+1    | Controller       | Nhận tin WebSocket, chuyển vào đúng Model, gửi số liệu ra trang | rover/web/
+2    | Model            | Mỗi xe một Model: quyền lái, khóa/mở, dừng khẩn, hết giờ lệnh   | rover/core/
+3    | (dưới Model)     | Interface: VehicleLink (kênh xe), nơi lưu lịch sử, nguồn hình   | rover/hal.py
+4    | (dưới Model)     | Driver thật: MAVLink (sau VehicleLink), MySQL, camera Gazebo    | rover/drivers/
+
+Phải sửa so với code spike: GpsSpeed đang nằm chung file với kênh MAVLink nên Model phụ thuộc xuống tầng 4 -> chuyển vào rover/core/;
+camera.py vừa lấy hình vừa gửi ra trang web -> tách phần lấy hình xuống tầng 4.
+
+Tận dụng từ app pygame:
+- Giữ, bản web spike đang dùng : core/model.py (các gói tin của xe), LinkMonitor, ArmControl, VehicleProfile, interface VehicleLink, drivers/mavlink.py
+- Giữ, dùng cho lái bằng phím  : DriveController (giữ phím thì ga tăng dần, nhả thì giảm dần, Space phanh ngay)
+- Giữ test                     : test_vehicle.py (19), test_mavlink.py (16)
+- Bỏ khi xong story            : app.py cũ, core/view.py, drivers/screen.py, interface Screen, thư viện pygame, và 30 test của các phần này
+
+4. TASK – YÊU CẦU TEST
+----------------------
+Trạng thái task: TODO | DOING | DONE. Thứ tự làm song song: docs/agile/sprints/sprint-06.txt.
+
+T1  Chốt interface (hal.py), danh sách tin WebSocket; máy chủ giả lập gửi số liệu mẫu để làm trang web không cần Gazebo
+    Người làm   : Hoàng
+    Test        : trang mở được và nhận đủ từng loại số liệu mẫu
+    Trạng thái  : TODO
+T2  Phác thảo giao diện trang lái và trang lịch sử (máy tính, điện thoại), đưa khách hàng duyệt trước khi code
+    Người làm   : Phương
+    Trạng thái  : TODO
+T3  Chuyển Model, Controller từ spike vào rover/, đúng tầng
+    Người làm   : Hoàng
+    Test        : chuyển test_model.py của spike vào tests/; thêm test chỉ người lái dừng khẩn được (AC4), hết giờ lệnh thì
+                  ga về 0 và khóa xe (AC5), người lái cũ thoát thì xe dừng rồi mới nhả quyền (AC6)
+    Trạng thái  : TODO
+T4  Trang lái theo phác thảo: bố cục, hai cần, nút, nhật ký
+    Người làm   : Phương
+    Kiểm tay    : AC1, AC2 trên máy tính và điện thoại
+    Trạng thái  : TODO
+T5  Lái bằng phím: trang gửi phím đang giữ, Model tính mức ga, lái bằng DriveController có sẵn
+    Người làm   : Hoàng
+    Test        : giữ rồi nhả phím; hết giờ lệnh khi đang giữ phím thì ga về 0; không phải người lái thì phím không có tác dụng
+    Kiểm tay    : AC3, AC5; gồm nhả phím lúc trang mất tiêu điểm
+    Trạng thái  : TODO
+T6  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-07-acceptance.txt
+    Người làm   : cả nhóm
+    Trạng thái  : TODO
+T7  Bỏ app pygame (danh sách ở mục 3), cập nhật README, đóng lỗi B05. Chỉ làm sau khi T6 đạt
+    Người làm   : Phương
+    Trạng thái  : TODO
+
+5. CĂN CỨ TỪ SPIKE
+------------------
+SPIKE-1, SPIKE-2 đã chạy được phần lái bằng cần, dừng khi mất người lái, nhiều người nhiều xe (docs/agile/spikes/).
+Phần mới: giao diện hoàn chỉnh, lái bằng phím, đưa code vào đúng tầng.

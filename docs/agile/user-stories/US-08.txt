@@ -1,0 +1,63 @@
+USER STORY US-08 – Theo dõi xe trên app: camera, vận tốc, độ nghiêng
+====================================================================
+Yêu cầu gốc của khách hàng (sprint review Sprint 04): theo dõi xe ngay trên app, có camera gắn trên xe truyền hình về,
+xem được vận tốc, có mô hình xe thể hiện độ nghiêng ngang, nghiêng dọc.
+Làm rõ ở refinement 2026-12-28:
+  - Hình cố định 640x480; người lái chỉnh số hình mỗi giây, người xem thì không (chốt khi thử SPIKE-5).
+  - Bản đồ có dốc làm sau cùng, không thuộc story này. Khi có thì kiểm lại AC5 trên dốc.
+  - Vận tốc: dùng GPS, chưa gắn encoder.
+Người làm  : cả nhóm (chia ở mục 3)
+Điểm       : 5
+Sprint     : S6
+
+1. STORY
+--------
+Là người vận hành, tôi thấy hình từ camera trên xe, vận tốc và mô hình xe nghiêng theo xe thật, để lái được khi không nhìn thấy xe.
+
+Ngoài phạm vi: quay và lưu video; đổi độ phân giải; encoder; bản đồ có dốc.
+
+2. TIÊU CHÍ CHẤP NHẬN
+---------------------
+AC1  Hình camera
+     Cách kiểm : mở app trên hai thiết bị, cùng chọn một xe; lái xe
+     Đạt khi   : cả hai thấy hình từ xe đó và hình đổi theo khi xe chạy; đổi sang xe khác thì hình đổi theo xe đó
+
+AC2  Số hình mỗi giây
+     Cách kiểm : người lái chọn 5, rồi 30 hình/giây; xem trang của người xem
+     Đạt khi   : hình giật hơn rồi mượt hơn; người xem không có mục chỉnh này
+
+AC3  Mất camera vẫn lái được
+     Cách kiểm : bật mô phỏng với CAMERAS=0 rồi lái
+     Đạt khi   : app báo không có hình; các cần, vận tốc và dừng khẩn vẫn dùng được
+
+AC4  Vận tốc
+     Cách kiểm : cho xe chạy đều, rồi dừng hẳn; so với tốc độ xe trong Gazebo
+     Đạt khi   : chạy đều thì lệch không quá 0,2 m/s; đứng yên thì hiện 0; mất tín hiệu xe thì hiện "–", không giữ số cũ
+
+AC5  Mô hình nghiêng
+     Cách kiểm : trong Gazebo đặt một khối thấp, cho hai bánh bên trái leo lên; rồi cho hai bánh trước leo lên (cách này chưa thử)
+     Đạt khi   : mô hình nghiêng đúng bên, đúng chiều trước/sau, có số độ kèm theo; trên mặt phẳng thì gần 0 độ
+
+3. TASK – YÊU CẦU TEST
+----------------------
+T1  Đưa camera vào đúng tầng: nguồn hình ở rover/drivers/, gửi hình ra trang ở rover/web/
+    Người làm   : Dương
+    Test        : chuyển test_camera.py của spike vào tests/; thêm test camera hỏng thì Model vẫn nhận lệnh lái (AC3)
+    Trạng thái  : TODO
+T2  Vận tốc từ GPS trong Model
+    Người làm   : Hoàng
+    Test        : dưới mức nhiễu thì trả 0; số GPS quá cũ hoặc mất tín hiệu thì không trả số cũ (AC4)
+    Trạng thái  : TODO
+T3  Vẽ hình camera, vận tốc, mô hình xe nghiêng ngang và dọc
+    Người làm   : Phương
+    Kiểm tay    : AC1, AC2, AC5
+    Trạng thái  : TODO
+T4  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-08-acceptance.txt
+    Người làm   : cả nhóm
+    Trạng thái  : TODO
+
+4. CĂN CỨ TỪ SPIKE
+------------------
+- SPIKE-5: hai camera cùng chạy 15 hình/giây, mô phỏng vẫn đúng tốc độ thật (Real Time Factor khoảng 1).
+- SPIKE-3: khi xe chạy đều hoặc đứng yên, GPS lệch không quá 0,1 m/s. Số PX4 ước lượng thì sai nhiều (bug-log B05).
+- Xe mô phỏng không có encoder. Muốn dùng encoder phải sửa mô hình xe và ước lượng lại story.

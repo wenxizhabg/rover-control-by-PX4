@@ -1,5 +1,5 @@
 SPRINT 05
-Thời gian    : 2026-12-28, 12:00 – 18:00
+Thời gian    : 2026-12-28, 12:00 – 15:00
 =========
 Mục tiêu     : Biết chắc phần nào làm được trước khi ước lượng US-07, US-08, US-09: lái từ trang web, nhiều người nhiều xe,
                lưu lịch sử, bản đồ thành phố, camera.
