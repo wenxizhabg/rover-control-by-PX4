@@ -2,8 +2,28 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lịch sử lái</title>
+<link rel="stylesheet" href="/static/history.css">
 </head>
-<body><h1>Lịch sử</h1></body>
+<body>
+<header>
+  <h1>Lịch sử lái</h1>
+  <button id="refresh">Làm mới</button>
+  <a class="button" href="/">Về trang lái</a>
+</header>
+<div id="error" role="alert" hidden><span id="errtext"></span> <button id="retry">Thử lại</button></div>
+<div id="columns">
+  <nav id="list" aria-label="Các lần lái"></nav>
+  <main id="detail">
+    <p id="hint">Chọn một lần lái để xem lại.</p>
+    <div id="session" hidden>
+      <h2 id="title"></h2>
+      <div id="track"></div>
+      <div id="log" aria-label="Nhật ký"></div>
+    </div>
+  </main>
+</div>
+<script src="/static/history.js"></script>
+</body>
 </html>

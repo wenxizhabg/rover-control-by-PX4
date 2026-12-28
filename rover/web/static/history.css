@@ -1,0 +1,35 @@
+/* Trang Lịch sử: cùng màu và phông chữ với trang lái. */
+:root { color-scheme: dark; --bg: #0f1214; --panel: #1a1f23; --line: #46515a; --text: #e8ebed; --dim: #a7b1b8; --button: #2b353d; --blue: #2f7fc4; --red: #d32626; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.35 system-ui, Arial, sans-serif; }
+body { display: flex; flex-direction: column; gap: 10px; padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+h1 { flex: 1; margin: 0; font-size: 20px; white-space: nowrap; }
+h2 { margin: 0; font-size: 16px; font-weight: normal; }
+button, .button { display: inline-flex; align-items: center; font: inherit; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--button); color: var(--text); text-decoration: none; }
+button:focus-visible, .button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid #f0b45a; border-radius: 8px; color: #f0b45a; }
+
+#columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 12px; }
+#list { overflow: auto; }
+#list p { margin: 8px 0; color: var(--dim); }
+#list button { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; margin-bottom: 6px; padding: 10px 12px; background: var(--panel); text-align: left; }
+#list button[aria-current] { border-color: var(--blue); background: #1d3345; }
+#list .dim { color: var(--dim); font-size: 13px; }
+#list .wide { grid-column: 1 / 3; }
+#detail, #session { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+#session { flex: 1; }
+#hint { margin: 8px 0; color: var(--dim); }
+#track { flex: 3 1 0; min-height: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+#log { flex: 1 1 0; min-height: 90px; overflow: auto; border-top: 1px solid var(--line); padding-top: 4px; font: 13px/1.5 monospace; }
+#log > * { display: block; }
+
+/* Điện thoại: danh sách ở trên, chi tiết ở dưới, cuộn cả trang. */
+@media (max-width: 940px) {
+  html, body { height: auto; }
+  #columns { display: block; }
+  #list { max-height: 45vh; margin-bottom: 12px; }
+  #track { flex: none; height: min(70vh, 100vw); }
+  #log { flex: none; height: 180px; }
+}
