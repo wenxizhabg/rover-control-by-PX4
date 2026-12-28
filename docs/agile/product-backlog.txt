@@ -20,8 +20,8 @@ Quy tắc:
 8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  5   |  S6    | XONG       | US-08.txt
 9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  8   |  S6    | XONG       | US-09.txt
 10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
-11      | US-10  | Trang lái gọn gàng, ít nút                         |  –   |  –     | SAN_SANG   | US-10.txt
-12      | US-11  | Camera trên nóc xe, xoay được ra xung quanh        |  –   |  –     | SAN_SANG   | US-11.txt
+11      | US-10  | Trang lái gọn gàng, ít nút                         |  3   |  S7    | DANG_LAM   | US-10.txt
+12      | US-11  | Camera trên nóc xe, xoay được ra xung quanh        |  5   |  S7    | DANG_LAM   | US-11.txt
 13      | US-12  | Vẽ lộ trình trên bản đồ, xe tự chạy theo           |  –   |  –     | MOI        | US-12.txt
 
 Ghi chú refinement (2026-11-10)
@@ -92,6 +92,7 @@ Ghi chú refinement (2026-12-30)
 
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-30  US-10 (3 điểm), US-11 (5 điểm): SAN_SANG -> DANG_LAM (bắt đầu Sprint 07, 2026-12-30 – 2027-01-01). Spike của US-12 làm trong sprint này.
 2026-12-30  Refinement: US-10, US-11: MOI -> SAN_SANG, dự kiến Sprint 07. US-12 làm rõ một phần, đợi spike.
 2026-12-30  Kiểm thử chấp nhận US-07, US-08, US-09 đạt toàn bộ: DANG_LAM -> XONG.
 2026-12-28  Bỏ US-06 (quyết định ở sprint review Sprint 06).

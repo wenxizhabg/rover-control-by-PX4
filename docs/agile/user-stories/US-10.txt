@@ -4,9 +4,9 @@ Yêu cầu gốc của khách hàng (sprint review Sprint 06): trang lái còn n
 Làm rõ ở refinement 2026-12-30:
   - Luôn hiện khi đang lái: hai cần, PHANH, DỪNG KHẨN và một nút Mở khóa / Khóa (gộp hai nút cũ).
   - Đưa vào một menu: Nhả lái, Đổi xe, số hình mỗi giây, Toàn màn hình.
-Người làm  : chia ở sprint planning
-Điểm       : chưa ước lượng
-Sprint     : dự kiến S7
+Người làm  : Hoàng; kiểm thử: cả nhóm
+Điểm       : 3
+Sprint     : S7
 
 1. STORY
 --------

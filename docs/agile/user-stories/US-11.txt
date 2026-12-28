@@ -5,9 +5,9 @@ Làm rõ ở refinement 2026-12-30:
   - Mỗi xe một camera, mọi người xem chung một hình, nên chỉ người lái xoay được.
   - Xoay bằng cách vuốt (điện thoại) hoặc kéo chuột (máy tính) trên hình camera; có nút về nhìn thẳng.
   - Xoay ngang đủ một vòng, ngẩng và cúi tối đa 30 độ.
-Người làm  : chia ở sprint planning
-Điểm       : chưa ước lượng
-Sprint     : dự kiến S7
+Người làm  : Hoàng; kiểm thử: cả nhóm
+Điểm       : 5
+Sprint     : S7
 
 1. STORY
 --------

@@ -1,0 +1,41 @@
+SPRINT 07
+Thời gian    : 2026-12-30 – 2027-01-01
+=========
+Mục tiêu     : Trang lái gọn, người lái xoay được camera trên nóc xe; biết chắc cách làm lộ trình tự chạy trước khi ước lượng.
+Story chọn   : US-10 (3 điểm), US-11 (5 điểm), tổng 8 điểm. Kèm spike của US-12 (tối đa 2 giờ).
+               Chi tiết: docs/agile/user-stories/US-xx.txt
+Không chọn   : phần còn lại của US-12, đợi kết quả spike.
+
+PHÂN CÔNG
+---------
+Thành viên                           | Phần
+-------------------------------------+--------------------------------------------------
+Trương Nhật Hoàng                    | Toàn bộ phần code và spike
+Vũ Duy Dương, Đinh Trần Thảo Phương  | Đóng vai khách hàng: kiểm thử chấp nhận cùng nhóm, review bản increment
+
+SPRINT BACKLOG
+--------------
+Task      | Người   | Mô tả ngắn                                  | Phụ thuộc    | Trạng thái | Commit
+----------+---------+---------------------------------------------+--------------+------------+--------
+US-10/T1  | Hoàng   | Gộp nút Mở khóa / Khóa, menu                | –            | TODO       |
+US-11/T1  | Hoàng   | Camera lên nóc, khớp xoay trong mô phỏng    | –            | TODO       |
+US-11/T2  | Hoàng   | Lệnh xoay camera ở máy chủ, giới hạn góc    | US-11/T1     | TODO       |
+US-11/T3  | Hoàng   | Vuốt, kéo chuột để xoay, nút về nhìn thẳng  | US-10/T1, T2 | TODO       |
+US-12/T0  | Hoàng   | Spike lộ trình tự chạy, tối đa 2 giờ        | –            | TODO       |
+US-10/T2  | cả nhóm | Kiểm thử chấp nhận US-10                    | US-10/T1     | TODO       |
+US-11/T4  | cả nhóm | Kiểm thử chấp nhận US-11                    | US-11/T3     | TODO       |
+
+CÁCH LÀM (giữ như Sprint 06)
+----------------------------
+- Mỗi task một nhánh, một commit; merge khi pytest toàn bộ passed.
+- Trang lái làm bằng chế độ --demo trước, rồi mới thử với Gazebo.
+- Không kịp thì bỏ US-12/T0 trước. Không bớt phần an toàn.
+
+DAILY SCRUM
+-----------
+
+SPRINT REVIEW
+-------------
+
+SPRINT RETROSPECTIVE
+--------------------
