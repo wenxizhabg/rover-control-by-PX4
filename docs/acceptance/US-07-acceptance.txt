@@ -1,0 +1,103 @@
+KIỂM THỬ CHẤP NHẬN – US-07: Lái xe trên app web, có cần ga, cần lái và phím
+===========================================================================
+AC gốc: docs/agile/user-stories/US-07.txt (mục 2). File này chỉ ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt (ghi lý do vào bảng kết quả và docs/agile/bug-log.txt).
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Điện thoại         :
+Phiên bản code     :        (lệnh: git log --oneline -1)
+
+CHUẨN BỊ
+--------
+1. Mở 2 terminal ở thư mục gốc repo: Terminal A cho mô phỏng, Terminal B cho máy chủ.
+       git checkout main && git pull
+2. Test tự động (Terminal B):
+       source venv/bin/activate
+       pip install -r requirements.txt
+       pytest
+   Kết quả cần thấy: "128 passed" trở lên, không có "failed".
+3. Dọn mô phỏng cũ (Terminal A):
+       pkill -9 -f "gz sim"; pkill -9 -f px4
+4. Bật mô phỏng (Terminal A), chờ dòng "Ctrl+C để tắt tất cả.":
+       sim/sim.sh
+   Cửa sổ Gazebo hiện xe. Muốn chạy trong thành phố thì dùng: MAP=city sim/sim.sh (lần đầu tải mẫu 2–4 phút).
+5. Bật MySQL và tạo bảng (Terminal B, chạy lại không mất dữ liệu):
+       sudo systemctl start mysql
+       sudo mysql < db/schema.sql
+6. Bật máy chủ cho hai xe (Terminal B):
+       python -m rover.web.server ackermann ackermann
+   Terminal B in địa chỉ dạng http://<IP máy>:8000.
+7. Máy tính mở http://localhost:8000. Điện thoại chung Wi-Fi mở địa chỉ ở bước 6, cầm ngang.
+8. Mỗi trang nhập một tên khác nhau rồi chọn xe. Tắt máy chủ cũ và tải lại trang nếu trang còn mở từ trước.
+
+TỪNG TIÊU CHÍ
+-------------
+
+AC1 – Bố cục
+Bước: trên máy tính và trên điện thoại cầm ngang, chọn Xe 1. Sau đó cầm dọc điện thoại.
+    [ ] Máy tính: phần đồ họa khoảng 80% phía trên, nhật ký ở dưới; cần ga bên trái, cần lái bên phải; không phải cuộn trang
+    [ ] Điện thoại cầm ngang: như trên, bấm được các nút bằng ngón cái
+    [ ] Điện thoại cầm dọc: hiện "Xoay ngang điện thoại để lái"
+    [ ] Android: chạm chọn xe thì vào toàn màn hình; nút góc phải dưới thoát ra và vào lại được
+    [ ] iPhone: bấm "Toàn màn hình" thì hiện cách làm; bấm Chia sẻ, "Thêm vào MH chính", mở Rover từ biểu tượng thì không còn thanh địa chỉ
+
+AC2 – Lái bằng cần
+Bước: bấm Lái, Mở khóa. Lần lượt làm từng dòng dưới đây.
+    [ ] Đẩy cần ga lên rồi buông: cần đứng yên, xe chạy tiếp
+    [ ] Kéo cần lái rồi buông: cần tự về giữa
+    [ ] Điện thoại, hai ngón kéo cả hai cần: xe vừa chạy vừa rẽ
+    [ ] Đang chạy, bấm PHANH: ga về 0, xe đứng lại
+    [ ] Kéo cần ga xuống hết cỡ: xe lùi, dòng "xe nhận" ghi ga -0.25
+    [ ] Đẩy cần ga lên hết cỡ: dòng "xe nhận" ghi ga 1.00
+    [ ] Đang chạy, bấm Khóa: xe dừng; đẩy cần thì xe không chạy cho tới khi bấm Mở khóa
+
+AC3 – Lái bằng phím (máy tính)
+Bước: bấm Lái, Mở khóa. Thử cả lúc đang bật bộ gõ tiếng Việt.
+    [ ] Giữ W + A: xe tiến và rẽ trái, hai cần trên màn hình chạy theo
+    [ ] Nhả ra: ga giảm dần về 0, xe dừng
+    [ ] Giữ S: xe lùi, ga không quá -0.25; giữ D khi đang chạy: xe rẽ phải
+    [ ] Giữ W rồi bấm thêm Space: ga về 0 ngay
+    [ ] Bấm X: dừng khẩn, xe khóa
+
+AC4 – Dừng khẩn
+Bước: người thứ nhất lái xe chạy; mở trang thứ hai (tên khác), chọn cùng xe để xem. Người lái bấm DỪNG KHẨN.
+    [ ] Ga và lái về 0, xe khóa và dừng; nhật ký ghi tên xe và tên người bấm
+    [ ] Đẩy cần ga: xe không chạy; bấm Mở khóa thì lái lại được
+    [ ] Trang xem không có nút DỪNG KHẨN; bấm phím X ở trang xem thì xe vẫn chạy
+
+AC5 – Mất người lái hoặc mất kết nối
+Bước: trước mỗi dòng, bấm Mở khóa và cho xe chạy ga khoảng 30%. Sau mỗi dòng, xem ga trên màn hình đã về 0 và xe không tự chạy lại.
+    [ ] (a) Chuyển sang tab khác rồi quay lại: xe đã khóa
+    [ ] (b) Khóa màn hình điện thoại rồi mở lại: xe đã khóa
+    [ ] (c) Tắt Wi-Fi điện thoại: xe khóa, nhìn trong Gazebo; bật lại thì trang tự nối lại
+    [ ] (d) Máy tính, bấm sang cửa sổ khác mà trang vẫn còn thấy: ga về 0, xe KHÔNG khóa
+    [ ] (e) Terminal A nhấn Ctrl+C: sau khoảng 3 giây trang báo "mất tín hiệu", không lái được; chạy lại sim/sim.sh thì trang báo "đã kết nối"
+
+AC6 – Nhiều người, nhiều xe
+Bước: người 1 lái Xe 1, người 2 lái Xe 2 cùng lúc. Người 3 chọn Xe 1.
+    [ ] Hai xe chạy độc lập
+    [ ] Người 3 chỉ xem được, không có nút Lái, trang ghi ai đang lái
+    [ ] Người 1 đang chạy thì bấm Đổi xe: Xe 1 khóa và dừng, sau đó người 3 mới thấy nút Lái và lái được
+
+AC7 – Mạng LAN
+Bước: điện thoại chung Wi-Fi với máy chạy máy chủ, lái rồi bấm DỪNG KHẨN.
+    [ ] Lái và dừng khẩn được từ điện thoại
+    [ ] Góc trái trên có số độ trễ (ms). Ghi trung vị và p95 vào cột ghi chú của AC7
+
+BẢNG KẾT QUẢ
+------------
+Phần | Kết quả (Đạt / Không đạt) | Ghi chú
+-----+---------------------------+--------
+AC1  |                           |
+AC2  |                           |
+AC3  |                           |
+AC4  |                           |
+AC5  |                           |
+AC6  |                           |
+AC7  |                           |
+
+Kết luận US-07:

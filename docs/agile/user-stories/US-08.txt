@@ -37,7 +37,7 @@ AC4  Vận tốc
      Đạt khi   : chạy đều thì lệch không quá 0,2 m/s; đứng yên thì hiện 0; mất tín hiệu xe thì hiện "–", không giữ số cũ
 
 AC5  Độ nghiêng
-     Cách kiểm : trong Gazebo đặt một khối thấp, cho hai bánh bên trái leo lên; rồi cho hai bánh trước leo lên (cách này chưa thử)
+     Cách kiểm : trong Gazebo đặt một khối thấp, cho hai bánh bên trái leo lên; rồi cho cả xe leo lên một dốc (lệnh đặt khối: phiếu kiểm thử)
      Đạt khi   : chân trời giả nghiêng ngược phía xe nghiêng, đầu xe ngẩng thì đường chân trời hạ xuống; có số độ ngang và dọc kèm theo;
                  trên mặt phẳng thì gần 0 độ; mất tín hiệu xe thì hiện "–"
 

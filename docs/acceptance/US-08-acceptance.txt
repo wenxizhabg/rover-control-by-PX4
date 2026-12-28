@@ -1,0 +1,109 @@
+KIỂM THỬ CHẤP NHẬN – US-08: Theo dõi xe trên app: camera, vận tốc, độ nghiêng, hướng
+====================================================================================
+AC gốc: docs/agile/user-stories/US-08.txt (mục 2). File này chỉ ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt (ghi lý do vào bảng kết quả và docs/agile/bug-log.txt).
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Điện thoại         :
+Phiên bản code     :        (lệnh: git log --oneline -1)
+
+CHUẨN BỊ
+--------
+1. Mở 2 terminal ở thư mục gốc repo: Terminal A cho mô phỏng, Terminal B cho máy chủ.
+       git checkout main && git pull
+2. Test tự động (Terminal B):
+       source venv/bin/activate
+       pip install -r requirements.txt
+       pytest
+   Kết quả cần thấy: "128 passed" trở lên, không có "failed".
+3. Dọn mô phỏng cũ (Terminal A):
+       pkill -9 -f "gz sim"; pkill -9 -f px4
+4. Bật mô phỏng (Terminal A), chờ dòng "Ctrl+C để tắt tất cả.":
+       sim/sim.sh
+   Dùng bản đồ mặc định, vì các lệnh ở AC4, AC5 viết cho bản đồ này. Riêng AC1, AC2 xem hình rõ hơn với MAP=city sim/sim.sh.
+5. Bật MySQL và tạo bảng (Terminal B, chạy lại không mất dữ liệu):
+       sudo systemctl start mysql
+       sudo mysql < db/schema.sql
+6. Bật máy chủ cho hai xe (Terminal B):
+       python -m rover.web.server ackermann ackermann
+   Terminal B in địa chỉ dạng http://<IP máy>:8000.
+7. Máy tính mở http://localhost:8000. Điện thoại chung Wi-Fi mở địa chỉ ở bước 6, cầm ngang.
+8. Mỗi trang nhập một tên khác nhau rồi chọn xe. Tắt máy chủ cũ và tải lại trang nếu trang còn mở từ trước.
+9. Mở thêm Terminal C ở thư mục gốc repo, dùng cho AC4 và AC5.
+
+TỪNG TIÊU CHÍ
+-------------
+
+AC1 – Hình camera
+Bước: máy tính và điện thoại cùng chọn Xe 1. Một bên bấm Lái, Mở khóa, cho xe chạy.
+    [ ] Cả hai thấy hình từ Xe 1, hình đổi theo khi xe chạy
+    [ ] Bên đang xem bấm Đổi xe, chọn Xe 2: hình đổi sang camera của Xe 2
+
+AC2 – Số hình mỗi giây
+Bước: người lái chọn "5 hình/s", xem khoảng 5 giây; chọn "30 hình/s", xem khoảng 5 giây.
+    [ ] Chọn 5: hình giật hơn; chọn 30: hình mượt hơn (cả hai trang)
+    [ ] Trang người xem không có ô chọn này
+
+AC3 – Mất camera vẫn lái được
+Bước: Terminal A nhấn Ctrl+C, chạy CAMERAS=0 sim/sim.sh. Terminal B nhấn Ctrl+C rồi chạy lại máy chủ. Tải lại trang, lái Xe 1.
+    [ ] Trang hiện "không có hình camera"
+    [ ] Hai cần, vận tốc và DỪNG KHẨN vẫn dùng được
+Xong thì bật lại sim/sim.sh như bước 4 và chạy lại máy chủ.
+
+AC4 – Vận tốc
+Lái bằng điện thoại: nếu lái trên máy tính thì lúc bấm sang terminal, trang mất tiêu điểm và ga về 0.
+Bước: Terminal C tạo lệnh đo tốc độ thật của Xe 1 trong Gazebo (chép cả đoạn, từ export tới EOF):
+export GZ_IP=127.0.0.1
+cat > /tmp/toc_do.py <<'EOF'
+import time; from gz.transport13 import Node; from gz.msgs10.pose_v_pb2 import Pose_V
+p = []
+def cb(m):
+    for q in m.pose:
+        if q.name == "rover_ackermann_0": p.append((m.header.stamp.sec + m.header.stamp.nsec / 1e9, q.position.x, q.position.y))
+n = Node(); n.subscribe(Pose_V, "/world/rover/dynamic_pose/info", cb); time.sleep(1.5)
+a, b = p[0], p[-1]; print("Gazebo:", round(((b[1]-a[1])**2 + (b[2]-a[2])**2)**.5 / (b[0]-a[0]), 2), "m/s")
+EOF
+      Cho Xe 1 chạy thẳng, ga giữ nguyên khoảng 30%, chờ số trên trang đứng yên rồi chạy (Terminal C):
+       /usr/bin/python3 /tmp/toc_do.py
+    [ ] Số trên trang và số lệnh in ra lệch không quá 0,2 m/s. Trang:          Gazebo:
+    [ ] Bấm PHANH, xe đứng yên: trang hiện 0.0
+    [ ] Terminal A nhấn Ctrl+C, chờ khoảng 3 giây: trang hiện "–", không giữ số cũ
+
+AC5 – Độ nghiêng
+Bước 1: tắt rồi bật lại sim/sim.sh để xe về chỗ đầu. Xe đứng yên trên mặt phẳng.
+    [ ] Hai số độ dưới chân trời giả gần 0 (trong khoảng ±2°)
+Bước 2: Terminal C đặt một dốc thấp chỉ nằm trước hai bánh bên trái của Xe 1:
+       export GZ_IP=127.0.0.1
+       gz service -s /world/rover/create --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 5000 --req "sdf: '<sdf version=\"1.9\"><model name=\"doc_trai\"><static>1</static><pose>2.5 0.35 0.02 0 -0.07 0</pose><link name=\"l\"><collision name=\"c\"><geometry><box><size>2 0.4 0.1</size></box></geometry></collision><visual name=\"v\"><geometry><box><size>2 0.4 0.1</size></box></geometry></visual></link></model></sdf>'"
+      Lái Xe 1, đẩy ga khoảng 25%, bánh trái leo lên khoảng nửa dốc thì bấm PHANH.
+    [ ] Xe nghiêng phải; đường chân trời nghiêng ngược lại; số "↔" dương, khoảng 3° đến 8°
+Bước 3: Terminal A tắt rồi bật lại sim/sim.sh, Terminal C đặt một dốc rộng trước Xe 1:
+       export GZ_IP=127.0.0.1
+       gz service -s /world/rover/create --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 5000 --req "sdf: '<sdf version=\"1.9\"><model name=\"doc_thang\"><static>1</static><pose>4 0 0.21 0 -0.1745 0</pose><link name=\"l\"><collision name=\"c\"><geometry><box><size>3 2 0.1</size></box></geometry></collision><visual name=\"v\"><geometry><box><size>3 2 0.1</size></box></geometry></visual></link></model></sdf>'"
+      Lái Xe 1, đẩy ga khoảng 40%, cả xe nằm trên dốc thì bấm PHANH. Đừng chạy quá đầu dốc.
+    [ ] Đầu xe ngẩng; đường chân trời hạ xuống; số "↕" dương, khoảng 8° đến 11°
+    [ ] Terminal A nhấn Ctrl+C, chờ khoảng 3 giây: số độ hiện "–"
+
+AC6 – Hướng xe
+Bước: bật lại sim/sim.sh. Lúc mới bật, Xe 1 quay về hướng Đông. Lái Xe 1 chạy chậm, bẻ hết lái sang phải cho xe đi hết một vòng.
+      Hướng trong Gazebo: trục x (đỏ) chỉ về Đông, trục y (xanh lá) chỉ về Bắc.
+    [ ] Lúc mới bật: la bàn chỉ khoảng 90° Đông
+    [ ] Rẽ phải: số tăng dần Đông, Nam, Tây, Bắc, rồi về Đông, khớp hướng xe trong Gazebo
+    [ ] Terminal A nhấn Ctrl+C, chờ khoảng 3 giây: la bàn hiện "–"
+
+BẢNG KẾT QUẢ
+------------
+Phần | Kết quả (Đạt / Không đạt) | Ghi chú
+-----+---------------------------+--------
+AC1  |                           |
+AC2  |                           |
+AC3  |                           |
+AC4  |                           |
+AC5  |                           |
+AC6  |                           |
+
+Kết luận US-08:

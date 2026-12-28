@@ -1,0 +1,85 @@
+KIỂM THỬ CHẤP NHẬN – US-09: Lịch sử lái và phát lại đường chạy
+==============================================================
+AC gốc: docs/agile/user-stories/US-09.txt (mục 2). File này chỉ ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt (ghi lý do vào bảng kết quả và docs/agile/bug-log.txt).
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Điện thoại         :
+Phiên bản code     :        (lệnh: git log --oneline -1)
+
+CHUẨN BỊ
+--------
+1. Mở 2 terminal ở thư mục gốc repo: Terminal A cho mô phỏng, Terminal B cho máy chủ.
+       git checkout main && git pull
+2. Test tự động (Terminal B):
+       source venv/bin/activate
+       pip install -r requirements.txt
+       pytest
+   Kết quả cần thấy: "128 passed" trở lên, không có "failed".
+3. Dọn mô phỏng cũ (Terminal A):
+       pkill -9 -f "gz sim"; pkill -9 -f px4
+4. Bật mô phỏng (Terminal A), chờ dòng "Ctrl+C để tắt tất cả.":
+       sim/sim.sh
+   Cửa sổ Gazebo hiện xe. Muốn chạy trong thành phố thì dùng: MAP=city sim/sim.sh (lần đầu tải mẫu 2–4 phút).
+5. Bật MySQL và tạo bảng (Terminal B, chạy lại không mất dữ liệu):
+       sudo systemctl start mysql
+       sudo mysql < db/schema.sql
+6. Bật máy chủ cho hai xe (Terminal B):
+       python -m rover.web.server ackermann ackermann
+   Terminal B in địa chỉ dạng http://<IP máy>:8000.
+7. Máy tính mở http://localhost:8000. Điện thoại chung Wi-Fi mở địa chỉ ở bước 6, cầm ngang.
+8. Mỗi trang nhập một tên khác nhau rồi chọn xe. Tắt máy chủ cũ và tải lại trang nếu trang còn mở từ trước.
+9. Mở thêm Terminal C, dùng cho AC4.
+10. Trang Lịch sử: bấm "Lịch sử các lần lái" ở màn hình chọn xe, hoặc mở http://localhost:8000/history.
+
+TỪNG TIÊU CHÍ
+-------------
+
+AC1 – Danh sách lần lái
+Bước: vào tên thứ nhất, lái Xe 1 khoảng 10 giây, bấm Đổi xe. Đổi sang tên thứ hai, lái khoảng 10 giây, bấm Đổi xe. Mở trang Lịch sử.
+    [ ] Có đủ hai lần lái, lần của tên thứ hai ở trên cùng
+    [ ] Mỗi lần ghi người lái, xe, giờ bắt đầu, thời gian lái, lý do kết thúc; đúng với lúc lái
+
+AC2 – Phát lại đường chạy
+Bước: lái Xe 1 một vòng có rẽ trái, rẽ phải và lùi, bấm Đổi xe. Mở lần lái đó trong Lịch sử, bấm Phát.
+    [ ] Hình tam giác chạy dọc đường đã đi, đúng hình dạng và đúng chiều rẽ; đoạn lùi thì đầu xe không quay ngược lại
+    [ ] Ở 1x, nhanh chậm như lúc lái; 2x và 4x nhanh hơn
+    [ ] Bấm Dừng thì đứng yên; kéo thanh thời gian thì xe tới đúng chỗ lúc đó
+
+AC3 – Nhật ký khớp với đường chạy
+Bước: lái Xe 1, đang chạy thì bấm DỪNG KHẨN một lần, bấm Đổi xe. Mở lần lái đó, bấm Phát.
+    [ ] Nhật ký có đủ: mở khóa, đang chạy thế nào, dừng khẩn, khóa
+    [ ] Phát tới đâu thì dòng nhật ký lúc đó được tô và tự cuộn tới
+    [ ] Có chấm đỏ "dừng khẩn" trên đường chạy; xe dừng ở gần chấm đó (còn trôi thêm một đoạn ngắn)
+    [ ] Bấm vào dòng "bấm DỪNG KHẨN" trong nhật ký: xe nhảy tới chấm đỏ
+
+AC4 – MySQL lỗi vẫn lái được
+Bước: lái bằng điện thoại (lái trên máy tính thì lúc bấm sang terminal ga về 0). Đang lái thì Terminal C chạy:
+       sudo systemctl stop mysql
+      Lái thêm khoảng 30 giây, mở trang Lịch sử trên máy tính (đừng mở trên điện thoại đang lái, chuyển tab sẽ khóa xe). Sau đó chạy:
+       sudo systemctl start mysql
+      Lái thêm vài giây, bấm Đổi xe, chờ khoảng 10 giây rồi bấm "Thử lại" ở trang Lịch sử.
+    [ ] MySQL tắt: xe lái bình thường, không bị khựng
+    [ ] MySQL tắt: trang Lịch sử hiện "Không đọc được lịch sử, MySQL chưa chạy" và nút Thử lại
+    [ ] MySQL bật lại: lần lái đó có trong danh sách, phát lại có cả đoạn lái lúc MySQL tắt
+
+AC5 – Xem lịch sử không ảnh hưởng người đang lái
+Bước: người 1 lái Xe 1. Người 2, trên máy khác, mở một lần lái cũ của Xe 1, bấm Phát, kéo thanh thời gian, đổi 4x.
+    [ ] Xe 1 trong Gazebo chỉ chạy theo người 1
+    [ ] Người 1 không thấy khựng; nhật ký của Xe 1 không có thêm dòng lạ
+
+BẢNG KẾT QUẢ
+------------
+Phần | Kết quả (Đạt / Không đạt) | Ghi chú
+-----+---------------------------+--------
+AC1  |                           |
+AC2  |                           |
+AC3  |                           |
+AC4  |                           |
+AC5  |                           |
+
+Kết luận US-09:
