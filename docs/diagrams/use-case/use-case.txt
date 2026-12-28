@@ -1,59 +1,65 @@
 SƠ ĐỒ USE CASE – CHÚ THÍCH
 =========================
 File nguồn : docs/diagrams/use-case/use-case.mmd
-File ảnh   : docs/diagrams/use-case/use-case.svg (Hình 4.1 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 4.
+File ảnh   : docs/diagrams/use-case/use-case.svg (Hình 4.1; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
+Phiên bản  : Sprint 6, khớp code commit 31ef031. UC1 đến UC4 giữ số cũ; UC5, UC6, UC7 là mới.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-Ai dùng app và dùng app để làm gì. App cho một người vận hành điều khiển một xe rover chạy PX4 bằng bàn phím,
-qua giao thức MAVLink; trong dự án, xe được mô phỏng bằng PX4 SITL + Gazebo. Đây là sơ đồ nên xem đầu tiên.
+Ai dùng app và dùng app để làm gì. Nhiều người mở app bằng trình duyệt; mỗi xe một người lái, người khác chỉ xem.
+Đây là sơ đồ nên xem đầu tiên.
 
 2. CÁCH ĐỌC
 -----------
-- Khối vàng: actor, người hoặc hệ thống bên ngoài app.
+- Khối vàng: actor, người hoặc hệ thống bên ngoài app. Bên trái là người, bên phải là hệ thống.
 - Khung "Hệ thống: App rover": ranh giới phần nhóm làm.
-- Hình bầu dục: use case, một việc trọn vẹn mà người vận hành làm được với app.
+- Hình bo tròn: use case, một việc trọn vẹn mà người dùng làm được với app.
 - Đường nối actor – use case: actor tham gia use case đó.
+- Mũi tên tam giác rỗng "cũng là": người lái cũng là người xem, nên làm được mọi việc của người xem.
+- Use case xếp theo actor để các đường nối ít cắt nhau, không xếp theo số.
 
 3. DIỄN GIẢI
 ------------
 Actor:
-- Người vận hành (actor chính): người bắt đầu mọi use case, bằng bàn phím; xem kết quả trên cửa sổ app.
-- PX4 SITL (actor phụ): autopilot của xe. App phải trao đổi với PX4 để làm xong UC1, UC2, UC3.
+- Người xem: bất kỳ ai mở trang, nhập tên và chọn xe.
+- Người lái: người xem đã nhận quyền lái của một xe. Mỗi xe tối đa một người lái.
+- PX4 SITL: autopilot của xe. Camera Gazebo: nguồn hình. MySQL: nơi lưu lịch sử.
 
 Use case:
-- UC1 Quan sát kết nối và trạng thái xe: app tự nghe xe ngay khi mở; hiện WAITING / CONNECTED / LOST và số liệu thô
-  PX4 gửi về (HEARTBEAT, vị trí, tư thế).
-- UC2 Mở khóa / khóa xe: bấm R thì app gửi lệnh mở khóa, bấm F gửi lệnh khóa; PX4 trả lời chấp nhận hay từ chối.
-- UC3 Lái xe: giữ W / S để tiến / lùi, A / D để rẽ, Space để phanh; app gửi lệnh lái liên tục, PX4 lái xe.
-- UC4 Dừng khẩn cấp: bấm X thì ga về 0 ngay, bộ lái bị chốt và app gửi lệnh khóa. UC4 không nối với PX4 vì
-  phần chính (ga về 0, chốt bộ lái) app tự làm; lệnh khóa gửi đi là phần dùng chung với UC2.
+- UC1 Chọn xe, xem trạng thái: thấy danh sách xe, xe nào đang có người lái; chọn xe thì thấy kết nối, tốc độ, độ nghiêng,
+  hướng, nhật ký. Người xem và người lái thấy cùng số liệu.
+- UC2 Mở khóa / khóa xe: bấm Mở khóa hoặc Khóa; PX4 trả lời chấp nhận hay từ chối.
+- UC3 Lái xe: kéo cần ga, cần lái hoặc giữ W / S / A / D; phanh bằng nút PHANH hoặc Space. Lùi tối đa 25% ga.
+- UC4 Dừng khẩn cấp: bấm DỪNG KHẨN hoặc phím X; ga về 0, xe bị khóa, muốn chạy lại phải bấm Mở khóa.
+- UC5 Nhận / nhả quyền lái: xe đang trống thì bấm Lái để nhận. Người lái nhả quyền, rời xe hoặc rớt mạng thì xe tự khóa;
+  xe đứng yên rồi người khác mới nhận được. UC5 nối với PX4 vì phải đợi xe báo đã khóa.
+- UC6 Xem camera: xem hình từ xe; chỉ người lái đổi được số hình mỗi giây.
+- UC7 Xem lại lịch sử lái: chọn một lần lái, xem nhật ký và phát lại đường chạy. Không cần chọn xe trước.
 
-Thứ tự dùng thường gặp (cũng là kịch bản demo): UC1 thấy CONNECTED -> UC2 bấm R -> UC3 giữ W, A, D -> UC4 bấm X.
+Thứ tự dùng thường gặp: UC1 chọn xe -> UC5 bấm Lái -> UC2 mở khóa -> UC3 lái -> UC4 dừng khẩn -> UC7 xem lại.
 
 Điều kiện trước (ghi bằng chữ, không vẽ trên sơ đồ):
-- UC2, UC3 chỉ gửi lệnh khi UC1 báo CONNECTED.
-- UC3 cần xe đã mở khóa ở UC2.
-- UC4 dùng được lúc nào cũng được; lệnh khóa chỉ gửi khi đang CONNECTED.
+- UC2, UC3, UC4 cần đã nhận quyền lái ở UC5.
+- UC2, UC3 chỉ gửi lệnh khi xe đang CONNECTED; UC3 cần thêm xe đã mở khóa ở UC2.
+- UC4: ga về 0 và chốt lái lúc nào cũng làm ngay; lệnh khóa chỉ gửi khi xe đang CONNECTED.
+- UC7 cần MySQL đang chạy.
 
 Vì sao không có «include», «extend»:
-- «include» dùng khi một use case luôn gọi use case khác để làm một phần việc của nó. Ở đây mỗi phím là một việc riêng,
-  không use case nào gọi use case nào; "phải kết nối", "phải mở khóa" chỉ là điều kiện trước.
-- «extend» dùng khi một use case chỉ chen vào use case khác ở một điểm định trước. Phím X dùng được cả khi xe đang khóa,
-  không chỉ trong lúc lái, nên UC4 không phải phần mở rộng của UC3.
+- Mỗi nút là một việc riêng, không use case nào luôn gọi use case khác. "Phải có quyền lái", "phải mở khóa" chỉ là điều kiện trước.
+- DỪNG KHẨN dùng được cả khi xe đang khóa, không chỉ trong lúc lái, nên UC4 không phải phần mở rộng của UC3.
+- Việc ghi lịch sử tự chạy trong lúc lái, người dùng không bấm gì, nên không phải một use case riêng.
 
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
-- 4 use case là 4 khả năng app có ở bản cuối. Mỗi use case truy được về user story, tiêu chí chấp nhận và test tự động
-  trong docs/agile/use-cases.txt.
-- Ranh giới hệ thống cho thấy phạm vi: app chỉ điều khiển tay và quan sát. Không có chạy tự động theo lộ trình;
-  US-06 (tỷ lệ gói tin bị rớt) còn nằm trong product backlog.
+- Quyền lái tách khỏi việc xem: nhiều người theo dõi một xe mà không ai giành tay lái của nhau.
+- Phạm vi: app chỉ điều khiển tay, quan sát và xem lại. Không có chạy tự động theo lộ trình.
 
 5. NGUỒN
 --------
-UC1 | US-01, US-02, US-04, US-05 AC6 | rover/core/vehicle.py LinkMonitor; rover/core/view.py render
-UC2 | US-03a                         | rover/app.py _request_arm; rover/core/vehicle.py ArmControl
-UC3 | US-03b, US-05                  | rover/app.py step bước 3; rover/core/vehicle.py DriveController
-UC4 | US-05 AC4                      | rover/app.py _handle_key nhánh EMERGENCY_STOP
-Actor, điều kiện trước             | docs/agile/use-cases.txt
+UC1 | US-02, US-07 AC6, US-08 AC4–AC6 | rover/web/controller.py _join, broadcast; rover/core/vehicle_model.py snapshot
+UC2 | US-03a, US-07                   | rover/core/vehicle_model.py request_arm; rover/core/vehicle.py ArmControl
+UC3 | US-07 AC2, AC3                  | rover/core/vehicle_model.py command, drive_keys, MAX_REVERSE
+UC4 | US-07 AC4                       | rover/core/vehicle_model.py emergency_stop
+UC5 | US-07 AC5, AC6                  | rover/core/vehicle_model.py take, leave, _update_seat
+UC6 | US-08 AC1–AC3                   | rover/web/camera.py VehicleCamera; rover/web/controller.py nhánh camera_fps
+UC7 | US-09 AC1–AC5                   | rover/web/history_api.py; rover/web/static/history.js

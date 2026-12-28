@@ -37,18 +37,22 @@ config:
     hideEmptyMembersBox: true
 ---
 flowchart TD
-    recv["Nhận gói từ xe, đọc phím"]
-    cmd["Xử lý phím vừa bấm"]
-    quit(["Thoát"])
-    can{"Lái được?"}
-    drive["Ga, lái theo phím giữ"]
-    zero["Ga, lái = 0"]
-    send["Gửi MANUAL_CONTROL<br/>nếu CONNECTED, rồi vẽ màn hình"]
+    recv["Đọc gói từ xe, tính trạng thái kết nối"]
+    lost{"Xe vừa khóa hoặc<br/>mất kết nối?"}
+    halt["Ga, lái = 0, đổi epoch"]
+    silent{"Người lái im lặng<br/>quá 0,4 s?"}
+    lock["Ga, lái = 0, đổi epoch,<br/>gửi lệnh khóa"]
+    keep["Khóa lại nếu xe chưa khóa, lưu đường chạy,<br/>nhả quyền lái nếu xe đã dừng"]
+    keys{"Đang lái<br/>bằng phím?"}
+    ramp["Tăng, giảm dần ga, lái"]
+    send["Gửi MANUAL_CONTROL nếu CONNECTED"]
 
-    recv -- đóng cửa sổ --> quit
-    recv --> cmd
-    cmd -- gặp Q --> quit
-    cmd --> can
-    can -- có --> drive --> send
-    can -- không --> zero --> send
-    send -- vòng kế --> recv
+    recv --> lost
+    lost -- có --> halt --> keep
+    lost -- không --> silent
+    silent -- có --> lock --> keep
+    silent -- không --> keep
+    keep --> keys
+    keys -- có --> ramp --> send
+    keys -- không --> send
+    send -- "vòng kế" --> recv

@@ -1,8 +1,8 @@
 TỔNG QUAN HỆ THỐNG – CHÚ THÍCH
 =============================
 File nguồn : docs/diagrams/system-overview/system-overview.mmd
-File ảnh   : docs/diagrams/system-overview/system-overview.svg (Hình 5.1 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 4.
+File ảnh   : docs/diagrams/system-overview/system-overview.svg (Hình 5.1; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
+Phiên bản  : Sprint 6, khớp code commit 31ef031. Bản Sprint 4 (cửa sổ pygame) xem trong lịch sử git.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
@@ -10,49 +10,61 @@ Bức tranh lớn của hệ thống: có những phần nào, phần nào nhóm
 
 2. CÁCH ĐỌC
 -----------
-- Khối xanh: phần nhóm viết (App rover). Khối vàng: người dùng và phần mềm có sẵn.
-- Mũi tên hai đầu: dữ liệu đi cả hai chiều. Chữ trên mũi tên: đi bằng đường nào và mang nội dung gì.
+- Khối xanh: phần nhóm viết. Khối vàng: phần mềm có sẵn. Khối "Trình duyệt" màu xanh vì trang web chạy trong đó là của nhóm;
+  bản thân trình duyệt là phần mềm có sẵn trên điện thoại, máy tính.
+- Mũi tên hai đầu: dữ liệu đi cả hai chiều. Mũi tên một đầu: chỉ đi theo chiều đó.
+- Chữ cạnh mũi tên: đi bằng đường nào hoặc mang nội dung gì.
 
 3. DIỄN GIẢI
 ------------
-Người vận hành <-> App rover
-- Người vận hành giữ W / S / A / D để lái, Space phanh; bấm R mở khóa, F khóa, X dừng khẩn, Q thoát.
-- Cửa sổ app in số liệu thô nhận từ xe, phím đang giữ, lệnh lái đang gửi và nhật ký lệnh đã gửi / nhận.
+Trình duyệt <-> Máy chủ web rover
+- Nhiều người mở trang cùng lúc bằng điện thoại, máy tính trong cùng mạng LAN. Mỗi xe chỉ một người lái, người khác xem.
+- HTTP: tải trang lái, trang lịch sử và dữ liệu của các lần lái.
+- WebSocket /ws: trang gửi lệnh lái 20 lần / giây, máy chủ gửi số liệu của xe 15 lần / giây.
+- WebSocket /camera: hình camera, đi đường riêng để hình chậm không làm chậm lệnh lái.
 
-App rover <-> PX4 SITL + Gazebo
-- PX4 là phần mềm autopilot cho xe tự hành; MAVLink là giao thức gói tin PX4 dùng để nói chuyện với ứng dụng bên ngoài.
-- App nghe gói MAVLink 2 ở cổng UDP 14540, chạy trên cùng một máy với mô phỏng.
-- App gửi:
-    COMMAND_LONG 176  đổi xe sang chế độ Manual (lái tay)
-    COMMAND_LONG 400  mở khóa (param1 = 1) / khóa (param1 = 0)
-    MANUAL_CONTROL    mức ga và mức lái, gửi mỗi vòng lặp (khoảng 30 lần / giây) khi đang kết nối
-- App nhận:
+Máy chủ web rover <-> PX4 SITL
+- PX4 là phần mềm autopilot cho xe tự hành; SITL (Software In The Loop) là chạy nó trên máy tính thay vì trên mạch của xe thật.
+  MAVLink là giao thức gói tin PX4 dùng để nói chuyện với ứng dụng bên ngoài.
+- Mỗi xe một bản PX4 và một cổng UDP: xe 1 ở cổng 14540, xe 2 ở cổng 14541, cứ thế tăng dần.
+- Máy chủ gửi:
+    COMMAND_LONG 176    đổi xe sang chế độ Manual (lái tay)
+    COMMAND_LONG 400    mở khóa (param1 = 1) / khóa (param1 = 0)
+    MANUAL_CONTROL      mức ga và mức lái, 30 lần / giây khi đang kết nối, kể cả khi bằng 0
+- Máy chủ nhận:
     HEARTBEAT           xe còn sống, có cờ armed (đã mở khóa hay chưa)
     COMMAND_ACK         PX4 chấp nhận hay từ chối lệnh mở / khóa
-    LOCAL_POSITION_NED  vị trí, vận tốc của xe
+    GPS_RAW_INT         tốc độ và vị trí GPS
+    LOCAL_POSITION_NED  vị trí, vận tốc PX4 ước lượng, chỉ dùng khi không có GPS
     ATTITUDE            góc nghiêng, hướng của xe
 
-PX4 SITL + Gazebo
-- PX4 SITL (Software In The Loop) chạy phần mềm PX4 trên máy tính thay vì trên mạch của xe thật; Gazebo mô phỏng xe
-  và môi trường. Cả hai được bật bằng một lệnh: make px4_sitl gz_rover_ackermann (xe lái bánh trước kiểu ô tô).
-- Có thể dùng xe khác: make px4_sitl gz_r1_rover, rồi chạy app bằng python -m rover r1.
+PX4 SITL <-> Gazebo
+- Gazebo mô phỏng xe và môi trường. PX4 gửi lệnh động cơ, bánh lái; Gazebo trả số đo cảm biến. Phần này có sẵn, nhóm không viết.
+- Cả hai được bật bằng sim/sim.sh.
+
+Gazebo -> Máy chủ web rover
+- Hình camera của xe lấy thẳng từ Gazebo, không qua PX4. Chỉ lấy khi có người đang xem.
+
+Máy chủ web rover <-> MySQL
+- Ghi: người lái, giờ bắt đầu và kết thúc, nhật ký, đường chạy (tối đa 5 điểm / giây). Đọc: khi có người mở trang Lịch sử.
 
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
-- App chỉ nói chuyện với PX4 qua MAVLink, không gọi trực tiếp vào Gazebo. Mục tiêu dự án là điều khiển xe thật qua
-  Wi-Fi; khi đó về nguyên tắc chỉ đổi địa chỉ UDP mà app nghe (tham số url của MavlinkVehicleLink). Nhóm chưa thử
-  với xe thật.
-- Chi tiết bên trong App rover: docs/diagrams/class/. Thứ tự các gói khi mở khóa, lái, dừng khẩn: docs/diagrams/sequence/.
+- Người dùng không phải cài gì, chỉ cần trình duyệt. Trang web không dùng Internet, nên chỉ cần chung mạng LAN.
+- MySQL hoặc camera hỏng thì vẫn lái được, vì hai phần này tách khỏi đường gửi lệnh lái.
+- Lệnh lái chỉ đi qua MAVLink, không gọi thẳng vào Gazebo. Với xe thật, về nguyên tắc chỉ đổi địa chỉ UDP và nguồn camera;
+  nhóm chưa thử với xe thật.
+- Chi tiết bên trong máy chủ: docs/diagrams/class/. Thứ tự các gói: docs/diagrams/sequence/.
 
 5. NGUỒN
 --------
-Phím                        | rover/core/view.py KEY_BINDINGS, KEY_HINT; rover/drivers/screen.py HELD_KEYS
-App rover (python -m rover) | rover/__main__.py; README mục chạy app
-Lệnh bật mô phỏng, xe r1    | README; rover/core/vehicle.py PROFILES
-PX4, MAVLink, SITL, Gazebo  | tài liệu PX4: https://docs.px4.io/main/en/simulation/
-Mục tiêu điều khiển qua Wi-Fi | README mục Mục tiêu dự án
-UDP 14540, tham số url      | rover/drivers/mavlink.py DEFAULT_URL = "udpin:0.0.0.0:14540", MavlinkVehicleLink.__init__
-COMMAND_LONG 176            | rover/drivers/mavlink.py send_manual_mode
-COMMAND_LONG 400            | rover/drivers/mavlink.py send_arm
-MANUAL_CONTROL, 30 lần/giây | rover/drivers/mavlink.py send_drive; rover/app.py step; rover/drivers/screen.py FPS = 30
-Các gói nhận về             | rover/drivers/mavlink.py poll (gói khác bị bỏ qua); rover/core/model.py
+Cổng 8000, UDP 14540 + số xe    | rover/web/server.py PORT, FIRST_UDP_PORT, main
+Các đường HTTP, WebSocket       | rover/web/server.py make_app; rover/web/history_api.py add_history_routes
+20 lần / giây từ trang web      | rover/web/static/drive.js setInterval (sendDrive, 50)
+30 và 15 lần / giây             | rover/web/server.py TICK_S, _view_loop
+Mỗi xe một người lái            | rover/core/vehicle_model.py VehicleModel.take
+Gói gửi, nhận                   | rover/drivers/mavlink.py MavlinkVehicleLink; rover/drivers/mavlink_gps.py WebVehicleLink
+Vì sao ưu tiên tốc độ GPS       | docs/agile/bug-log.txt B05
+Camera                          | rover/drivers/gazebo_camera.py, gazebo_camera_reader.py; rover/web/camera.py
+MySQL                           | rover/drivers/mysql_history.py, mysql_reader.py; db/schema.sql
+PX4, MAVLink, SITL, Gazebo      | tài liệu PX4: https://docs.px4.io/main/en/simulation/

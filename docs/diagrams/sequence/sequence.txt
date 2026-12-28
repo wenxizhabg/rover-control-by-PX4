@@ -1,58 +1,61 @@
-SƠ ĐỒ TUẦN TỰ – MỞ KHÓA, LÁI, DỪNG KHẨN
-======================================
+SƠ ĐỒ TUẦN TỰ – NHẬN LÁI, MỞ KHÓA, LÁI, DỪNG KHẨN, MẤT NGƯỜI LÁI
+===============================================================
 File nguồn : docs/diagrams/sequence/sequence.mmd (Mermaid sequenceDiagram)
-File ảnh   : docs/diagrams/sequence/sequence.svg (Hình 5.4 trong báo cáo; xuất từ file nguồn)
-Phiên bản  : Sprint 4, khớp code commit 78c7206. Thay cho sequence-arm và sequence-drive của Sprint 3.
-Bản cho slide: sequence-1-arm (mở khóa) và sequence-2-drive (lái, dừng khẩn), .mmd và .svg cùng thư mục. Hai bản này rút gọn
-             từ sơ đồ chính để mỗi hình vừa một slide mà chữ vẫn đủ to (docs/diagrams/README.txt), số thứ tự đánh lại từ 1.
+File ảnh   : docs/diagrams/sequence/sequence.svg (Hình 5.4; xuất từ file nguồn)
+Phiên bản  : Sprint 6, khớp code commit 31ef031.
+Bản cho slide: sequence-1-arm (nhận lái, mở khóa) và sequence-2-drive (lái, dừng khẩn), .mmd và .svg cùng thư mục. Hai bản này
+             rút gọn: gộp FleetController và VehicleModel thành "Máy chủ", bỏ bớt gói trả lời, số thứ tự đánh lại từ 1.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-Thứ tự các lệnh và gói MAVLink giữa người vận hành, app và PX4 trong đúng kịch bản demo:
-bấm R để mở khóa, nhấn và giữ W để chạy, rồi bấm X để dừng khẩn.
+Một lệnh đi từ người lái tới xe qua những phần nào, theo thứ tự nào, trong đúng kịch bản demo: nhận lái, mở khóa, lái,
+dừng khẩn; và máy chủ làm gì khi người lái rớt mạng.
 
 2. CÁCH ĐỌC
 -----------
-- Ba cột: người vận hành, App rover, PX4 SITL. Bên trong app, lệnh đi qua MavlinkVehicleLink (xem mục 5).
-- Thời gian chạy từ trên xuống. Số ở đầu mũi tên là thứ tự, từ 1 tới 19.
-- Mũi tên liền: gửi lệnh / gói. Mũi tên đứt: dữ liệu trả về hoặc hiện lên màn hình.
-- Dải vàng: tên từng phần; dải đầu tiên là điều kiện chung, đúng trong cả sơ đồ.
-- Khung "loop": các bước lặp lại mỗi vòng, chừng nào còn giữ W.
+- Năm cột: người lái, trang web (View), FleetController (Controller), VehicleModel (Model), PX4 SITL.
+- Thời gian chạy từ trên xuống. Số ở đầu mũi tên là thứ tự, từ 1 tới 28.
+- Mũi tên liền: gửi lệnh. Mũi tên đứt: dữ liệu trả về. Mũi tên đứt có dấu x: tin không tới được.
+- Dải vàng ngang: tên từng phần; dải đầu tiên là việc luôn chạy, đúng trong cả sơ đồ. Ô vàng nhỏ: việc VehicleModel tự làm.
+- Khung "loop": các bước lặp lại khi đang lái.
+- Từ trang web tới FleetController là tin WebSocket /ws dạng JSON; "take", "arm", "estop"... là trường type của tin.
 
 3. DIỄN GIẢI
 ------------
-Điều kiện chung: từ lúc CONNECTED, mỗi vòng app đều gửi MANUAL_CONTROL; chưa lái được thì ga, lái = 0.
-PX4 cần dòng lệnh này để cho mở khóa ở chế độ Manual.
-Mở khóa (1–7):
-  1–3    Bấm R. App gửi lệnh đổi chế độ Manual (COMMAND_LONG 176) rồi lệnh mở khóa (COMMAND_LONG 400, param1 = 1).
-  4–6    PX4 trả COMMAND_ACK cho từng lệnh (app bỏ qua ACK của lệnh 176; ACK của lệnh 400 có result = 0 là chấp nhận),
-         HEARTBEAT kế tiếp có armed = 1.
-  7      App đọc các gói này ở vòng sau và ghi nhật ký: "nhận COMMAND_ACK 400 result=0", "HEARTBEAT armed 0 -> 1".
-Lái (8–13):
-  8–10   Mỗi lần nhấn W khi lái được, app gửi lại lệnh đổi Manual để xe thoát chế độ Hold và nhận lệnh lái
-         (kết quả spike US-03b/T0 Q2); app bỏ qua ACK của lệnh này.
-  11–13  Giữ W: mỗi vòng app tăng dần mức ga và gửi MANUAL_CONTROL. PX4 lái xe trong Gazebo và gửi về vị trí
-         (LOCAL_POSITION_NED), tư thế (ATTITUDE); app in các số đó ra màn hình.
-Dừng khẩn (14–19):
-  14–16  Bấm X: ga, lái về 0 ngay, bộ lái bị chốt (giữ W cũng không chạy), app gửi lệnh khóa (param1 = 0) và ghi
-         nhật ký "DỪNG KHẨN".
-  17–19  PX4 trả COMMAND_ACK, HEARTBEAT kế tiếp có armed = 0; app ghi vào nhật ký. Muốn chạy lại phải bấm R.
+Luôn chạy: VehicleModel gửi MANUAL_CONTROL 30 lần / giây khi CONNECTED (chưa lái được thì ga, lái = 0); FleetController lấy số liệu
+của VehicleModel và gửi tin state cho mọi trang 15 lần / giây. Các mũi tên "state" trong hình là tin state đầu tiên có số liệu mới.
+Nhận quyền lái (1–4): xe đang trống thì người bấm Lái được nhận quyền; epoch tăng 1 để bỏ mọi lệnh cũ.
+  Tin state báo role = driver, trang mở cần ga, cần lái.
+Mở khóa (5–12):
+  8–9    Gửi đổi chế độ Manual (COMMAND_LONG 176) rồi mở khóa (COMMAND_LONG 400, param1 = 1).
+  10–11  PX4 trả COMMAND_ACK (result = 0 là chấp nhận), HEARTBEAT kế tiếp có armed = 1. ACK của lệnh 176 bị bỏ qua, không vẽ.
+  12     Tin state báo can_drive = true, lúc này cần và phím mới có tác dụng.
+Lái (13–18), 20 lần / giây:
+  14     Trang gửi "keys" (phím đang giữ) hoặc "drive" (vị trí cần), luôn kèm epoch. Buông tay trang vẫn gửi đều.
+  15     VehicleModel bỏ lệnh nếu không phải người lái, sai epoch hoặc xe chưa lái được.
+  16     Với cần: gửi MANUAL_CONTROL ngay. Với phím: mức ga, lái tăng giảm dần trong vòng lặp 30 lần / giây.
+         Bắt đầu lái từ ga 0 thì gửi thêm lệnh 176 để xe thoát chế độ Hold (không vẽ).
+  17     Gói nhận về: GPS_RAW_INT (tốc độ, vị trí), LOCAL_POSITION_NED, ATTITUDE. PX4 gửi theo nhịp riêng, không phải trả lời
+         từng lệnh.
+Dừng khẩn (19–25): ga, lái về 0, chốt lái, gửi lệnh khóa (param1 = 0). HEARTBEAT kế tiếp có armed = 0.
+  Trang có thể thấy emergency = true trước khi xe báo armed = 0. Muốn chạy lại phải bấm Mở khóa.
+Mất người lái (26–28): quá 0,4 s không có lệnh thì máy chủ tự đưa ga về 0 và khóa xe. Chưa báo khóa thì mỗi giây gửi lại lệnh khóa.
+  Sau đó xe đứng yên thì nhả quyền lái (docs/diagrams/state/ phần 3).
 
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
-- PX4 là bên quyết định: app gửi lệnh, PX4 trả lời chấp nhận hay từ chối; app chỉ hiện đúng câu trả lời đó (result).
-- App không đứng chờ câu trả lời: kết quả tới ở vòng sau qua poll(), nên màn hình không bị treo.
-- Gửi đổi Manual ngay trước lệnh mở khóa là để sửa lỗi B03: xe không chạy khi bấm W quá sớm (docs/agile/bug-log.txt).
+- Đúng vai trò MVC: trang web chỉ gửi thao tác và vẽ, FleetController chỉ chuyển tin, mọi quy tắc an toàn ở VehicleModel.
+- PX4 là bên quyết định cuối: máy chủ chỉ báo "đã mở khóa" khi HEARTBEAT của xe nói vậy, không phải khi vừa gửi lệnh.
+- Nhờ epoch, lệnh cũ bị kẹt trên mạng rồi tới dồn sau khi dừng không làm xe chạy lại.
 
 5. NGUỒN
 --------
-1        bấm R                       | rover/drivers/screen.py PygameScreen.read_input; rover/core/view.py KEY_BINDINGS
-2–3      đổi Manual rồi mở khóa      | rover/app.py RoverApp._request_arm; rover/drivers/mavlink.py send_manual_mode, send_arm
-4–7      ACK, HEARTBEAT, nhật ký     | rover/drivers/mavlink.py poll; rover/app.py RoverApp._on_event
-8–10     nhấn W -> đổi Manual        | rover/app.py RoverApp._handle_key (nhánh phím lái)
-11–13    vòng giữ W                  | rover/app.py RoverApp.step bước 3; rover/core/vehicle.py DriveController.update;
-                                       rover/drivers/mavlink.py send_drive (MANUAL_CONTROL), poll (LOCAL_POSITION_NED, ATTITUDE)
-14–19    bấm X, ACK, HEARTBEAT       | rover/app.py RoverApp._handle_key (nhánh EMERGENCY_STOP) và _request_arm
-App gửi / nhận qua driver             | rover/hal.py VehicleLink; rover/drivers/mavlink.py MavlinkVehicleLink
-Bỏ qua ACK của lệnh 176               | rover/drivers/mavlink.py poll (chỉ chuyển ACK của lệnh 400)
-Lỗi B03                               | docs/agile/bug-log.txt
+Trang web gửi tin                 | rover/web/static/drive.js send, sendDrive, estop
+FleetController chuyển tin        | rover/web/controller.py _handle
+Tin state, 15 lần / giây          | rover/web/controller.py broadcast, _state; rover/web/server.py _view_loop
+1–4      nhận lái                 | rover/core/vehicle_model.py take, halt
+5–12     mở khóa                  | rover/core/vehicle_model.py request_arm, _request_arm; rover/drivers/mavlink.py send_manual_mode, send_arm, poll
+13–18    lái                      | rover/core/vehicle_model.py command, drive_keys, _accept, tick; rover/drivers/mavlink_gps.py poll
+19–25    dừng khẩn                | rover/core/vehicle_model.py emergency_stop
+26–28    mất người lái            | rover/core/vehicle_model.py tick, lock, _keep_locking, COMMAND_TIMEOUT_S
+Vì sao cần thoát Hold             | docs/agile/user-stories/US-03b.txt mục 5

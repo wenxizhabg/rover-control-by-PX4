@@ -38,16 +38,17 @@ config:
 ---
 sequenceDiagram
     autonumber
-    participant U as Người vận hành
-    participant A as App rover
+    participant U as Người lái
+    participant W as Trang web
+    participant S as Máy chủ
     participant P as PX4 SITL
 
-    loop ~30 lần/giây khi giữ W
-        U->>A: giữ W
-        A->>P: MANUAL_CONTROL (ga tăng dần)
-        P-->>A: vị trí, tư thế
-        A-->>U: số liệu mới
+    loop 20 lần/giây
+        U->>W: giữ W
+        W->>S: keys, kèm epoch
+        S->>P: MANUAL_CONTROL
+        S-->>W: state: số liệu mới
     end
-    U->>A: bấm X
-    A->>P: COMMAND_LONG 400 (khóa)
-    A-->>U: nhật ký: DỪNG KHẨN
+    U->>W: bấm DỪNG KHẨN
+    W->>S: estop
+    S->>P: ga = 0, lệnh khóa

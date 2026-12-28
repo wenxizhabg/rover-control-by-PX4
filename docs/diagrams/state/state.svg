@@ -1,53 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="453" viewBox="0 0 1008 453" font-family="Arial, Liberation Sans, sans-serif">
-<rect x="5" y="5" width="360" height="443" rx="0" fill="#fff" stroke="#9370db" stroke-width="1.3"/>
-<rect x="5" y="5" width="360" height="32" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="185.0" y="27.6" font-size="19" text-anchor="middle" fill="#222">1. Kết nối</text>
-<rect x="393" y="5" width="610" height="443" rx="0" fill="#fff" stroke="#9370db" stroke-width="1.3"/>
-<rect x="393" y="5" width="610" height="32" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="698.0" y="27.6" font-size="19" text-anchor="middle" fill="#222">2. Lái xe</text>
-<circle cx="115" cy="62" r="8" fill="#333"/>
-<path d="M115 70L115 89" fill="none" stroke="#333" stroke-width="1.3"/><path d="M115 100L110 89L120 89Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<rect x="35" y="100" width="160" height="42" rx="6" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="115.0" y="127.7" font-size="19" text-anchor="middle" fill="#222">WAITING</text>
-<rect x="35" y="216" width="160" height="42" rx="6" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="115.0" y="243.7" font-size="19" text-anchor="middle" fill="#222">CONNECTED</text>
-<rect x="35" y="378" width="160" height="42" rx="6" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="115.0" y="405.6" font-size="19" text-anchor="middle" fill="#222">LOST</text>
-<path d="M115 142L115 205" fill="none" stroke="#333" stroke-width="1.3"/><path d="M115 216L110 205L120 205Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M115 258L115 367" fill="none" stroke="#333" stroke-width="1.3"/><path d="M115 378L110 367L120 367Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M195 399L285 399L285 237L206 237" fill="none" stroke="#333" stroke-width="1.3"/><path d="M195 237L206 232L206 242Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<rect x="57.1" y="164.2" width="115.7" height="23.6" fill="#fff"/>
-<text x="115" y="182.3" font-size="18" text-anchor="middle" fill="#222">HEARTBEAT</text>
-<rect x="30.1" y="291.4" width="169.7" height="45.2" fill="#fff"/>
-<text x="115" y="309.5" font-size="18" text-anchor="middle" fill="#222">quá 3 s</text>
-<text x="115" y="331.1" font-size="18" text-anchor="middle" fill="#222">không HEARTBEAT</text>
-<rect x="227.1" y="302.2" width="115.7" height="23.6" fill="#fff"/>
-<text x="285" y="320.3" font-size="18" text-anchor="middle" fill="#222">HEARTBEAT</text>
-<circle cx="505" cy="72" r="8" fill="#333"/>
-<path d="M505 80L505 119" fill="none" stroke="#333" stroke-width="1.3"/><path d="M505 130L500 119L510 119Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<rect x="408" y="130" width="194" height="62" rx="6" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="505.0" y="167.7" font-size="19" text-anchor="middle" fill="#222">KHÔNG LÁI ĐƯỢC</text>
-<rect x="850" y="130" width="140" height="62" rx="6" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="920.0" y="167.7" font-size="19" text-anchor="middle" fill="#222">LÁI ĐƯỢC</text>
-<rect x="645" y="358" width="162" height="62" rx="6" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="726.0" y="395.6" font-size="19" text-anchor="middle" fill="#222">DỪNG KHẨN</text>
-<path d="M602 146L839 146" fill="none" stroke="#333" stroke-width="1.3"/><path d="M850 146L839 151L839 141Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M850 176L613 176" fill="none" stroke="#333" stroke-width="1.3"/><path d="M602 176L613 171L613 181Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M450 192L450 405L634 405" fill="none" stroke="#333" stroke-width="1.3"/><path d="M645 405L634 410L634 400Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M645 373L545 373L545 203" fill="none" stroke="#333" stroke-width="1.3"/><path d="M545 192L550 203L540 203Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M965 192L965 405L818 405" fill="none" stroke="#333" stroke-width="1.3"/><path d="M807 405L818 400L818 410Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M807 373L885 373L885 203" fill="none" stroke="#333" stroke-width="1.3"/><path d="M885 192L890 203L880 203Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<rect x="614.8" y="118.2" width="222.4" height="23.6" fill="#fff"/>
-<text x="726" y="136.3" font-size="18" text-anchor="middle" fill="#222">CONNECTED và armed=1</text>
-<rect x="664.2" y="179.4" width="123.6" height="45.2" fill="#fff"/>
-<text x="726" y="197.5" font-size="18" text-anchor="middle" fill="#222">armed=0 hoặc</text>
-<text x="726" y="219.1" font-size="18" text-anchor="middle" fill="#222">mất kết nối</text>
-<rect x="440.0" y="273.2" width="20.0" height="23.6" fill="#fff"/>
-<text x="450" y="291.3" font-size="18" text-anchor="middle" fill="#222">X</text>
-<rect x="496.4" y="273.2" width="97.1" height="23.6" fill="#fff"/>
-<text x="545" y="291.3" font-size="18" text-anchor="middle" fill="#222">R, chưa đủ</text>
-<rect x="955.0" y="273.2" width="20.0" height="23.6" fill="#fff"/>
-<text x="965" y="291.3" font-size="18" text-anchor="middle" fill="#222">X</text>
-<rect x="818.0" y="273.2" width="128.0" height="23.6" fill="#fff"/>
-<text x="882" y="291.3" font-size="18" text-anchor="middle" fill="#222">R, đủ điều kiện</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1215" height="470" viewBox="0 0 1215 470" font-family="Arial, Liberation Sans, sans-serif">
+<rect width="1215" height="470" fill="#fff"/>
+<rect x="5" y="5" width="345" height="460" fill="#fff" stroke="#9370db" stroke-width="1.3"/>
+<rect x="5" y="5" width="345" height="34" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="177.5" y="28.7" font-size="20" text-anchor="middle" fill="#222">1. Kết nối</text>
+<circle cx="180" cy="58" r="7" fill="#333"/>
+<path d="M180 65L180 92" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M180 92L175.0 81.0L185.0 81.0Z" fill="#333" stroke="#333"/>
+<rect x="90" y="92" width="180" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="180.0" y="122.7" font-size="20" text-anchor="middle" fill="#222">WAITING</text>
+<rect x="90" y="232" width="180" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="180.0" y="262.7" font-size="20" text-anchor="middle" fill="#222">CONNECTED</text>
+<rect x="90" y="390" width="180" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="180.0" y="420.7" font-size="20" text-anchor="middle" fill="#222">LOST</text>
+<path d="M180 140L180 232" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M180 232L175.0 221.0L185.0 221.0Z" fill="#333" stroke="#333"/>
+<text x="190" y="191.7" font-size="17" text-anchor="start" fill="#222">HEARTBEAT</text>
+<path d="M150 280L150 390" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M150 390L145.0 379.0L155.0 379.0Z" fill="#333" stroke="#333"/>
+<text x="142" y="330.1" font-size="17" text-anchor="end" fill="#222">quá 3 s không</text>
+<text x="142" y="351.3" font-size="17" text-anchor="end" fill="#222">HEARTBEAT</text>
+<path d="M210 390L210 280" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M210 280L215.0 291.0L205.0 291.0Z" fill="#333" stroke="#333"/>
+<text x="220" y="340.7" font-size="17" text-anchor="start" fill="#222">HEARTBEAT</text>
+<rect x="360" y="5" width="475" height="460" fill="#fff" stroke="#9370db" stroke-width="1.3"/>
+<rect x="360" y="5" width="475" height="34" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="597.5" y="28.7" font-size="20" text-anchor="middle" fill="#222">2. Lái xe</text>
+<circle cx="595" cy="58" r="7" fill="#333"/>
+<path d="M595 65L595 92" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M595 92L590.0 81.0L600.0 81.0Z" fill="#333" stroke="#333"/>
+<rect x="495" y="92" width="200" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="595.0" y="122.7" font-size="20" text-anchor="middle" fill="#222">KHÔNG LÁI ĐƯỢC</text>
+<rect x="495" y="232" width="200" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="595.0" y="262.7" font-size="20" text-anchor="middle" fill="#222">LÁI ĐƯỢC</text>
+<rect x="495" y="390" width="200" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="595.0" y="420.7" font-size="20" text-anchor="middle" fill="#222">DỪNG KHẨN</text>
+<path d="M560 140L560 232" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M560 232L555.0 221.0L565.0 221.0Z" fill="#333" stroke="#333"/>
+<text x="552" y="181.1" font-size="17" text-anchor="end" fill="#222">xe báo đã</text>
+<text x="552" y="202.3" font-size="17" text-anchor="end" fill="#222">mở khóa</text>
+<path d="M610 232L610 140" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M610 140L615.0 151.0L605.0 151.0Z" fill="#333" stroke="#333"/>
+<text x="620" y="181.1" font-size="17" text-anchor="start" fill="#222">bấm Khóa, mất người</text>
+<text x="620" y="202.3" font-size="17" text-anchor="start" fill="#222">lái, mất kết nối</text>
+<path d="M595 280L595 390" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M595 390L590.0 379.0L600.0 379.0Z" fill="#333" stroke="#333"/>
+<text x="605" y="340.7" font-size="17" text-anchor="start" fill="#222">bấm DỪNG KHẨN</text>
+<path d="M495 116L378 116L378 414L495 414" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M495 414L484.0 419.0L484.0 409.0Z" fill="#333" stroke="#333"/>
+<text x="386" y="330.1" font-size="17" text-anchor="start" fill="#222">bấm</text>
+<text x="386" y="351.3" font-size="17" text-anchor="start" fill="#222">DỪNG KHẨN</text>
+<path d="M695 414L815 414L815 116L695 116" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M695 116L706.0 111.0L706.0 121.0Z" fill="#333" stroke="#333"/>
+<text x="807" y="251.1" font-size="17" text-anchor="end" fill="#222">bấm</text>
+<text x="807" y="272.3" font-size="17" text-anchor="end" fill="#222">Mở khóa</text>
+<rect x="845" y="5" width="365" height="460" fill="#fff" stroke="#9370db" stroke-width="1.3"/>
+<rect x="845" y="5" width="365" height="34" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="1027.5" y="28.7" font-size="20" text-anchor="middle" fill="#222">3. Quyền lái</text>
+<circle cx="985" cy="58" r="7" fill="#333"/>
+<path d="M985 65L985 92" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M985 92L980.0 81.0L990.0 81.0Z" fill="#333" stroke="#333"/>
+<rect x="885" y="92" width="200" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="985.0" y="122.7" font-size="20" text-anchor="middle" fill="#222">TRỐNG</text>
+<rect x="885" y="232" width="200" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="985.0" y="262.7" font-size="20" text-anchor="middle" fill="#222">CÓ NGƯỜI LÁI</text>
+<rect x="885" y="390" width="200" height="48" rx="8" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="985.0" y="420.7" font-size="20" text-anchor="middle" fill="#222">CHỜ XE DỪNG</text>
+<path d="M985 140L985 232" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M985 232L980.0 221.0L990.0 221.0Z" fill="#333" stroke="#333"/>
+<text x="995" y="191.7" font-size="17" text-anchor="start" fill="#222">bấm Lái</text>
+<path d="M945 280L945 390" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M945 390L940.0 379.0L950.0 379.0Z" fill="#333" stroke="#333"/>
+<text x="955" y="330.1" font-size="17" text-anchor="start" fill="#222">nhả lái, rời xe, rớt</text>
+<text x="955" y="351.3" font-size="17" text-anchor="start" fill="#222">mạng, vắng quá 5 s</text>
+<path d="M1085 414L1195 414L1195 116L1085 116" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M1085 116L1096.0 111.0L1096.0 121.0Z" fill="#333" stroke="#333"/>
+<text x="1187" y="251.1" font-size="17" text-anchor="end" fill="#222">xe đã khóa</text>
+<text x="1187" y="272.3" font-size="17" text-anchor="end" fill="#222">và đứng yên</text>
 </svg>

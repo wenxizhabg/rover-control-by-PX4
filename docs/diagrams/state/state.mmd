@@ -40,7 +40,7 @@ stateDiagram-v2
     state "1. Kết nối" as link_sm {
         [*] --> WAITING
         WAITING --> CONNECTED: HEARTBEAT
-        CONNECTED --> LOST: quá 3 s<br/>không HEARTBEAT
+        CONNECTED --> LOST: quá 3 s không<br/>HEARTBEAT
         LOST --> CONNECTED: HEARTBEAT
     }
 
@@ -50,10 +50,20 @@ stateDiagram-v2
         READY: LÁI ĐƯỢC
         ESTOP: DỪNG KHẨN
 
-        LOCKED --> READY: CONNECTED và armed=1
-        READY --> LOCKED: armed=0 hoặc<br/>mất kết nối
-        READY --> ESTOP: X
-        LOCKED --> ESTOP: X
-        ESTOP --> READY: R, đủ điều kiện
-        ESTOP --> LOCKED: R, chưa đủ
+        LOCKED --> READY: xe báo đã<br/>mở khóa
+        READY --> LOCKED: bấm Khóa, mất người<br/>lái, mất kết nối
+        READY --> ESTOP: bấm DỪNG KHẨN
+        LOCKED --> ESTOP: bấm DỪNG KHẨN
+        ESTOP --> LOCKED: bấm Mở khóa
+    }
+
+    state "3. Quyền lái" as seat_sm {
+        [*] --> FREE
+        FREE: TRỐNG
+        TAKEN: CÓ NGƯỜI LÁI
+        LEAVING: CHỜ XE DỪNG
+
+        FREE --> TAKEN: bấm Lái
+        TAKEN --> LEAVING: nhả lái, rời xe, rớt<br/>mạng, vắng quá 5 s
+        LEAVING --> FREE: xe đã khóa<br/>và đứng yên
     }

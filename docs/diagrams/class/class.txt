@@ -1,129 +1,127 @@
-SƠ ĐỒ LỚP – KIẾN TRÚC PHẦN MỀM VÀ ĐỊNH NGHĨA API (SPRINT 4, BẢN CUỐI)
-====================================================================
-File nguồn : docs/diagrams/class/class.mmd (Mermaid classDiagram, sửa sơ đồ ở file này)
-File ảnh   : docs/diagrams/class/class.svg (Hình 5.2 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 4 (S04/DOC), khớp code commit 78c7206. Phủ US-01 .. US-05.
-             Lịch sử: Sprint 2 (hợp đồng API đầu tiên), S03/REFACTOR (4 tầng), S03/DIAG-2 (thêm lái 1 s, MessageBoard),
-             Sprint 4 (cửa sổ pygame thay curses, lái giữ phím, số liệu thô, hồ sơ xe; bỏ MessageBoard, phím H, lái 1 s).
-Sơ đồ liên quan: một vòng lặp RoverApp .step () ở docs/diagrams/activity-main-loop/.
+SƠ ĐỒ LỚP – KIẾN TRÚC MVC KẾT HỢP 4 TẦNG VÀ ĐỊNH NGHĨA API
+=========================================================
+File nguồn : docs/diagrams/class/class.mmd (Mermaid classDiagram)
+File ảnh   : docs/diagrams/class/class.svg (Hình 5.2; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
+Phiên bản  : Sprint 6, khớp code commit 31ef031. Phủ US-01 .. US-05, US-07, US-08, US-09.
+             Lịch sử: Sprint 2 (hợp đồng API đầu tiên), Sprint 3 (4 tầng), Sprint 4 (cửa sổ pygame), Sprint 6 (app web, MVC, MySQL, camera).
+Sơ đồ liên quan: một vòng lặp VehicleModel .tick () ở docs/diagrams/activity-main-loop/.
 
 0. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-Code của app gồm những lớp nào, xếp vào 4 tầng ra sao, lớp nào tạo / dùng lớp nào.
-Cách đọc nhanh: từ trên xuống: khung "Tầng 2: core" (phần xử lý), ô RoverApp ở giữa (tầng 1, vòng lặp chính; tầng này chỉ có
-một lớp nên không vẽ khung), khung "Tầng 3: hal" (interface), khung "Tầng 4: drivers" (code dùng thư viện).
-Tầng 2 vẽ trên RoverApp chỉ để sơ đồ vừa khung slide;
-quan hệ vẫn là RoverApp sở hữu các lớp tầng 2 (hình thoi đen nằm ở phía RoverApp).
-Chỉ interface tầng 3 ghi hàm, vì đó là "hợp đồng" giữa các tầng; hàm của các lớp khác và chữ ký đầy đủ ở mục 4.
-run_app (hàm tạo 3 driver rồi tạo RoverApp, rover/app.py) không vẽ, xem mục 4.5. Ký hiệu mũi tên ở mục 2.
+Code của app web gồm những lớp nào, xếp vào 4 tầng ra sao, lớp nào giữ vai trò Model, View, Controller.
+Cách đọc nhanh: từ trên xuống theo 4 khung vàng, mỗi khung một tầng. Chỉ interface ở tầng 3 ghi hàm, vì đó là "hợp đồng" giữa
+các tầng; chữ ký đầy đủ ở mục 4. Ký hiệu mũi tên ở mục 2.
 Ý nghĩa với dự án:
-- Phần xử lý (tầng 2) không biết gì về pymavlink hay pygame, nên test được mà không cần PX4 hay cửa sổ thật
-  (tests/fakes.py thay tầng 4 bằng bản giả lập).
-- Đổi cách giao tiếp hoặc giao diện chỉ cần viết driver mới ở tầng 4: ở Sprint 4, đổi terminal (curses) sang cửa sổ pygame
-  nằm gọn trong driver màn hình; tầng 2 có sửa là vì yêu cầu mới (lái giữ phím, số liệu thô), không phải vì đổi giao diện.
-- Mục 4 là chữ ký hàm đầy đủ, lấy đúng từ code; mỗi mục ghi tên file nguồn.
+- Mọi quy tắc an toàn nằm ở một lớp VehicleModel, không biết gì về WebSocket, MAVLink hay MySQL. Nhờ vậy test được mà không cần
+  PX4, trình duyệt hay MySQL (tests/fakes.py thay tầng 4 bằng bản giả lập).
+- Đổi giao diện từ cửa sổ pygame sang trang web chỉ viết mới tầng 1 và VehicleModel; LinkMonitor, ArmControl, DriveController và
+  driver MAVLink dùng lại.
+Không vẽ, vì đang chờ bỏ: app pygame cũ (rover/app.py, rover/core/view.py, rover/drivers/screen.py, interface Screen và Clock).
+Các file này vẫn còn trong code, bản web không dùng tới.
 
 1. QUY ƯỚC
 ----------
-- Tên trong code bằng tiếng Anh (PEP 8); chữ hiện cho người dùng, docstring, comment bằng tiếng Việt.
+- Tên trong code bằng tiếng Anh; chữ hiện cho người dùng, docstring, chú thích bằng tiếng Việt.
 - Khoảng trắng theo quy ước của nhóm (README): poll (), self .link, send_arm (arm = True).
-- Bản giả lập dùng trong test đặt tên Fake... (FakeVehicleLink, FakeScreen, FakeClock) trong tests/fakes.py.
+- Bản giả lập dùng trong test đặt tên Fake... (FakeVehicleLink) trong tests/fakes.py.
 
 2. KÝ HIỆU TRONG SƠ ĐỒ
 ----------------------
-Sơ đồ chỉ vẽ các lớp và quan hệ giữa 4 tầng; kiểu dữ liệu (rover/core/model.py) và chữ ký hàm đầy đủ ở mục 4.
-Khung vàng "Tầng 2: core" .. "Tầng 4: drivers" : nhóm lớp theo tầng (namespace trong file .mmd).
-<<interface>>                   : chỉ có chữ ký hàm (typing.Protocol), tầng 3.
-<<module ...>>                  : file .py chỉ gồm hàm, vẽ thành một khối.
-<<dataclass>>, <<enumeration>>  : kiểu dữ liệu.
-A ..> B  : A gọi / dùng B.          A ..|> B : A hiện thực interface B.
-A *-- B  : A tự tạo và sở hữu B.    A o-- B  : A nhận B từ ngoài truyền vào.
+«View», «Controller», «Model» : vai trò trong MVC.
+«interface»                   : chỉ có chữ ký hàm (typing.Protocol), không có xử lý.
+Hình thoi đen                 : lớp ở đầu có hình thoi tự tạo và sở hữu lớp kia.
+Hình thoi trắng               : lớp ở đầu có hình thoi nhận lớp kia từ ngoài truyền vào.
+Nét đứt, tam giác trắng       : lớp ở dưới hiện thực interface ở trên.
+Nét đứt, mũi tên mở           : gọi qua mạng (HTTP, WebSocket).
+"Trang web" và "history_api" không phải lớp Python: trang web là HTML, CSS, JS trong rover/web/static/; history_api là file chỉ gồm hàm.
 
-3. KIẾN TRÚC 4 TẦNG
--------------------
-Tầng 1  rover/app.py, rover/__main__.py   ứng dụng: vòng lặp chính, nối các tầng; run_app là nơi DUY NHẤT tạo driver thật
-Tầng 2  rover/core/                       xử lý thuần: trạng thái kết nối, mở / khóa, bộ lái, dựng màn hình; không import pymavlink, pygame, time
-Tầng 3  rover/hal.py                      interface: VehicleLink, Screen, Clock
-Tầng 4  rover/drivers/                    driver thật: MAVLink qua UDP (pymavlink), cửa sổ và bàn phím (pygame), đồng hồ hệ thống
-Quy tắc: tầng trên gọi tầng dưới, không gọi ngược; tầng 2 chỉ nhận dữ liệu, trả kết quả; rover/core/ và rover/hal.py không import rover/drivers/.
-Nhờ vậy test thay tầng 4 bằng bản giả lập (tests/fakes.py): kiểm cả vòng lặp app mà không cần PX4 hay cửa sổ thật.
+3. KIẾN TRÚC
+------------
+Tầng 1  rover/web/      View: rover/web/static/ (trang lái và trang lịch sử), chỉ vẽ và gửi thao tác.
+                        Controller: FleetController, history_api, nhận tin từ trang và chuyển vào đúng chỗ, không có quy tắc an toàn.
+                        VehicleCamera chuyển hình camera tới các trang đang xem.
+                        server.py là nơi DUY NHẤT tạo driver thật, nối các tầng và chạy vòng lặp 30 lần / giây (không vẽ).
+Tầng 2  rover/core/     Model: mỗi xe một VehicleModel. Không import aiohttp, pymysql, pymavlink.
+Tầng 3  rover/hal.py    interface: VehicleLink (nói chuyện với xe), DriveHistory (ghi lịch sử), CameraSource (nguồn hình).
+Tầng 4  rover/drivers/  driver thật: MAVLink, xe giả để chạy thử, MySQL, camera Gazebo.
+Quy tắc: tầng trên gọi tầng dưới, không gọi ngược. rover/core/ và rover/hal.py không import rover/drivers/ hay rover/web/.
 
-Một vòng RoverApp .step () (khoảng 30 lần / giây, nhịp do Screen .read_input giữ):
-1. now = clock .now (); dt = now - now_vòng_trước.
-2. Mọi sự kiện link .poll (): Heartbeat -> link_monitor, arm_control, lưu gói cuối; ArmAck -> ghi nhật ký; LocalPosition, Attitude -> lưu gói cuối.
-3. link_state = link_monitor .state (now); đổi so với vòng trước thì ghi nhật ký.
-4. keys = screen .read_input (); đóng cửa sổ -> thoát. Mỗi phím vừa bấm: Q thoát; R / F mở / khóa (R gửi đổi Manual trước); X dừng khẩn (chốt bộ lái, gửi khóa);
-   W/S/A/D khi chưa lái được -> ghi lý do vào nhật ký, khi lái được -> gửi đổi Manual.
-5. Lái được (CONNECTED, armed, không chốt dừng khẩn): drive .update (hướng ga, hướng lái, phanh, dt) theo keys .held; không thì drive .stop ().
-6. CONNECTED: link .send_drive (*drive .setpoint ()) mỗi vòng, kể cả (0, 0) (PX4 cần dòng MANUAL_CONTROL liên tục).
-7. screen .draw (view .render (Snapshot (...))).
+Hai đường đi thẳng từ tầng 1 xuống, không qua VehicleModel:
+- VehicleCamera -> CameraSource: hình camera không liên quan tới việc lái, tách ra để hỏng camera vẫn lái được.
+- history_api -> HistoryReader: chỉ đọc MySQL để xem lại, không đụng tới xe. Đường này chưa có interface ở tầng 3;
+  server.py tạo HistoryReader rồi truyền vào, test thay bằng bản giả.
 
 4. ĐỊNH NGHĨA API
 -----------------
-4.1 rover/core/model.py – kiểu dữ liệu dùng chung
+4.1 rover/core/model.py – kiểu dữ liệu dùng chung (không vẽ)
     LinkState (Enum)   WAITING | CONNECTED | LOST
-    Action (Enum)      QUIT | ARM | DISARM | EMERGENCY_STOP                       hành động của phím BẤM một lần
-    InputState         held: frozenset [str], pressed: tuple [str, ...], closed: bool   tên phím viết thường: "w", "space", "r"
     VehicleInfo        system_id, component_id: int; autopilot, vehicle_type: str
-    Heartbeat          info: VehicleInfo, armed: bool, base_mode, custom_mode, system_status: int   (trường gốc của HEARTBEAT)
-    ArmAck             accepted: bool, result: int                                (COMMAND_ACK của lệnh 400)
-    LocalPosition      x, y, z, vx, vy, vz: float                                 (LOCAL_POSITION_NED, m, m/s)
-    Attitude           roll, pitch, yaw, yawspeed: float                          (ATTITUDE, rad, rad/s)
-    VehicleEvent = Heartbeat | ArmAck | LocalPosition | Attitude
+    Heartbeat          info: VehicleInfo, armed: bool, base_mode, custom_mode, system_status: int
+    ArmAck             accepted: bool, result: int                (COMMAND_ACK của lệnh 400)
+    LocalPosition      x, y, z, vx, vy, vz: float                 (LOCAL_POSITION_NED, m, m/s)
+    Attitude           roll, pitch, yaw, yawspeed: float          (ATTITUDE, rad, rad/s)
+    GpsSpeed           speed: float                               (GPS_RAW_INT, m/s)
+    GpsPosition        x, y: float                                (GPS_RAW_INT đổi ra mét, x hướng Bắc, y hướng Đông)
+    VehicleEvent = Heartbeat | ArmAck | LocalPosition | Attitude | GpsSpeed | GpsPosition
 
 4.2 rover/hal.py – interface
-    VehicleLink   packets_received: int                     tổng gói MAVLink đã nhận
-                  poll () -> list [VehicleEvent]            đọc mọi gói đang chờ, không chờ; bỏ HEARTBEAT không phải của autopilot
-                  send_arm (arm: bool)                      COMMAND_LONG 400
-                  send_drive (forward: float, turn: float)  MANUAL_CONTROL; forward, turn trong [-1, 1], turn > 0 là rẽ phải
-                  send_manual_mode ()                       COMMAND_LONG 176, chế độ Manual
+    VehicleLink   packets_received: int                      tổng gói MAVLink đã nhận
+                  poll () -> list [VehicleEvent]             đọc mọi gói đang chờ, không chờ gói mới
+                  send_arm (arm: bool)                       COMMAND_LONG 400
+                  send_drive (forward: float, turn: float)   MANUAL_CONTROL; hai giá trị trong [-1, 1], turn > 0 là rẽ phải
+                  send_manual_mode ()                        COMMAND_LONG 176, chế độ Manual
                   close ()
-    Screen        read_input () -> InputState               giữ nhịp khoảng 30 vòng / giây
-                  draw (lines: list [str])                  in các dòng chữ
-                  close ()
-    Clock         now () -> float                           giây, chỉ tăng
+    DriveHistory  session_started (operator: str)            không hàm nào được chờ hay báo lỗi ra ngoài
+                  session_ended (reason: str)
+                  event (text: str)                          một dòng nhật ký
+                  track (x, y, heading: float, speed: float | None)   một điểm đường chạy
+    CameraSource  fps: int
+                  set_fps (fps: int) -> bool                 False nếu không phải 5, 10, 15, 30
+                  async start (), async stop ()
+                  async next_frame (after: float) -> (thời điểm vẽ xong, ảnh JPEG)
 
-4.3 rover/core/vehicle.py – trạng thái xe và bộ lái
-    LINK_TIMEOUT_S = 3.0
-    LinkMonitor   on_heartbeat (now); heartbeat_count; seconds_since_last (now) -> float | None; state (now) -> LinkState
-                  WAITING khi chưa có HEARTBEAT; quá 3.0 s (lớn hơn, không tính bằng) -> LOST; còn lại CONNECTED
-    ArmControl    armed -> bool | None (theo HEARTBEAT); on_heartbeat (armed)
-                  request (arm, link_state) -> (gửi?, thông báo)   chưa CONNECTED -> (False, "Chưa kết nối xe"); còn lại (True, "Đã gửi lệnh mở khóa" / "... khóa")
-                  on_ack (ack) -> "Xe chấp nhận lệnh ..." / "Xe từ chối lệnh ..." theo lệnh gửi gần nhất
-    MAX_THROTTLE = 1.0, ACCEL_PER_S = 0.8          giữ W / S: ga tăng 0.8 mỗi giây tới 1.0
-    COAST_DECEL_PER_S = 1.5                        nhả: ga giảm 1.5 mỗi giây về 0
-    REVERSE_BRAKE_PER_S = 3.0                      giữ chiều ngược khi đang chạy: phanh về 0 trước
-    MAX_DT_S = 0.2                                 dt lớn hơn thì tính như 0.2 s
-    VehicleProfile (name, sim_target, max_steer, steer_rate_per_s)
-    PROFILES = {"ackermann": lái tối đa 1.0, 2.0 / s;  "r1": lái tối đa 0.15, 2.5 / s};  DEFAULT_PROFILE = "ackermann"   (số đo: US-05.txt mục 5)
-    DriveController (profile)
-                  update (throttle_dir, steer_dir: int (-1, 0, 1), brake: bool, dt: float)   brake -> ga, lái = 0 ngay
-                  stop ();  setpoint () -> (forward, turn);  braking -> bool
+4.3 rover/core/vehicle_model.py – Model, mỗi xe một đối tượng
+    VehicleModel (name, link: VehicleLink, profile: VehicleProfile, history: DriveHistory | None)
+      Quyền lái   take (who, name, now) -> bool; leave (who, reason, now); away (who, reason, now)
+      Lái         command (who, epoch, throttle, steer, now) -> bool                 lệnh từ cần
+                  drive_keys (who, epoch, throttle_dir, steer_dir, brake, now) -> bool   phím đang giữ
+                  zero (who, now, by_button = True)
+      Mở / khóa   request_arm (who, arm, now); emergency_stop (who, now); lock (reason, now); halt (reason, now)
+      Khác        tick (now) gọi 30 lần / giây; can_drive () -> bool; snapshot () -> dict cho View; note (text, now); close ()
+    COMMAND_TIMEOUT_S = 0.4   SEAT_TIMEOUT_S = 5.0   MAX_REVERSE = 0.25
+    NoHistory     dùng thay DriveHistory khi chạy với --no-db hoặc trong test (không vẽ)
 
-4.4 rover/core/view.py – phím và màn hình
-    KEY_BINDINGS  r ARM, f DISARM, x EMERGENCY_STOP, q QUIT;  action_for (key) -> Action | None (không phân biệt hoa thường)
-    KEY_HINT      dòng nhắc phím cuối màn hình
-    LOG_LINES = 8;  EventLog: add (now, text), entries () -> list [(thời điểm, chữ)], giữ 8 dòng mới nhất
-    Snapshot      số liệu thô một khung: elapsed, profile, packets, link_state, heartbeat_count, heartbeat_age, heartbeat, position, attitude,
-                  held, braking, emergency, forward, turn, sending, log
-    render (snap) -> list [str]   tiêu đề, KẾT NỐI, HEARTBEAT, VỊ TRÍ, TƯ THẾ, PHÍM, GỬI, NHẬT KÝ (luôn 8 dòng), dòng nhắc phím
+4.4 rover/core/vehicle.py, rover/core/activity.py – các phần của Model
+    LinkMonitor      on_heartbeat (now); seconds_since_last (now); state (now) -> LinkState; quá 3.0 s không HEARTBEAT -> LOST
+    ArmControl       armed -> bool | None (theo HEARTBEAT); on_heartbeat (armed); request (arm, link_state) -> (gửi?, thông báo); on_ack (ack)
+    DriveController  (profile, max_reverse); start (throttle, steer); update (throttle_dir, steer_dir, brake, dt); stop (); setpoint ()
+                     giữ phím: ga tăng 0.8 mỗi giây; nhả: giảm 1.5 mỗi giây; giữ chiều ngược: phanh 3.0 mỗi giây
+    VehicleProfile   name, sim_target, max_steer, steer_rate_per_s;  PROFILES = {"ackermann", "r1"}
+    Activity         update (throttle, steer, speed, now) -> câu mô tả xe đang làm gì để ghi nhật ký, hoặc None
 
-4.5 rover/app.py, rover/__main__.py
-    RoverApp (screen, clock, link, profile = PROFILES [DEFAULT_PROFILE]);  step () -> bool;  run () -> 0 (luôn đóng screen, link)
-    run_app (args) -> int    args = [] hoặc [tên hồ sơ]; sai thì in cách dùng, trả 2
-    python -m rover [ackermann | r1]
+4.5 rover/web/ – Controller
+    FleetController (models, clock, cameras)   serve (request): WebSocket /ws; serve_camera (request): /camera?vehicle=N;
+                                               broadcast (): gửi lobby, state cho mọi trang; shutdown (): khóa mọi xe
+    VehicleCamera (name, source: CameraSource) serve (request); set_fps (fps); stop (); gửi hình kế khi trang báo đã hiện xong hình trước
+    history_api   add_history_routes (app, reader): GET /history, /api/sessions, /api/sessions/{id}
+    server.py     make_app (models, cameras, reader); python -m rover.web.server [hồ_sơ ...] [--demo] [--no-db] [--port] [--first]
 
-4.6 Driver (tầng 4)
-    rover/drivers/mavlink.py   DEFAULT_URL = "udpin:0.0.0.0:14540"; parse_heartbeat (msg) -> VehicleInfo | None; MavlinkVehicleLink (url)
-                               send_drive: MANUAL_CONTROL x = 0, y = round (1000 * turn), z = 500 + round (500 * forward), r = 0
-                               send_manual_mode: COMMAND_LONG 176, param1 = 1, param2 = 1
-    rover/drivers/screen.py    PygameScreen: cửa sổ 1000 x 600, font Liberation Mono, 30 vòng / giây; SystemClock: time.monotonic ()
+4.6 rover/drivers/ – driver
+    mavlink_gps.py     WebVehicleLink (url): kế thừa MavlinkVehicleLink (mavlink.py, không vẽ), thêm GpsSpeed và GpsPosition
+    demo_link.py       DemoVehicleLink: xe giả để thử trang web khi không có PX4 (--demo)
+    mysql_history.py   VehicleHistory (writer, vehicle, profile): hiện thực DriveHistory, chỉ đưa vào hàng đợi
+                       HistoryWriter (connect_args): luồng riêng ghi MySQL, dùng chung cho mọi xe; mất kết nối thì thử lại
+    mysql_reader.py    HistoryReader (connect_args): list_sessions (limit = 50); load_session (id)
+    gazebo_camera.py   GazeboCamera (name, topic, fps = 15): chạy gazebo_camera_reader.py ở một chương trình riêng để lấy hình
 
 5. NỐI THÀNH PHẦN VỚI TIÊU CHÍ CHẤP NHẬN
 ----------------------------------------
-LinkMonitor                  US-02 AC1–AC4 (UC1)
-ArmControl, send_arm         US-03a AC1–AC4 (UC2)
-DriveController, send_drive  US-05 AC1–AC3, AC5, AC7 (UC3)
-RoverApp (chốt dừng khẩn)    US-05 AC4 (UC4)
-Snapshot, render, EventLog   US-05 AC6 (UC1)
-PygameScreen, run_app        US-04 AC1, AC3; US-05 AC7 (chọn hồ sơ xe)
+LinkMonitor                              US-02 AC1–AC4
+ArmControl, send_arm                     US-03a AC1–AC4
+VehicleModel .command, .drive_keys       US-07 AC2, AC3
+VehicleModel .emergency_stop             US-07 AC4
+VehicleModel .tick, .leave, .take        US-07 AC5, AC6
+VehicleCamera, GazeboCamera              US-08 AC1–AC3
+WebVehicleLink, VehicleModel .snapshot   US-08 AC4–AC6
+VehicleHistory, HistoryWriter            US-09 AC4
+HistoryReader, history_api               US-09 AC1–AC3, AC5

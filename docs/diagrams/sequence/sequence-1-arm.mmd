@@ -38,13 +38,16 @@ config:
 ---
 sequenceDiagram
     autonumber
-    participant U as Người vận hành
-    participant A as App rover
+    participant U as Người lái
+    participant W as Trang web
+    participant S as Máy chủ
     participant P as PX4 SITL
 
-    U->>A: bấm R
-    A->>P: COMMAND_LONG 176 (Manual)
-    A->>P: COMMAND_LONG 400 (mở khóa)
-    P-->>A: COMMAND_ACK result=0
-    P-->>A: HEARTBEAT armed=1
-    A-->>U: nhật ký
+    U->>W: bấm Lái
+    W->>S: take
+    S-->>W: state: role=driver
+    U->>W: bấm Mở khóa
+    W->>S: arm
+    S->>P: COMMAND_LONG 176, 400
+    P-->>S: HEARTBEAT armed=1
+    S-->>W: state: can_drive

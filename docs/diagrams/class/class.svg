@@ -1,57 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="856" height="592" viewBox="0 0 856 592" font-family="Arial, Liberation Sans, sans-serif">
-<rect x="5" y="5" width="846" height="103" rx="0" fill="#ffffde" stroke="#aaaa33" stroke-width="1"/>
-<text x="14" y="26.9" font-size="17" text-anchor="start" fill="#222">Tầng 2: core</text>
-<rect x="5" y="292" width="846" height="204" rx="0" fill="#ffffde" stroke="#aaaa33" stroke-width="1"/>
-<text x="14" y="313.9" font-size="17" text-anchor="start" fill="#222">Tầng 3: hal</text>
-<rect x="5" y="526" width="846" height="62" rx="0" fill="#ffffde" stroke="#aaaa33" stroke-width="1"/>
-<text x="14" y="563.0" font-size="17" text-anchor="start" fill="#222">Tầng 4: drivers</text>
-<rect x="25.0" y="42" width="140.0" height="50" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="95.0" y="73.7" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">LinkMonitor</text>
-<rect x="205.0" y="42" width="140.0" height="50" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="275.0" y="73.7" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">ArmControl</text>
-<rect x="395.0" y="42" width="170.0" height="50" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="480.0" y="73.7" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">DriveController</text>
-<rect x="595.0" y="42" width="120.0" height="50" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="655.0" y="73.7" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">EventLog</text>
-<rect x="735" y="36" width="110" height="62" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="790" y="61.0" font-size="17" text-anchor="middle" fill="#222">«module»</text>
-<text x="790" y="84.7" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">view</text>
-<rect x="330" y="200" width="300" height="46" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="480.0" y="230.0" font-size="20" text-anchor="middle" fill="#222" font-weight="bold">RoverApp</text>
-<path d="M95 92L95 154L372 154L372 180" fill="none" stroke="#333" stroke-width="1.3"/><path d="M372 200L365 190L372 180L379 190Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M275 92L275 130L426 130L426 180" fill="none" stroke="#333" stroke-width="1.3"/><path d="M426 200L419 190L426 180L433 190Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M480 92L480 180" fill="none" stroke="#333" stroke-width="1.3"/><path d="M480 200L473 190L480 180L487 190Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M655 92L655 130L534 130L534 180" fill="none" stroke="#333" stroke-width="1.3"/><path d="M534 200L527 190L534 180L541 190Z" fill="#333" stroke="#333" stroke-width="1.3"/>
-<path d="M588 200L588 154L790 154L790 98" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M796 109L790 98L784 109" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M250 322L250 279L405 279L405 266" fill="none" stroke="#333" stroke-width="1.3"/><path d="M405 246L412 256L405 266L398 256Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
-<path d="M480 322L480 266" fill="none" stroke="#333" stroke-width="1.3"/><path d="M480 246L487 256L480 266L473 256Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
-<path d="M690 322L690 279L555 279L555 266" fill="none" stroke="#333" stroke-width="1.3"/><path d="M555 246L562 256L555 266L548 256Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
-<rect x="138.0" y="322" width="224.0" height="162" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="250" y="343.9" font-size="17" text-anchor="middle" fill="#222">«interface»</text>
-<text x="250" y="366.6" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">VehicleLink</text>
-<path d="M138 376L362 376" fill="none" stroke="#9370db" stroke-width="1.3"/>
-<text x="150.0" y="400.3" font-size="18" text-anchor="start" fill="#222">+poll()</text>
-<text x="150.0" y="424.3" font-size="18" text-anchor="start" fill="#222">+send_arm()</text>
-<text x="150.0" y="448.3" font-size="18" text-anchor="start" fill="#222">+send_drive()</text>
-<text x="150.0" y="472.3" font-size="18" text-anchor="start" fill="#222">+send_manual_mode()</text>
-<path d="M250 537L250 500" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M250 484L259 500L241 500Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
-<rect x="138.0" y="537" width="224.0" height="40" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="250.0" y="563.6" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">MavlinkVehicleLink</text>
-<rect x="388.0" y="322" width="184.0" height="114" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="480" y="343.9" font-size="17" text-anchor="middle" fill="#222">«interface»</text>
-<text x="480" y="366.6" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">Screen</text>
-<path d="M388 376L572 376" fill="none" stroke="#9370db" stroke-width="1.3"/>
-<text x="400.0" y="400.3" font-size="18" text-anchor="start" fill="#222">+read_input()</text>
-<text x="400.0" y="424.3" font-size="18" text-anchor="start" fill="#222">+draw()</text>
-<path d="M480 537L480 452" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M480 436L489 452L471 452Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
-<rect x="388.0" y="537" width="184.0" height="40" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="480.0" y="563.6" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">PygameScreen</text>
-<rect x="605.0" y="322" width="170.0" height="90" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="690" y="343.9" font-size="17" text-anchor="middle" fill="#222">«interface»</text>
-<text x="690" y="366.6" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">Clock</text>
-<path d="M605 376L775 376" fill="none" stroke="#9370db" stroke-width="1.3"/>
-<text x="617.0" y="400.3" font-size="18" text-anchor="start" fill="#222">+now()</text>
-<path d="M690 537L690 428" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M690 412L699 428L681 428Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
-<rect x="605.0" y="537" width="170.0" height="40" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
-<text x="690.0" y="563.6" font-size="19" text-anchor="middle" fill="#222" font-weight="bold">SystemClock</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1210" height="540" viewBox="0 0 1210 540" font-family="Arial, Liberation Sans, sans-serif">
+<rect width="1210" height="540" fill="#fff"/>
+<rect x="5" y="5" width="1200" height="92" fill="#ffffde" stroke="#aaaa33"/>
+<text x="14" y="27" font-size="17" text-anchor="start" fill="#222">Tầng 1: web</text>
+<rect x="5" y="117" width="1200" height="108" fill="#ffffde" stroke="#aaaa33"/>
+<text x="14" y="139" font-size="17" text-anchor="start" fill="#222">Tầng 2: core</text>
+<rect x="5" y="250" width="1200" height="170" fill="#ffffde" stroke="#aaaa33"/>
+<text x="14" y="272" font-size="17" text-anchor="start" fill="#222">Tầng 3: hal</text>
+<rect x="5" y="446" width="1200" height="90" fill="#ffffde" stroke="#aaaa33"/>
+<text x="14" y="468" font-size="17" text-anchor="start" fill="#222">Tầng 4: drivers</text>
+<rect x="150" y="34" width="170" height="54" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="235.0" y="52" font-size="17" text-anchor="middle" fill="#222">«Controller»</text>
+<text x="235.0" y="74" font-size="19" text-anchor="middle" fill="#222">history_api</text>
+<rect x="470" y="34" width="150" height="54" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="545.0" y="52" font-size="17" text-anchor="middle" fill="#222">«View»</text>
+<text x="545.0" y="74" font-size="19" text-anchor="middle" fill="#222">Trang web</text>
+<rect x="790" y="34" width="180" height="54" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="880.0" y="52" font-size="17" text-anchor="middle" fill="#222">«Controller»</text>
+<text x="880.0" y="74" font-size="19" text-anchor="middle" fill="#222">FleetController</text>
+<rect x="1025" y="42" width="170" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="1110.0" y="68" font-size="19" text-anchor="middle" fill="#222">VehicleCamera</text>
+<path d="M470 61L320 61" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M331.0 55.0L320 61L331.0 67.0" fill="none" stroke="#333" stroke-width="1.5"/>
+<text x="395" y="53" font-size="17" text-anchor="middle" fill="#222">HTTP</text>
+<path d="M620 61L790 61" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M779.0 67.0L790 61L779.0 55.0" fill="none" stroke="#333" stroke-width="1.5"/>
+<text x="705" y="53" font-size="17" text-anchor="middle" fill="#222">WebSocket</text>
+<path d="M1025 61L970 61" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M970 61L979.0 55.0L988.0 61.0L979.0 67.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<rect x="780" y="141" width="200" height="72" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="880.0" y="159" font-size="17" text-anchor="middle" fill="#222">«Model»</text>
+<text x="880.0" y="181" font-size="19" text-anchor="middle" fill="#222">VehicleModel</text>
+<rect x="215" y="175" width="125" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="277.5" y="201" font-size="19" text-anchor="middle" fill="#222">LinkMonitor</text>
+<path d="M277.5 175L277.5 153" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="352" y="175" width="120" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="412.0" y="201" font-size="19" text-anchor="middle" fill="#222">ArmControl</text>
+<path d="M412.0 175L412.0 153" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="484" y="175" width="152" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="560.0" y="201" font-size="19" text-anchor="middle" fill="#222">DriveController</text>
+<path d="M560.0 175L560.0 153" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="648" y="175" width="90" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="693.0" y="201" font-size="19" text-anchor="middle" fill="#222">Activity</text>
+<path d="M693.0 175L693.0 153" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M277.5 153L780 153" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M780 153L771.0 159.0L762.0 153.0L771.0 147.0Z" fill="#333" stroke="#333" stroke-width="1.3"/>
+<path d="M880 141L880 88" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M880 88L886.0 97.0L880.0 106.0L874.0 97.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<rect x="430" y="270" width="190" height="140" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="525.0" y="288" font-size="17" text-anchor="middle" fill="#222">«interface»</text>
+<text x="525.0" y="310" font-size="19" text-anchor="middle" fill="#222">DriveHistory</text>
+<path d="M430 318H620" stroke="#9370db"/>
+<text x="440" y="338" font-size="17" text-anchor="start" fill="#222">+session_started ()</text>
+<text x="440" y="358" font-size="17" text-anchor="start" fill="#222">+session_ended ()</text>
+<text x="440" y="378" font-size="17" text-anchor="start" fill="#222">+event ()</text>
+<text x="440" y="398" font-size="17" text-anchor="start" fill="#222">+track ()</text>
+<rect x="780" y="270" width="200" height="140" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="880.0" y="288" font-size="17" text-anchor="middle" fill="#222">«interface»</text>
+<text x="880.0" y="310" font-size="19" text-anchor="middle" fill="#222">VehicleLink</text>
+<path d="M780 318H980" stroke="#9370db"/>
+<text x="790" y="338" font-size="17" text-anchor="start" fill="#222">+poll ()</text>
+<text x="790" y="358" font-size="17" text-anchor="start" fill="#222">+send_arm ()</text>
+<text x="790" y="378" font-size="17" text-anchor="start" fill="#222">+send_drive ()</text>
+<text x="790" y="398" font-size="17" text-anchor="start" fill="#222">+send_manual_mode ()</text>
+<rect x="1025" y="270" width="170" height="140" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="1110.0" y="288" font-size="17" text-anchor="middle" fill="#222">«interface»</text>
+<text x="1110.0" y="310" font-size="19" text-anchor="middle" fill="#222">CameraSource</text>
+<path d="M1025 318H1195" stroke="#9370db"/>
+<text x="1035" y="338" font-size="17" text-anchor="start" fill="#222">+start ()</text>
+<text x="1035" y="358" font-size="17" text-anchor="start" fill="#222">+stop ()</text>
+<text x="1035" y="378" font-size="17" text-anchor="start" fill="#222">+next_frame ()</text>
+<text x="1035" y="398" font-size="17" text-anchor="start" fill="#222">+set_fps ()</text>
+<path d="M900 270L900 213" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M900 213L906.0 222.0L900.0 231.0L894.0 222.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M525 270L525 238L840 238L840 213" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M840 213L846.0 222.0L840.0 231.0L834.0 222.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M1110 270L1110 80" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M1110 80L1116.0 89.0L1110.0 98.0L1104.0 89.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<rect x="20" y="486" width="155" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="97.5" y="512" font-size="19" text-anchor="middle" fill="#222">HistoryReader</text>
+<rect x="235" y="486" width="150" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="310.0" y="512" font-size="19" text-anchor="middle" fill="#222">HistoryWriter</text>
+<rect x="445" y="486" width="160" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="525.0" y="512" font-size="19" text-anchor="middle" fill="#222">VehicleHistory</text>
+<rect x="665" y="486" width="175" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="752.5" y="512" font-size="19" text-anchor="middle" fill="#222">WebVehicleLink</text>
+<rect x="852" y="486" width="185" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="944.5" y="512" font-size="19" text-anchor="middle" fill="#222">DemoVehicleLink</text>
+<rect x="1049" y="486" width="150" height="38" fill="#ececff" stroke="#9370db" stroke-width="1.3"/>
+<text x="1124.0" y="512" font-size="19" text-anchor="middle" fill="#222">GazeboCamera</text>
+<path d="M162 486L162 88" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M162 88L168.0 97.0L162.0 106.0L156.0 97.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M385 505L445 505" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M445 505L436.0 511.0L427.0 505.0L436.0 499.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M525 486L525 410" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M525 410L533.0 425.0L517.0 425.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M750 486L750 434L845 434L845 410" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M845 410L853.0 425.0L837.0 425.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M944 486L944 410" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M944 410L952.0 425.0L936.0 425.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<path d="M1115 486L1115 410" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="5 4"/>
+<path d="M1115 410L1123.0 425.0L1107.0 425.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
 </svg>

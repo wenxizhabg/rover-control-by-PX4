@@ -1,17 +1,18 @@
 SƠ ĐỒ CỦA DỰ ÁN – DANH SÁCH VÀ CHUẨN TRÌNH BÀY
 =============================================
 Mỗi sơ đồ một thư mục: .mmd (nguồn Mermaid, sửa nội dung ở đây), .svg (ảnh), .txt (bài diễn giải và nguồn của
-từng phần trong hình). Sáu sơ đồ chính giống các hình trong báo cáo (docs/report, không nằm trong git).
+từng phần trong hình). Bản hiện tại vẽ theo app web (Sprint 6). Cột Hình là số hình trong báo cáo (docs/report, không nằm
+trong git); báo cáo viết ở Sprint 4 còn dùng bản cũ, cần thay hình.
 
 Sơ đồ                         Hình    Kích thước .svg (px)   Nội dung
-use-case                      4.1      825 x  319            Use case
-system-overview               5.1     1106 x   91            Tổng quan hệ thống
-class                         5.2      856 x  592            Kiến trúc 4 tầng
-activity-main-loop            5.3      576 x  561            Một vòng lặp của app
-sequence/sequence             5.4      954 x 1506            Tuần tự: mở khóa, lái, dừng khẩn (cao quá khung slide)
-state                         5.5     1008 x  453            Trạng thái kết nối và lái
-sequence/sequence-1-arm       –        804 x  458            Bản cho slide: mở khóa
-sequence/sequence-2-drive     –        871 x  567            Bản cho slide: lái và dừng khẩn
+use-case                      4.1      960 x  470            Use case
+system-overview               5.1     1190 x  270            Tổng quan hệ thống
+class                         5.2     1210 x  540            Kiến trúc MVC và 4 tầng
+activity-main-loop            5.3      800 x  582            Một vòng lặp lái của máy chủ
+sequence/sequence             5.4     1315 x 2332            Tuần tự đầy đủ (quá khung slide, chỉ dùng trong báo cáo)
+state                         5.5     1215 x  470            Trạng thái kết nối, lái, quyền lái
+sequence/sequence-1-arm       –        937 x  545            Bản cho slide: nhận lái, mở khóa
+sequence/sequence-2-drive     –        911 x  546            Bản cho slide: lái và dừng khẩn
 
 Ảnh .svg có hai loại:
 - Ba ảnh sequence: xuất từ .mmd.
@@ -36,6 +37,8 @@ CÁCH CẬP NHẬT .svg
 ------------------
 Sửa .mmd thì cập nhật .svg trong cùng commit (docs/agile/definition-of-done.txt).
 - Ảnh sequence: mở .mmd bằng extension Mermaid Viewer trong VS Code (hoặc dán vào https://mermaid.live) rồi xuất SVG.
+  Mermaid chỉ vẽ đường dọc của các cột tới y = 2000. sequence.svg cao hơn mức đó nên phải kéo dài: sửa y2 của các đường
+  có class "actor-line" cho bằng đáy ảnh.
 - Năm ảnh xếp tay: sửa thẳng chữ, khối, mũi tên trong file .svg cho khớp .mmd. Nếu sơ đồ đổi nhiều thì xuất lại từ .mmd.
 Kích thước đổi thì sửa bảng trên (đo bằng thuộc tính width / height ở đầu file .svg).
 Kiểm tra sau khi sửa: mở ảnh xem chữ không bị ngắt; mũi tên tam giác (hiện thực interface) gắn vào ô interface ở tầng 3.

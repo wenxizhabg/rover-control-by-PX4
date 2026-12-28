@@ -1,57 +1,54 @@
-SƠ ĐỒ HOẠT ĐỘNG – MỘT VÒNG LẶP CHÍNH (RoverApp.step)
-===================================================
+SƠ ĐỒ HOẠT ĐỘNG – MỘT VÒNG LẶP LÁI (VehicleModel.tick)
+======================================================
 File nguồn : docs/diagrams/activity-main-loop/activity-main-loop.mmd (Mermaid flowchart)
-File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (Hình 5.3 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 4, khớp code commit 78c7206.
+File ảnh   : docs/diagrams/activity-main-loop/activity-main-loop.svg (Hình 5.3; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
+Phiên bản  : Sprint 6, khớp code commit 31ef031.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-App làm gì trong mỗi vòng lặp. App chạy lặp lại vòng này khoảng 30 lần / giây, từ lúc mở tới lúc thoát;
-mọi việc (nhận gói từ xe, đọc phím, gửi lệnh, vẽ màn hình) đều xảy ra trong vòng này.
+Máy chủ làm gì cho một xe trong mỗi vòng lặp. Vòng này chạy khoảng 30 lần / giây, từ lúc bật tới lúc tắt máy chủ, kể cả khi
+không có ai mở trang. Có nhiều xe thì mỗi vòng làm lần lượt từng xe.
 
 2. CÁCH ĐỌC
 -----------
-- Hình bo tròn hai đầu: kết thúc (thoát app). Vòng lặp bắt đầu ở khối trên cùng.
-- Sơ đồ chỉ ghi tên bước; chi tiết từng bước ở mục 3.
-- Hình chữ nhật: một việc app làm.
-- Hình thoi: câu hỏi; đi theo nhánh "có" hoặc "không".
-- Mũi tên: thứ tự làm. Mũi tên "vòng kế" từ khối cuối quay lên đầu.
-- Mũi tên có chữ đi ra từ một khối: lối thoát giữa chừng. "đóng cửa sổ": người dùng bấm nút đóng cửa sổ;
-  "gặp Q": các phím vừa bấm được xử lý theo đúng thứ tự bấm, tới Q thì thoát ngay.
+- Hình chữ nhật: một việc máy chủ làm. Hình thoi: câu hỏi, đi theo nhánh "có" hoặc "không".
+- Mũi tên "vòng kế" từ khối cuối quay lên đầu.
+- epoch: số thứ tự lượt lái. Lệnh lái nào mang số cũ thì bị bỏ.
+- Lệnh từ trang web không nằm trong hình: tin WebSocket tới lúc nào thì xử lý lúc đó, giữa hai vòng (xem docs/diagrams/sequence/).
 
 3. DIỄN GIẢI
 ------------
-1. Đọc mọi gói MAVLink đang chờ, không đứng đợi gói mới: HEARTBEAT, COMMAND_ACK, LOCAL_POSITION_NED, ATTITUDE.
-2. Tính trạng thái kết nối: chưa có HEARTBEAT là WAITING; quá 3 s không có là LOST; còn lại CONNECTED.
-3. Chờ cho đủ nhịp 30 vòng / giây rồi đọc bàn phím. Phím ĐANG GIỮ (W, A, S, D, Space) dùng để lái;
-   phím VỪA BẤM (R, F, X, Q, và lần nhấn xuống của W / S / A / D) là lệnh một lần.
-4. Người dùng đóng cửa sổ thì thoát.
-5. Xử lý lần lượt từng phím vừa bấm: R gửi đổi Manual rồi mở khóa; F khóa; X dừng khẩn (ga về 0, chốt bộ lái, gửi khóa);
-   W / S / A / D: lái được thì gửi đổi Manual, chưa lái được thì ghi lý do vào nhật ký. Gặp Q thì thoát.
-6. Lái được (CONNECTED, xe đã mở khóa, không đang dừng khẩn): ga, lái tăng / giảm dần theo phím đang giữ.
-   Không lái được: ga, lái = 0.
-7. Đang CONNECTED thì gửi MANUAL_CONTROL với mức ga, lái vừa tính, kể cả khi bằng 0.
-8. Dựng các dòng chữ số liệu thô, nhật ký rồi vẽ lên cửa sổ; quay lại bước 1.
+1. Đọc mọi gói MAVLink đang chờ, không đứng đợi gói mới. Tính kết nối: chưa có HEARTBEAT là WAITING, quá 3 s không có là LOST,
+   còn lại CONNECTED.
+2. Đầu vòng còn lái được mà giờ không (xe báo đã khóa hoặc mất kết nối): ga, lái về 0 và đổi epoch.
+3. Nếu không, mà đang có người lái, xe đang lái được và quá 0,4 s không có lệnh nào từ người lái: coi như mất người lái,
+   đưa ga, lái về 0, đổi epoch và gửi lệnh khóa.
+4. Ba việc làm ở mọi vòng:
+   - Đã gửi lệnh khóa mà xe chưa báo khóa thì mỗi giây gửi lại một lần.
+   - Đang có người lái thì đưa vị trí xe vào hàng đợi ghi lịch sử, tối đa 5 điểm / giây.
+   - Người lái đã rời đi, xe đã khóa và đứng yên thì nhả quyền lái cho người khác.
+     Người lái còn giữ quyền nhưng im lặng quá 5 s cũng bị coi là đã rời đi.
+5. Đang lái bằng phím thì tính ga, lái tăng hoặc giảm dần theo phím đang giữ. Lái bằng cần thì giữ nguyên mức vừa nhận.
+6. Đang CONNECTED thì gửi MANUAL_CONTROL với mức ga, lái hiện tại, kể cả khi bằng 0. Rồi chờ tới vòng kế.
+Không vẽ: việc ghi dòng nhật ký "chạy tới, ga 60%..." nằm giữa bước 5 và 6.
 
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
-- Không bước nào đứng chờ xe trả lời: gửi lệnh xong là vẽ tiếp, câu trả lời của PX4 được đọc ở bước 1 của vòng sau.
-  Nhờ vậy cửa sổ không bị treo khi mất kết nối.
-- Lệnh lái được gửi đều đặn mỗi vòng vì PX4 cần dòng MANUAL_CONTROL liên tục; ngừng quá 0.5 s thì PX4 coi là mất
-  tay điều khiển.
-- Cả vòng lặp nằm trong một hàm step(). Test tự động gọi step() với bàn phím, đồng hồ và xe giả lập (tests/fakes.py)
-  để kiểm tra toàn bộ luồng mà không cần PX4 hay cửa sổ thật.
+- Quy tắc an toàn chạy ở máy chủ: trình duyệt treo, điện thoại hết pin hay rớt mạng thì xe vẫn bị khóa.
+- Không bước nào đứng chờ mạng, MySQL hay camera. Ghi MySQL ở một luồng khác, nên MySQL chết thì vòng lặp vẫn đúng nhịp.
+- PX4 cần dòng MANUAL_CONTROL liên tục; ngừng quá 0,5 s thì PX4 coi là mất tay điều khiển.
+- Test tự động gọi tick () với đồng hồ và xe giả lập, nên kiểm được mọi nhánh mà không cần PX4.
 
 5. NGUỒN
 --------
-Nhận gói từ xe                          | rover/app.py RoverApp.step (bước 1); rover/drivers/mavlink.py MavlinkVehicleLink.poll;
-                                          tính kết nối: rover/core/vehicle.py LinkMonitor.state (LINK_TIMEOUT_S = 3.0)
-đọc phím (nhịp 30 FPS)                  | rover/drivers/screen.py FPS = 30, PygameScreen.read_input
-đóng cửa sổ                             | rover/app.py step: keys.closed
-Xử lý phím vừa bấm, gặp Q               | rover/app.py RoverApp._handle_key, _request_arm
-Lái được?                               | rover/app.py RoverApp._can_drive (CONNECTED, armed=1, không dừng khẩn)
-Ga, lái theo phím giữ / Ga, lái = 0     | rover/core/vehicle.py DriveController.update / stop
-Gửi MANUAL_CONTROL nếu CONNECTED        | rover/app.py step; rover/drivers/mavlink.py send_drive
-rồi vẽ màn hình                         | rover/core/view.py render; rover/drivers/screen.py PygameScreen.draw
-PX4 cần MANUAL_CONTROL liên tục, 0.5 s  | comment trong rover/app.py step; kết quả spike US-03b/T0 (docs/agile/user-stories/US-03b.txt mục 5)
-Test gọi step() với bản giả lập         | tests/test_app.py, tests/fakes.py
+Vòng 30 lần / giây, nhiều xe     | rover/web/server.py _control_loop, TICK_S
+Thứ tự các bước                  | rover/core/vehicle_model.py VehicleModel.tick
+Kết nối, ngưỡng 3 s              | rover/core/vehicle.py LinkMonitor.state, LINK_TIMEOUT_S
+Im lặng 0,4 s; vắng 5 s          | rover/core/vehicle_model.py COMMAND_TIMEOUT_S, SEAT_TIMEOUT_S
+Ga, lái = 0, đổi epoch; khóa     | rover/core/vehicle_model.py halt, lock
+Khóa lại; đường chạy; nhả quyền  | rover/core/vehicle_model.py _keep_locking, _track, _update_seat
+Ga, lái theo phím                | rover/core/vehicle.py DriveController.update
+Gửi MANUAL_CONTROL               | rover/core/vehicle_model.py _send; rover/drivers/mavlink.py send_drive
+Luồng ghi MySQL                  | rover/drivers/mysql_history.py HistoryWriter
+Ngưỡng 0,5 s của PX4             | docs/agile/user-stories/US-03b.txt mục 5
+Test                             | tests/test_vehicle_model.py, tests/test_drive_keys.py, tests/test_track.py

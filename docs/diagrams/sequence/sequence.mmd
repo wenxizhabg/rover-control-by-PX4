@@ -38,36 +38,54 @@ config:
 ---
 sequenceDiagram
     autonumber
-    participant U as Người vận hành
-    participant A as App rover
+    participant U as Người lái
+    participant W as Trang web
+    participant C as FleetController
+    participant M as VehicleModel
     participant P as PX4 SITL
 
-    Note over U,P: Mỗi vòng khi CONNECTED: App gửi MANUAL_CONTROL
+    Note over U,P: Luôn chạy: MANUAL_CONTROL 30 lần/giây tới PX4, state 15 lần/giây tới trang web
+
+    Note over U,P: Nhận quyền lái
+    U->>W: bấm Lái
+    W->>C: take
+    C->>M: take ()
+    Note over M: xe trống thì cho lái,<br/>epoch + 1
+    C-->>W: state: role=driver
 
     Note over U,P: Mở khóa
-    U->>A: bấm R
-    A->>P: COMMAND_LONG 176 (Manual)
-    A->>P: COMMAND_LONG 400 (mở khóa)
-    P-->>A: COMMAND_ACK 176 (App bỏ qua)
-    P-->>A: COMMAND_ACK 400 result=0
-    P-->>A: HEARTBEAT armed=1
-    A-->>U: nhật ký
+    U->>W: bấm Mở khóa
+    W->>C: arm
+    C->>M: request_arm ()
+    M->>P: COMMAND_LONG 176 (Manual)
+    M->>P: COMMAND_LONG 400 (mở khóa)
+    P-->>M: COMMAND_ACK 400 result=0
+    P-->>M: HEARTBEAT armed=1
+    C-->>W: state: can_drive
 
     Note over U,P: Lái
-    U->>A: nhấn W
-    A->>P: COMMAND_LONG 176 (Manual, thoát Hold)
-    P-->>A: COMMAND_ACK 176 (App bỏ qua)
-    loop ~30 lần/giây khi còn giữ W
-        A->>P: MANUAL_CONTROL (ga tăng dần)
-        P-->>A: vị trí, tư thế
-        A-->>U: số liệu mới
+    loop 20 lần/giây
+        U->>W: giữ phím / cần
+        W->>C: keys / drive, epoch
+        C->>M: drive_keys ()<br/>hoặc command ()
+        Note over M: sai người lái hoặc<br/>epoch cũ thì bỏ
+        M->>P: MANUAL_CONTROL (ga, lái)
+        P-->>M: vị trí, tốc độ, góc nghiêng
+        C-->>W: state: số liệu mới
     end
 
     Note over U,P: Dừng khẩn
-    U->>A: bấm X
-    Note over A: ga, lái = 0<br/>chốt bộ lái
-    A->>P: COMMAND_LONG 400 (khóa)
-    A-->>U: nhật ký: DỪNG KHẨN
-    P-->>A: COMMAND_ACK 400 result=0
-    P-->>A: HEARTBEAT armed=0
-    A-->>U: nhật ký
+    U->>W: bấm DỪNG KHẨN
+    W->>C: estop
+    C->>M: emergency_stop ()
+    Note over M: ga, lái = 0, epoch + 1,<br/>chốt tới khi mở khóa lại
+    M->>P: MANUAL_CONTROL (0, 0)
+    M->>P: COMMAND_LONG 400 (khóa)
+    P-->>M: HEARTBEAT armed=0
+    C-->>W: state: emergency
+
+    Note over U,P: Mất người lái (khi đang lái)
+    W--xC: rớt mạng
+    Note over M: quá 0,4 s không có lệnh:<br/>ga, lái = 0, epoch + 1
+    M->>P: COMMAND_LONG 400 (khóa)
+    P-->>M: HEARTBEAT armed=0

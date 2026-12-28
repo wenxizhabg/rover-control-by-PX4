@@ -1,47 +1,58 @@
-SƠ ĐỒ TRẠNG THÁI – KẾT NỐI VÀ LÁI XE
-===================================
+SƠ ĐỒ TRẠNG THÁI – KẾT NỐI, LÁI XE, QUYỀN LÁI
+============================================
 File nguồn : docs/diagrams/state/state.mmd (Mermaid stateDiagram-v2)
-File ảnh   : docs/diagrams/state/state.svg (Hình 5.5 trong báo cáo; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 4, khớp code commit 78c7206.
+File ảnh   : docs/diagrams/state/state.svg (Hình 5.5; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
+Phiên bản  : Sprint 6, khớp code commit 31ef031. Phần 3 (quyền lái) là mới.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
-App có thể ở những trạng thái nào và chuyển giữa chúng khi nào. Có hai phần độc lập:
-(1) kết nối với xe, (2) có được phép lái hay không.
+Một xe có thể ở những trạng thái nào và chuyển giữa chúng khi nào. Có ba phần chạy song song:
+(1) kết nối với xe, (2) xe có lái được không, (3) ai đang giữ quyền lái.
 
 2. CÁCH ĐỌC
 -----------
-- Chấm đen: trạng thái lúc mở app.
-- Khối bo góc: một trạng thái.
-- Mũi tên: chuyển trạng thái; chữ trên mũi tên là điều kiện hoặc phím làm nó chuyển.
+- Chấm đen: trạng thái lúc bật máy chủ. Khối bo góc: một trạng thái.
+- Mũi tên: chuyển trạng thái; chữ cạnh mũi tên là điều kiện hoặc nút làm nó chuyển.
+- Mỗi xe có ba phần này riêng, xe này không ảnh hưởng xe kia.
 
 3. DIỄN GIẢI
 ------------
 Phần 1 – Kết nối:
-  WAITING   : mới mở app, chưa nhận HEARTBEAT nào.
+  WAITING   : chưa nhận HEARTBEAT nào.
   CONNECTED : HEARTBEAT gần nhất cách đây không quá 3 s (PX4 gửi khoảng 1 lần / giây).
-  LOST      : quá 3 s không có HEARTBEAT, ví dụ tắt mô phỏng. Có HEARTBEAT lại thì về CONNECTED, không cần mở lại app.
+  LOST      : quá 3 s không có HEARTBEAT, ví dụ tắt mô phỏng. Có HEARTBEAT lại thì về CONNECTED.
 
 Phần 2 – Lái xe:
-  KHÔNG LÁI ĐƯỢC : chưa CONNECTED hoặc xe chưa mở khóa. Phím lái bị bỏ qua, nhật ký ghi lý do; ga, lái = 0.
-  LÁI ĐƯỢC       : CONNECTED và xe đã mở khóa. Giữ W / S thì ga tăng dần, nhả thì giảm dần; A / D tương tự cho lái;
-                   Space đưa về 0 ngay.
-  DỪNG KHẨN      : sau khi bấm X, từ bất kỳ trạng thái nào. Ga, lái = 0, app gửi lệnh khóa; giữ phím lái cũng không chạy.
-                   Chỉ bấm R mới bỏ chốt. Sau đó lái được ngay nếu xe đang CONNECTED và đã mở khóa,
-                   không thì về KHÔNG LÁI ĐƯỢC chờ mở khóa.
+  KHÔNG LÁI ĐƯỢC : chưa CONNECTED hoặc xe chưa mở khóa. Lệnh lái bị bỏ; ga, lái = 0.
+  LÁI ĐƯỢC       : CONNECTED và xe báo đã mở khóa.
+  DỪNG KHẨN      : sau khi bấm DỪNG KHẨN hoặc phím X. Ga, lái = 0, gửi lệnh khóa; kéo cần hay giữ phím cũng không chạy.
+  - "Mất người lái" gồm: quá 0,4 s không có lệnh, chuyển tab, khóa màn hình, nhả lái, rời xe, rớt mạng.
+  - Bấm Khóa hoặc mất người lái: ga về 0 ngay và gửi lệnh khóa. Xe báo đã khóa (chậm tới 1 s) thì mới về KHÔNG LÁI ĐƯỢC.
+  - Bấm Mở khóa ở DỪNG KHẨN chỉ bỏ chốt và gửi lệnh mở khóa; xe báo đã mở khóa thì mới LÁI ĐƯỢC.
+    Trường hợp hiếm không vẽ: bấm Mở khóa khi xe còn chưa kịp báo đã khóa thì chuyển thẳng sang LÁI ĐƯỢC, ga vẫn từ 0.
+
+Phần 3 – Quyền lái:
+  TRỐNG         : chưa ai lái, ai bấm Lái trước thì được.
+  CÓ NGƯỜI LÁI  : chỉ lệnh của người này có tác dụng.
+  CHỜ XE DỪNG   : người lái đã nhả lái, rời xe, rớt mạng hoặc vắng quá 5 s. Xe bị khóa; chưa ai nhận lái được.
+                  Xe đã khóa và đứng yên (tốc độ dưới 0,15 m/s trong 0,3 s, hoặc đã khóa liên tục 2 s) thì về TRỐNG.
+  - Chuyển tab hoặc khóa màn hình dưới 5 s: xe bị khóa nhưng vẫn giữ quyền lái.
+  - Đang chờ mà mất kết nối xe thì chờ tiếp, vì không biết xe đã dừng chưa.
+    Nếu chưa từng thấy xe (WAITING) thì nhả quyền ngay.
 
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
-- An toàn: chỉ ở trạng thái LÁI ĐƯỢC thì mức ga mới khác 0. Mất kết nối hay xe bị khóa đều tự đưa ga về 0.
-- Dừng khẩn là chốt: xe không tự chạy lại dù người lái vẫn đang giữ W. Đây là lỗi B04 đã sửa.
-- Trạng thái kết nối là điều kiện của mọi lệnh gửi đi (xem điều kiện trước trong docs/diagrams/use-case/use-case.txt).
+- Chỉ ở LÁI ĐƯỢC thì mức ga mới khác 0. Mỗi sự cố đều đưa ga về 0 và đổi epoch, nên lệnh cũ kẹt trên mạng không làm xe chạy lại.
+- DỪNG KHẨN là chốt: xe không tự chạy lại dù người lái vẫn đang giữ cần (lỗi B04 ở bản cũ).
+- Người mới chỉ nhận lái khi xe đã đứng yên, không nhận phải một chiếc xe đang chạy.
 
 5. NGUỒN
 --------
-WAITING / CONNECTED / LOST, ngưỡng 3 s | rover/core/vehicle.py LinkMonitor.state, LINK_TIMEOUT_S = 3.0; rover/core/model.py LinkState
-HEARTBEAT khoảng 1 lần / giây         | US-02 AC1 (docs/agile/use-cases.txt UC1)
-Ba trạng thái lái                      | rover/app.py RoverApp._can_drive (CONNECTED, ArmControl.armed, cờ _emergency)
-Ga, lái tăng / giảm dần; Space         | rover/core/vehicle.py DriveController.update
-Bấm X                                  | rover/app.py _handle_key nhánh EMERGENCY_STOP
-Bấm R bỏ chốt                          | rover/app.py _handle_key nhánh ARM (_emergency = False)
-Lỗi B04                                | docs/agile/bug-log.txt
+WAITING / CONNECTED / LOST, 3 s    | rover/core/vehicle.py LinkMonitor.state, LINK_TIMEOUT_S; rover/core/model.py LinkState
+Lái được hay không                 | rover/core/vehicle_model.py can_drive, _accept
+Dừng khẩn, bỏ chốt                 | rover/core/vehicle_model.py emergency_stop, _request_arm
+Mất người lái                      | rover/core/vehicle_model.py tick, away, leave; rover/web/static/drive.js goAway
+Nhận, nhả quyền lái                | rover/core/vehicle_model.py take, leave, _update_seat
+Ngưỡng đứng yên                    | rover/core/vehicle_model.py STOPPED_SPEED, STOPPED_FOR_S, LOCKED_FOR_S, SEAT_TIMEOUT_S
+Lỗi B04                            | docs/agile/bug-log.txt
+Test                               | tests/test_vehicle_model.py

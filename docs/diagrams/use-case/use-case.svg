@@ -1,29 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="825" height="319" viewBox="0 0 825 319" font-family="Arial, Liberation Sans, sans-serif">
-<rect x="232" y="5" width="393" height="309" rx="0" fill="#ffffde" stroke="#aaaa33" stroke-width="1"/>
-<text x="428.5" y="34.0" font-size="20" text-anchor="middle" fill="#222">Hệ thống: App rover</text>
-<path d="M200 72L200 270" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M165 171L200 171" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M200 72L246 72" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M200 138L246 138" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M200 204L246 204" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M200 270L246 270" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M657 72L657 204" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M657 138L690 138" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M611 72L657 72" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M611 138L657 138" fill="none" stroke="#333" stroke-width="1.3"/>
-<path d="M611 204L657 204" fill="none" stroke="#333" stroke-width="1.3"/>
-<rect x="246" y="51" width="365" height="42" rx="21" fill="#cfe2ff" stroke="#000" stroke-width="1"/>
-<text x="428.5" y="79.0" font-size="20" text-anchor="middle" fill="#222">UC1 Quan sát kết nối và trạng thái xe</text>
-<rect x="246" y="117" width="365" height="42" rx="21" fill="#cfe2ff" stroke="#000" stroke-width="1"/>
-<text x="428.5" y="145.0" font-size="20" text-anchor="middle" fill="#222">UC2 Mở khóa / khóa xe</text>
-<rect x="246" y="183" width="365" height="42" rx="21" fill="#cfe2ff" stroke="#000" stroke-width="1"/>
-<text x="428.5" y="211.0" font-size="20" text-anchor="middle" fill="#222">UC3 Lái xe</text>
-<rect x="246" y="249" width="365" height="42" rx="21" fill="#cfe2ff" stroke="#000" stroke-width="1"/>
-<text x="428.5" y="277.0" font-size="20" text-anchor="middle" fill="#222">UC4 Dừng khẩn cấp</text>
-<rect x="5" y="137" width="160" height="68" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1"/>
-<text x="85.0" y="166.0" font-size="20" text-anchor="middle" fill="#222">Người vận hành</text>
-<text x="85.0" y="190.0" font-size="20" text-anchor="middle" fill="#222">(actor chính)</text>
-<rect x="690" y="104" width="130" height="68" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1"/>
-<text x="755.0" y="133.0" font-size="20" text-anchor="middle" fill="#222">PX4 SITL</text>
-<text x="755.0" y="157.0" font-size="20" text-anchor="middle" fill="#222">(actor phụ)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="Arial, Liberation Sans, sans-serif">
+<rect width="960" height="470" fill="#fff"/>
+<rect x="255" y="5" width="440" height="460" fill="#ffffde" stroke="#aaaa33"/>
+<text x="475.0" y="27" font-size="20" text-anchor="middle" fill="#222">Hệ thống: App rover</text>
+<path d="M175 154L315 64" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 64L635 64" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M175 154L315 124" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 124L635 124" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M175 154L315 184" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 304L635 184" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M175 154L315 244" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 304L635 244" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M175 364L315 304" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 304L635 304" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M175 364L315 364" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 304L635 364" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M175 364L315 424" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M785 304L635 424" fill="none" stroke="#333" stroke-width="1.3"/>
+<rect x="315" y="42" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="70.7" font-size="20" text-anchor="middle" fill="#222">UC7 Xem lại lịch sử lái</text>
+<rect x="315" y="102" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="130.7" font-size="20" text-anchor="middle" fill="#222">UC6 Xem camera</text>
+<rect x="315" y="162" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="190.7" font-size="20" text-anchor="middle" fill="#222">UC1 Chọn xe, xem trạng thái</text>
+<rect x="315" y="222" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="250.7" font-size="20" text-anchor="middle" fill="#222">UC5 Nhận / nhả quyền lái</text>
+<rect x="315" y="282" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="310.7" font-size="20" text-anchor="middle" fill="#222">UC2 Mở khóa / khóa xe</text>
+<rect x="315" y="342" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="370.7" font-size="20" text-anchor="middle" fill="#222">UC3 Lái xe</text>
+<rect x="315" y="402" width="320" height="44" rx="22" fill="#cfe2ff" stroke="#000" stroke-width="1.3"/>
+<text x="475.0" y="430.7" font-size="20" text-anchor="middle" fill="#222">UC4 Dừng khẩn cấp</text>
+<rect x="5" y="132" width="170" height="44" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1.3"/>
+<text x="90.0" y="160.7" font-size="20" text-anchor="middle" fill="#222">Người xem</text>
+<rect x="5" y="342" width="170" height="44" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1.3"/>
+<text x="90.0" y="370.7" font-size="20" text-anchor="middle" fill="#222">Người lái</text>
+<rect x="785" y="42" width="170" height="44" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1.3"/>
+<text x="870.0" y="70.7" font-size="20" text-anchor="middle" fill="#222">MySQL</text>
+<rect x="785" y="102" width="170" height="44" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1.3"/>
+<text x="870.0" y="130.7" font-size="20" text-anchor="middle" fill="#222">Camera Gazebo</text>
+<rect x="785" y="282" width="170" height="44" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1.3"/>
+<text x="870.0" y="310.7" font-size="20" text-anchor="middle" fill="#222">PX4 SITL</text>
+<path d="M90 342L90 176" fill="none" stroke="#333" stroke-width="1.3"/>
+<path d="M90 176L98.0 191.0L82.0 191.0Z" fill="#fff" stroke="#333" stroke-width="1.3"/>
+<text x="100" y="265.0" font-size="17" text-anchor="start" fill="#222">cũng là</text>
 </svg>

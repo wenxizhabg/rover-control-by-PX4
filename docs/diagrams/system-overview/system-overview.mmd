@@ -37,15 +37,20 @@ config:
     hideEmptyMembersBox: true
 ---
 flowchart LR
-    user["Người vận hành"]
-    app["App rover<br/>python -m rover"]
-    sim["PX4 SITL + Gazebo<br/>make px4_sitl gz_rover_ackermann"]
+    web["Trình duyệt<br/>điện thoại, máy tính"]
+    server["Máy chủ web rover<br/>Python, aiohttp"]
+    px4["PX4 SITL<br/>mỗi xe một bản"]
+    db[("MySQL<br/>lịch sử lái")]
+    gz["Gazebo<br/>mô phỏng xe, camera"]
 
-    user <-->|"bàn phím<br/>cửa sổ pygame"| app
-    app <-->|"MAVLink 2<br/>UDP 14540"| sim
+    web <-->|"HTTP, WebSocket<br/>cổng 8000"| server
+    server <-->|"MAVLink 2<br/>UDP 14540, 14541…"| px4
+    server <-->|"ghi, đọc"| db
+    gz -->|"hình camera"| server
+    px4 <--> gz
 
     classDef ours fill:#cfe2ff,stroke:#000,stroke-width:1px,color:#000
     classDef ext fill:#ffe8a3,stroke:#000,stroke-width:1px,color:#000
 
-    class app ours
-    class user,sim ext
+    class web,server ours
+    class px4,db,gz ext
