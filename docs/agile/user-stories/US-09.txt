@@ -66,11 +66,11 @@ Quy tắc : - Gốc tọa độ là vị trí GPS đầu tiên máy chủ nhận
 T1  Đo hai nguồn vị trí so với Gazebo, chọn một; Model gửi điểm đường chạy cho nơi lưu
     Người làm   : Hoàng
     Test        : đúng 5 điểm mỗi giây; không có người lái thì không ghi
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit 4f40f4a, 10c0e16)
 T2  Lưu và đọc MySQL: bảng track_points, ghi theo lô, ghi bù, lấy danh sách lần lái và dữ liệu một lần lái
     Người làm   : Hoàng
     Test        : chuyển test_history.py của spike vào tests/; thêm test hàng đợi đầy thì giữ nhật ký (AC4)
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit 337d680)
 T3  Trang Lịch sử: danh sách lần lái, nhật ký của lần lái được chọn (làm trước với số liệu mẫu)
     Người làm   : Dương
     Kiểm tay    : AC1

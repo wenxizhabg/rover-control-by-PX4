@@ -25,12 +25,12 @@ US-07/T3  | Hoàng   | Model, Controller vào rover/            | –           
 US-07/T1  | Hoàng   | Interface, chế độ --demo                | US-07/T3                | DONE       | c95e916
 US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T1                | DONE       | ed6108f
 US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1                | DONE       | ed6108f
-US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | TODO       |
+US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | DONE       | 4f40f4a, 10c0e16
 US-07/T2  | Phương  | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
 US-07/T4  | Phương  | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |
 US-08/T3  | Phương  | Vẽ camera, vận tốc, mô hình nghiêng     | US-07/T4                | TODO       |
-US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1                | TODO       |
-US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | TODO       |
+US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1                | DONE       | 927a336
+US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | DONE       | 337d680
 US-09/T3  | Dương   | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |
 US-09/T4  | Hoàng   | Phát lại đường chạy                     | US-09/T1, T3            | TODO       |
 US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07 | TODO       |

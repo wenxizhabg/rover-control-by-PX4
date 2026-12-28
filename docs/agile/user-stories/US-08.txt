@@ -43,7 +43,7 @@ AC5  Mô hình nghiêng
 T1  Đưa camera vào đúng tầng: nguồn hình ở rover/drivers/, gửi hình ra trang ở rover/web/
     Người làm   : Hoàng
     Test        : chuyển test_camera.py của spike vào tests/; thêm test camera hỏng thì Model vẫn nhận lệnh lái (AC3)
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit 927a336)
 T2  Vận tốc từ GPS trong Model
     Người làm   : Hoàng
     Test        : dưới mức nhiễu thì trả 0; số GPS quá cũ hoặc mất tín hiệu thì không trả số cũ (AC4)
