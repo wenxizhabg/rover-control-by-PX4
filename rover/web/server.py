@@ -23,8 +23,10 @@ from rover .core .vehicle_model import VehicleModel
 from rover .drivers .demo_link import DemoVehicleLink
 from rover .drivers .mavlink_gps import WebVehicleLink
 from rover .drivers .mysql_history import HistoryWriter, VehicleHistory, settings
+from rover .drivers .mysql_reader import HistoryReader
 from rover .web .camera import VehicleCamera
 from rover .web .controller import FleetController
+from rover .web .history_api import add_history_routes
 
 HERE = pathlib .Path (__file__) .resolve () .parent
 PORT = 8000
@@ -58,7 +60,7 @@ async def _view_loop (controller: FleetController) -> None:
         await asyncio .sleep (1 / 15)
 
 
-def make_app (models: list [VehicleModel], cameras: list [VehicleCamera] | None = None) -> web .Application:
+def make_app (models: list [VehicleModel], cameras: list [VehicleCamera] | None = None, reader: HistoryReader | None = None) -> web .Application:
     """Ghép Model, Controller, View thành ứng dụng web."""
     controller = FleetController (models, time .monotonic, cameras)
     app = web .Application ()
@@ -81,6 +83,7 @@ def make_app (models: list [VehicleModel], cameras: list [VehicleCamera] | None 
     app .router .add_static ("/static/", HERE / "static")
     app .router .add_get ("/ws", controller .serve)
     app .router .add_get ("/camera", controller .serve_camera)
+    add_history_routes (app, reader)
     app .cleanup_ctx .append (lifespan)
 
     async def on_shutdown (_app):
@@ -132,7 +135,7 @@ def main () -> int:
             print (f"{title}: {name}, UDP {udp}", flush = True)
         models .append (VehicleModel (title, link, PROFILES [name], history))
     print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{args .port}", flush = True)
-    web .run_app (make_app (models, cameras), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
+    web .run_app (make_app (models, cameras, None if args .no_db else HistoryReader (settings ())), host = "0.0.0.0", port = args .port, print = None, shutdown_timeout = 1.0)
     if writer:
         writer .close ()
     return 0

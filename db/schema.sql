@@ -42,3 +42,17 @@ CREATE TABLE IF NOT EXISTS events (
     FOREIGN KEY (vehicle_id) REFERENCES vehicles (id),
     FOREIGN KEY (session_id) REFERENCES sessions (id)
 );
+
+-- Đường xe chạy trong một lần lái, 5 điểm mỗi giây. x là hướng Bắc, y là hướng Đông (m); heading (rad), 0 là hướng Bắc,
+-- tăng theo chiều kim đồng hồ; speed (m/s) để trống là lúc đó không biết vận tốc.
+CREATE TABLE IF NOT EXISTS track_points (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    session_id CHAR(32) NOT NULL,
+    at         DATETIME(3) NOT NULL,
+    x          FLOAT NOT NULL,
+    y          FLOAT NOT NULL,
+    heading    FLOAT NOT NULL,
+    speed      FLOAT,
+    FOREIGN KEY (session_id) REFERENCES sessions (id),
+    INDEX (session_id, at)
+);
