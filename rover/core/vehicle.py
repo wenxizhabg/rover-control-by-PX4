@@ -151,6 +151,11 @@ class DriveController:
         """True nếu ở vòng update gần nhất người lái đang giữ phanh."""
         return self ._braking
 
+    def start (self, throttle: float, steer: float) -> None:
+        """Bắt đầu từ mức ga, lái đang có (chuyển từ cần gạt sang phím), để xe không giật."""
+        self ._throttle = throttle
+        self ._steer = steer
+
     def stop (self) -> None:
         """Dừng ngay: ga và lái về 0 (dùng khi phanh khẩn, mất kết nối hoặc xe bị khóa)."""
         self ._throttle = 0.0

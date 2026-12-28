@@ -13,10 +13,11 @@ xe bị khóa, và chỉ khi xe đã khóa và đứng yên thì quyền lái m�
 import math
 import time
 from collections import deque
+from dataclasses import replace
 
 from rover .core .activity import Activity
 from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
-from rover .core .vehicle import ArmControl, LinkMonitor, VehicleProfile
+from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
 from rover .hal import DriveHistory, VehicleLink
 
 # Quá thời gian này không có lệnh nào từ người lái thì coi là mất người lái (trang web gửi 20 lệnh / giây, tức cho phép mất khoảng 8 lệnh liền).
@@ -29,8 +30,8 @@ STOPPED_FOR_S = 0.3
 # Khi không có tốc độ GPS thì chỉ còn số PX4 ước lượng, sai nhiều sau khi dừng gấp. Theo Gazebo, xe đứng yên sau tối đa
 # 0,5 s từ lúc khóa, nên đã khóa liên tục chừng này thì cũng coi là đứng yên.
 LOCKED_FOR_S = 2.0
-# Tốc độ GPS cũ hơn mức này thì không dùng nữa, quay về số PX4 ước lượng.
-GPS_FRESH_S = 1.0
+# Số đo tốc độ cũ hơn mức này thì không dùng nữa. GPS cũ thì quay về số PX4 ước lượng.
+SPEED_FRESH_S = 1.0
 # Dưới mức này là nhiễu đo, hiện 0 trên màn hình.
 SPEED_NOISE = 0.1
 
@@ -40,6 +41,11 @@ def _unit (value) -> float:
     if isinstance (value, bool) or not isinstance (value, (int, float)) or not math .isfinite (value):
         return 0.0
     return max (-1.0, min (1.0, float (value)))
+
+
+def _key (value) -> int:
+    """Hướng của phím đang giữ: -1, 0 hoặc 1; giá trị lạ từ trang web coi như không giữ."""
+    return int (value) if not isinstance (value, bool) and value in (-1, 0, 1) else 0
 
 
 class NoHistory:
@@ -63,12 +69,18 @@ class VehicleModel:
         self ._arm = ArmControl ()
         self ._link_state = LinkState .WAITING
         self ._position: LocalPosition | None = None
+        self ._position_at = 0.0
         self ._gps: tuple [float, float] | None = None  # (tốc độ, lúc nhận)
         self ._now = 0.0
         self ._activity = Activity ()
         self ._attitude: Attitude | None = None
         self .throttle = 0.0
         self .steer = 0.0
+        # Lái bằng phím: _keys là (ga, lái, phanh) đang giữ, None là đang lái bằng cần gạt.
+        # _send nhân max_steer nên bộ lái phím phải tính theo thang [-1, 1], nếu không sẽ bị nhân hai lần.
+        self ._keyboard = DriveController (replace (profile, max_steer = 1.0, steer_rate_per_s = profile .steer_rate_per_s / profile .max_steer))
+        self ._keys: tuple [int, int, bool] | None = None
+        self ._keys_at = 0.0  # lần cuối tính mức ga theo phím
         self .epoch = 1
         self .emergency = False
         # Quyền lái: driver là mã của trang web đang lái (None là chưa ai lái); leaving là người đó đã đi, đang chờ xe dừng hẳn.
@@ -117,24 +129,48 @@ class VehicleModel:
 
     def command (self, who, epoch, throttle, steer, now: float) -> bool:
         """Lệnh lái. Trả False nếu bị bỏ qua (không phải người lái, sai epoch hoặc chưa lái được)."""
+        throttle, steer = _unit (throttle), _unit (steer)
+        if not self ._accept (who, epoch, throttle, steer, "chưa mở khóa, kéo ga về 0 đã", now):
+            return False
+        self ._keys = None
+        self .throttle, self .steer = throttle, steer
+        self ._send ()
+        return True
+
+    def drive_keys (self, who, epoch, throttle_dir, steer_dir, brake, now: float) -> bool:
+        """Phím đang giữ. Chỉ ghi nhận, mức ga tăng giảm dần trong tick. Trả False nếu bị bỏ qua, như command."""
+        throttle_dir, steer_dir, brake = _key (throttle_dir), _key (steer_dir), brake is True
+        if brake:
+            throttle_dir = steer_dir = 0
+        if not self ._accept (who, epoch, throttle_dir, steer_dir, "chưa mở khóa, nhả phím ra đã", now):
+            return False
+        if self ._keys is None:
+            self ._keyboard .start (self .throttle, self .steer)
+            self ._keys_at = now
+        self ._keys = (throttle_dir, steer_dir, brake)
+        if brake:
+            self ._keyboard .stop ()
+            self .throttle = self .steer = 0.0
+            self ._send ()
+        return True
+
+    def _accept (self, who, epoch, throttle: float, steer: float, hint: str, now: float) -> bool:
+        """Kiểm chung cho lệnh từ cần gạt và từ phím: đúng người lái, đúng epoch, xe lái được."""
         if not self ._is_driver (who):
             return False
         self ._last_seen = now
         if epoch != self .epoch:
             return False
-        throttle, steer = _unit (throttle), _unit (steer)
         if not self .can_drive ():
-            # Cần ga lệch khỏi 0 khi chưa lái được: bắt kéo về 0, để lúc mở khóa xe không vọt đi.
-            if throttle != 0.0:
-                hint = "chưa mở khóa, kéo ga về 0 đã"
+            # Đang đẩy ga khi chưa lái được: bắt về 0, để lúc mở khóa xe không vọt đi.
+            if throttle:
                 repeated = self .events and self .events [-1] [1] == hint
                 self .halt ("" if repeated else hint, now)
             return False
-        if self .throttle == 0.0 and self .steer == 0.0 and (throttle or steer):
+        holding = self ._keys is not None and any (self ._keys [:2])  # phím vẫn đang giữ thì đã gửi ở lần bấm đầu
+        if self .throttle == 0.0 and self .steer == 0.0 and (throttle or steer) and not holding:
             # Bắt đầu lái: đưa xe về Manual để thoát Hold (kết quả spike US-03b/T0).
             self ._link .send_manual_mode ()
-        self .throttle, self .steer = throttle, steer
-        self ._send ()
         return True
 
     def request_arm (self, who, arm: bool, now: float) -> None:
@@ -173,6 +209,8 @@ class VehicleModel:
     def halt (self, reason: str, now: float) -> None:
         """Đưa ga, lái về 0 ngay và đổi epoch để mọi lệnh cũ mất hiệu lực."""
         self .throttle = self .steer = 0.0
+        self ._keys = None
+        self ._keyboard .stop ()
         self .epoch += 1
         self ._send ()
         if reason:
@@ -195,7 +233,7 @@ class VehicleModel:
                 if not event .accepted:  # được thì đã có dòng "đã mở khóa" / "đã khóa", chỉ ghi khi bị từ chối
                     self .note (f"{text} (mã {event .result})", now)
             elif isinstance (event, LocalPosition):
-                self ._position = event
+                self ._position, self ._position_at = event, now
             elif isinstance (event, GpsSpeed):
                 self ._gps = (event .speed, now)
             elif isinstance (event, Attitude):
@@ -212,9 +250,15 @@ class VehicleModel:
             self .lock (f"{self .driver_name} bị đứng mạng, khóa xe", now)
         self ._keep_locking (now)
         self ._update_seat (now)
-        doing = self ._activity .update (self .throttle, self .steer, self ._shown_speed () or 0.0, now)
-        if doing:
-            self .note (doing, now)
+        if self ._keys is not None:
+            self ._keyboard .update (*self ._keys, now - self ._keys_at)
+            self ._keys_at = now
+            self .throttle, self .steer = self ._keyboard .setpoint ()
+        speed = self ._shown_speed ()
+        if speed is not None or self .throttle:  # không biết tốc độ thì không được ghi là xe đã dừng
+            doing = self ._activity .update (self .throttle, self .steer, speed or 0.0, now)
+            if doing:
+                self .note (doing, now)
         self ._send ()
 
     def _keep_locking (self, now: float) -> None:
@@ -259,12 +303,18 @@ class VehicleModel:
         return who is not None and who is self .driver and not self .leaving
 
     def _speed (self) -> float | None:
-        """Tốc độ GPS nếu còn mới, không thì số PX4 ước lượng."""
-        if self ._gps is not None and self ._now - self ._gps [1] <= GPS_FRESH_S:
+        """Tốc độ để xét nhả quyền lái: GPS nếu còn mới, không thì số PX4 ước lượng gần nhất."""
+        if self ._gps_fresh ():
             return self ._gps [0]
         return None if self ._position is None else math .hypot (self ._position .vx, self ._position .vy)
 
+    def _gps_fresh (self) -> bool:
+        return self ._gps is not None and self ._now - self ._gps [1] <= SPEED_FRESH_S
+
     def _shown_speed (self) -> float | None:
+        """Tốc độ để hiện và ghi nhật ký; None là không biết (mất tín hiệu xe hoặc số đo đã cũ), không giữ số cũ."""
+        if self ._link_state != LinkState .CONNECTED or not (self ._gps_fresh () or self ._now - self ._position_at <= SPEED_FRESH_S):
+            return None
         speed = self ._speed ()
         return 0.0 if speed is not None and speed < SPEED_NOISE else speed
 

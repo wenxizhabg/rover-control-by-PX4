@@ -185,6 +185,7 @@ def test_gps_speed_is_used_and_noise_is_shown_as_zero ():
     link .push (GpsSpeed (1.5))
     model .tick (0.2)
     assert model .snapshot () ["speed"] == 1.5
+    link .push (moving (3.0))
     model .tick (1.3)  # mất GPS quá 1 s: quay về số ước lượng
     assert model .snapshot () ["speed"] == 3.0
 

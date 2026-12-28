@@ -57,7 +57,8 @@ class Lever {
   constructor(el, vertical, selfCentering) {
     this.el = el; this.vertical = vertical; this.selfCentering = selfCentering; this.value = 0; this.pointer = null;
     el.addEventListener('pointerdown', e => {
-      if (this.pointer !== null || !state || state.role !== 'driver' || !state.can_drive) return;
+      if (this.pointer !== null || !state || state.role !== 'driver' || !state.can_drive || held.size) return;
+      keyMode = false;   // chạm vào cần là quay lại lái bằng cần
       this.pointer = e.pointerId; el.setPointerCapture(e.pointerId); this.move(e);
     });
     el.addEventListener('pointermove', e => { if (e.pointerId === this.pointer) this.move(e); });
@@ -86,7 +87,13 @@ class Lever {
 }
 const thr = new Lever($('thr'), true, false), str = new Lever($('str'), false, true);
 const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
-const resetLevers = () => { thr.reset(); str.reset(); };
+
+// Lái bằng phím. held là các phím đang giữ; keyMode còn bật sau khi nhả hết phím, tới khi máy chủ báo ga và lái đã về 0.
+const DRIVE_KEYS = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space'];
+const held = new Set();
+let keyMode = false;
+// Bỏ cả phím đang giữ: phải nhả ra bấm lại mới lái tiếp được, giống như cần gạt.
+const resetLevers = () => { thr.reset(); str.reset(); held.clear(); keyMode = false; };
 const isDriver = () => state && state.role === 'driver';
 
 function goAway(reason) { resetLevers(); if (isDriver()) send({ type: 'away', reason }); }   // server khóa xe
@@ -137,6 +144,7 @@ function draw() {
   $('status').textContent = `${s.vehicle}: ${LINK[s.link]} · ${s.emergency ? 'DỪNG KHẨN' : s.armed ? 'ĐÃ MỞ KHÓA' : 'KHÓA'} · ` +
     (s.role === 'driver' ? 'bạn đang lái' : s.stopping ? 'đang dừng xe…' : s.role === 'free' ? 'chưa ai lái' : `${s.driver} đang lái, bạn đang xem`);
   for (const id of ['arm', 'disarm', 'zero', 'estop', 'fps']) $(id).hidden = s.role !== 'driver';
+  if (keyMode) { thr.set(s.throttle); str.set(s.steer); }   // cần trên màn hình chạy theo phím
   if (document.activeElement !== $('fps')) $('fps').value = s.camera_fps;
   $('take').hidden = s.role === 'viewer';
   $('take').textContent = s.role === 'driver' ? 'Nhả lái' : 'Lái';
@@ -184,7 +192,23 @@ $('disarm').onclick = () => send({ type: 'disarm' });
 $('zero').onclick = () => { resetLevers(); send({ type: 'zero' }); };
 $('exit').onclick = () => { resetLevers(); joined = null; send({ type: 'exit' }); };
 $('name').value = localStorage.getItem('name') || '';
-$('estop').onpointerdown = () => { resetLevers(); send({ type: 'estop' }); };
+const estop = () => { resetLevers(); send({ type: 'estop' }); };
+$('estop').onpointerdown = estop;
+
+// Dùng event.code vì bộ gõ tiếng Việt đổi chữ W thành ư. Nút vừa bấm phải bỏ tiêu điểm, nếu không Space sẽ bấm lại nút đó.
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
+addEventListener('keydown', e => {
+  if (!$('lobby').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+  const drives = DRIVE_KEYS.includes(e.code);
+  if (drives || e.code === 'KeyX') e.preventDefault();
+  if (e.repeat || !isDriver()) return;
+  if (e.code === 'KeyX') { estop(); return; }
+  if (!drives || !state.can_drive) return;
+  if (!keyMode) { thr.pointer = str.pointer = null; keyMode = true; }
+  held.add(e.code);
+  sendDrive();   // gửi ngay, để bấm Space thật nhanh vẫn phanh
+});
+addEventListener('keyup', e => { if (held.delete(e.code)) e.preventDefault(); });
 
 // Chuyển tab, khóa màn hình, rời trang: báo ngay để server khóa xe. Nếu tin này không kịp tới thì server tự khóa sau 0,4 s.
 document.addEventListener('visibilitychange', () => { if (document.hidden) goAway('rời màn hình'); });
@@ -193,10 +217,15 @@ addEventListener('blur', () => { if (isDriver()) { resetLevers(); send({ type: '
 addEventListener('contextmenu', e => e.preventDefault());
 
 // Gửi 20 lần / giây kể cả khi cần không đổi: server dựa vào nhịp này để biết người lái còn đó.
-setInterval(() => {
-  if (isDriver() && !document.hidden)
-    send({ type: 'drive', epoch, throttle: thr.value, steer: str.value, t: performance.now(), rtt: lastRtt });
-}, 50);
+function sendDrive() {
+  if (!isDriver() || document.hidden) return;
+  if (keyMode && !held.size && state.throttle === 0 && state.steer === 0) { keyMode = false; thr.set(0); str.set(0); }
+  const timing = { epoch, t: performance.now(), rtt: lastRtt };
+  const dir = (plus, minus) => held.has(plus) - held.has(minus);
+  if (keyMode) send({ type: 'keys', throttle: dir('KeyW', 'KeyS'), steer: dir('KeyD', 'KeyA'), brake: held.has('Space'), ...timing });
+  else send({ type: 'drive', throttle: thr.value, steer: str.value, ...timing });
+}
+setInterval(sendDrive, 50);
 // Trang không lái cũng đo độ trễ, 2 lần / giây (trang đang lái đã đo bằng chính lệnh lái).
 setInterval(() => { if (!isDriver() && !document.hidden) send({ type: 'ping', t: performance.now() }); }, 500);
 connect();

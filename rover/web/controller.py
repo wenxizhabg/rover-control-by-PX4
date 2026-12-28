@@ -89,8 +89,11 @@ class FleetController:
             model .take (client, client .name, now)
         elif kind == "release":
             model .leave (client, "nhả lái", now)
-        elif kind == "drive":
-            model .command (client, data .get ("epoch"), data .get ("throttle"), data .get ("steer"), now)
+        elif kind in ("drive", "keys"):
+            if kind == "drive":
+                model .command (client, data .get ("epoch"), data .get ("throttle"), data .get ("steer"), now)
+            else:
+                model .drive_keys (client, data .get ("epoch"), data .get ("throttle"), data .get ("steer"), data .get ("brake"), now)
             if isinstance (data .get ("rtt"), (int, float)):
                 client .rtt .append (float (data ["rtt"]))
             await self ._echo (client, data)
