@@ -50,15 +50,15 @@ T1  Đo hai nguồn vị trí so với Gazebo, chọn một; Model gửi điểm
     Test        : đúng 5 điểm mỗi giây; không có người lái thì không ghi
     Trạng thái  : TODO
 T2  Lưu và đọc MySQL: bảng track_points, ghi theo lô, ghi bù, lấy danh sách lần lái và dữ liệu một lần lái
-    Người làm   : Dương
+    Người làm   : Hoàng
     Test        : chuyển test_history.py của spike vào tests/; thêm test hàng đợi đầy thì giữ nhật ký (AC4)
     Trạng thái  : TODO
 T3  Trang Lịch sử: danh sách lần lái, nhật ký của lần lái được chọn (làm trước với số liệu mẫu)
-    Người làm   : Phương
+    Người làm   : Dương
     Kiểm tay    : AC1
     Trạng thái  : TODO
 T4  Phát lại: vẽ đường chạy, phát / dừng / kéo, nhật ký chạy theo
-    Người làm   : Dương
+    Người làm   : Hoàng
     Kiểm tay    : AC2, AC3, AC5
     Trạng thái  : TODO
 T5  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-09-acceptance.txt

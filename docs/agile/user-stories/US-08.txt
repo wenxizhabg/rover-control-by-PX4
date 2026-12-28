@@ -41,7 +41,7 @@ AC5  Mô hình nghiêng
 3. TASK – YÊU CẦU TEST
 ----------------------
 T1  Đưa camera vào đúng tầng: nguồn hình ở rover/drivers/, gửi hình ra trang ở rover/web/
-    Người làm   : Dương
+    Người làm   : Hoàng
     Test        : chuyển test_camera.py của spike vào tests/; thêm test camera hỏng thì Model vẫn nhận lệnh lái (AC3)
     Trạng thái  : TODO
 T2  Vận tốc từ GPS trong Model

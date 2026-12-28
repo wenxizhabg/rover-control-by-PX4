@@ -11,10 +11,11 @@ PHÂN CÔNG (việc khó, cần suy luận nhiều: Hoàng, rồi Dương, rồi
 Thành viên             | Phần                                 | Lý do
 -----------------------+--------------------------------------+----------------------------------------------------------
 Trương Nhật Hoàng      | Interface, Model, an toàn, lái phím, | Sai là xe chạy ngoài ý muốn; mọi phần khác nối vào đây
-                       | vận tốc, ghi điểm đường chạy         |
-Vũ Duy Dương           | Camera, MySQL, phát lại              | Có code spike làm nền, phải xử lý lỗi mạng và ghi bù
+                       | vận tốc, camera, MySQL, ghi và phát  |
+                       | lại đường chạy                       |
+Vũ Duy Dương           | Trang Lịch sử: danh sách, nhật ký    | Đọc dữ liệu có sẵn từ máy chủ, không đụng tới việc lái
 Đinh Trần Thảo Phương  | Phác thảo, trang lái, vẽ số liệu,    | Phần nhìn thấy được, thử ngay bằng số liệu mẫu
-                       | danh sách lịch sử, bỏ pygame         |
+                       | bỏ pygame                            |
 
 SPRINT BACKLOG
 --------------
@@ -28,10 +29,10 @@ US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | 
 US-07/T2  | Phương  | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
 US-07/T4  | Phương  | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |
 US-08/T3  | Phương  | Vẽ camera, vận tốc, mô hình nghiêng     | US-07/T4                | TODO       |
-US-08/T1  | Dương   | Camera vào đúng tầng                    | US-07/T1                | TODO       |
-US-09/T2  | Dương   | Lưu và đọc MySQL                        | US-07/T1                | TODO       |
-US-09/T3  | Phương  | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |
-US-09/T4  | Dương   | Phát lại đường chạy                     | US-09/T1, T3            | TODO       |
+US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1                | TODO       |
+US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | TODO       |
+US-09/T3  | Dương   | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |
+US-09/T4  | Hoàng   | Phát lại đường chạy                     | US-09/T1, T3            | TODO       |
 US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07 | TODO       |
 US-08/T4  | cả nhóm | Kiểm thử chấp nhận US-08                | các task code của US-08 | TODO       |
 US-09/T5  | cả nhóm | Kiểm thử chấp nhận US-09                | các task code của US-09 | TODO       |
@@ -43,13 +44,13 @@ THỨ TỰ LÀM
 Khi nào                      | Hoàng                              | Dương                      | Phương
 -----------------------------+------------------------------------+----------------------------+-------------------------------
 Tối 28/12                    | US-07/T3, rồi T1, rồi T5, US-08/T2 | –                          | –
-29/12                        | US-09/T1                           | US-08/T1, US-09/T2         | US-07/T2, T4, US-08/T3, US-09/T3
-Sáng 30/12                   | –                                  | US-09/T4                   | –
+29/12                        | US-09/T1, US-09/T2, US-08/T1       | US-09/T3                   | US-07/T2, T4, US-08/T3
+Sáng 30/12                   | US-09/T4                           | –                          | –
 Sáng 30/12, cả nhóm          | Kiểm thử chấp nhận: US-07/T6, US-08/T4, US-09/T5
 30/12, sau khi US-07 đạt     | S06/DOC                            | –                          | US-07/T7
 
 - US-07/T3, T1, T5 phải merge vào main trong tối 28/12 thì ngày 29/12 Dương và Phương mới làm song song được.
-- Phương làm trang lái bằng chế độ --demo, không cần Gazebo. US-09/T3 phải chờ Dương xong US-09/T2.
+- Phương làm trang lái bằng chế độ --demo, không cần Gazebo. US-09/T3 phải chờ Hoàng xong US-09/T2.
 
 CÁCH LÀM (từ retrospective Sprint 04)
 -------------------------------------
