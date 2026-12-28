@@ -45,7 +45,7 @@ AC6  Camera hỏng vẫn lái được
 ----------------------
 T1  Mô phỏng: đặt camera lên nóc, gắn khớp xoay ngang và khớp ngẩng, cúi (sim/sim.sh)
     Kiểm tay    : AC1; đo lại số hình mỗi giây và Real Time Factor với 2 xe
-    Trạng thái  : DOING (f49b27e, đo được ~18 fps, RTT 8 ms, p95 13 ms trên iPhone; chờ số RTF Gazebo)
+    Trạng thái  : DONE (f49b27e, đo được ~18 fps, RTT 8 ms, p95 13 ms trên iPhone, RTF Gazebo 73.48% với 2 xe)
 T2  Máy chủ: thêm lệnh xoay vào CameraSource, driver Gazebo và tin WebSocket; giới hạn góc
     Test        : không phải người lái thì bỏ qua (AC4); góc sai kiểu hoặc quá giới hạn; camera lỗi thì Model vẫn nhận lệnh lái (AC6)
     Trạng thái  : DONE (70e93ce, 112 passed)

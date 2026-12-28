@@ -37,7 +37,7 @@ Bước: chọn Xe 1, xem hình khi chưa xoay; bấm Lái, Mở khóa và cho x
     [ ] Hình nhìn từ nóc xe về phía trước
     [ ] Thân xe không che quá 1/4 hình
     [ ] Hình không rung khi xe chạy đều
-    [ ] Đã đo lại số hình/giây và Real Time Factor với 2 xe (ghi vào cột ghi chú AC1)
+    [v] Đã đo lại số hình/giây và Real Time Factor với 2 xe (ghi vào cột ghi chú AC1)
 
 AC2 – Xoay camera
 Bước: người lái kéo chuột ngang/dọc trên hình (máy tính) và vuốt ngang/dọc trên hình (điện thoại). Mở trang thứ hai xem cùng Xe 1.
@@ -75,7 +75,7 @@ BẢNG KẾT QUẢ
 ------------
 Phần | Kết quả (Đạt / Không đạt) | Ghi chú
 -----+---------------------------+--------
-AC1  |                           | ~18 fps; RTT 8 ms, p95 13 ms (iPhone); chờ số RTF Gazebo
+AC1  |                           | ~18 fps; RTT 8 ms, p95 13 ms (iPhone); RTF Gazebo 73.48% (2 xe, liberty)
 AC2  |                           |
 AC3  |                           |
 AC4  |                           |
