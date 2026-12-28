@@ -1,0 +1,33 @@
+SPRINT 05
+Thời gian    : 2026-12-28, 12:00 – 18:00
+=========
+Mục tiêu     : Biết chắc phần nào làm được trước khi ước lượng US-07, US-08, US-09: lái từ trang web, nhiều người nhiều xe,
+               lưu lịch sử, bản đồ thành phố, camera.
+Story        : US-07, US-08, US-09. Chưa ước lượng, đợi có kết quả spike.
+Phân công    : Trương Nhật Hoàng làm cả 5 spike, theo thứ tự 1 -> 5.
+
+CÁCH LÀM SPIKE
+--------------
+- Làm lần lượt, giao diện thô, không làm hỏng bản pygame.
+- Hết giờ mà chưa đạt: ghi vướng ở đâu rồi sang spike sau.
+- Xong mỗi spike: chạy thử, ghi kết quả vào docs/agile/spikes/, một commit.
+- Kiến trúc MVC: Model ở server, mỗi xe một Model, giữ mọi quy tắc an toàn. View là trang web. Controller nhận WebSocket và
+  chuyển vào đúng Model. MAVLink vẫn nằm sau VehicleLink.
+
+DANH SÁCH SPIKE
+---------------
+Spike   | Làm gì                  | Giờ | Đạt khi                                                               | Trạng thái
+--------+-------------------------+-----+-----------------------------------------------------------------------+-----------
+SPIKE-1 | Lái từ web qua Wi-Fi    | 2,5 | Kéo cần ga và cần lái cùng lúc thì xe chạy; đo được độ trễ;            | TODO
+        |                         |     | mất mạng, chuyển tab, khóa màn hình thì ga về 0                       |
+SPIKE-2 | Nhiều người, nhiều xe   | 2   | 2 xe chung một Gazebo; mỗi xe một người lái, người khác chỉ xem;      | TODO
+        |                         |     | người lái rớt mạng thì xe dừng rồi mới nhả cho người khác             |
+SPIKE-3 | Lưu lịch sử vào MySQL   | 1   | Có bảng operators, vehicles, sessions, events; MySQL lỗi vẫn lái được | TODO
+SPIKE-4 | Bản đồ thành phố        | 1,5 | small_city.world chạy được trên Gazebo mới; không được thì thêm       | TODO
+        |                         |     | đường, nhà, dốc vào bản đồ rover; ghi nguồn và giấy phép              |
+SPIKE-5 | Camera trên web         | 2   | Hình 640x480, 15 hình/giây của một xe hiện trên web;                  | TODO
+        |                         |     | đo Real Time Factor với 1 rồi 2 camera                                |
+
+SAU KHI XONG SPIKE
+------------------
+Làm rõ và ước lượng US-07, US-08, US-09, chia task cho cả ba người.
