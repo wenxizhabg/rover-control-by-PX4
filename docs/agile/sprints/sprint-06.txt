@@ -21,7 +21,7 @@ SPRINT BACKLOG
 Task      | Người   | Mô tả ngắn                              | Phụ thuộc               | Trạng thái | Commit
 ----------+---------+-----------------------------------------+-------------------------+------------+--------
 US-07/T3  | Hoàng   | Model, Controller vào rover/            | –                       | DONE       | bb9920d
-US-07/T1  | Hoàng   | Interface, chế độ --demo                | US-07/T3                | TODO       |
+US-07/T1  | Hoàng   | Interface, chế độ --demo                | US-07/T3                | DONE       | c95e916
 US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T1                | TODO       |
 US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1                | TODO       |
 US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | TODO       |

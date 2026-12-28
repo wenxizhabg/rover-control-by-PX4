@@ -87,7 +87,7 @@ Trạng thái task: TODO | DOING | DONE. Thứ tự làm song song: docs/agile/s
 T1  Chốt interface (hal.py), danh sách tin WebSocket; máy chủ giả lập gửi số liệu mẫu để làm trang web không cần Gazebo
     Người làm   : Hoàng
     Test        : trang mở được và nhận đủ từng loại số liệu mẫu
-    Trạng thái  : TODO
+    Trạng thái  : DONE (commit c95e916)
 T2  Phác thảo giao diện trang lái và trang lịch sử (máy tính, điện thoại), đưa khách hàng duyệt trước khi code
     Người làm   : Phương
     Trạng thái  : TODO
