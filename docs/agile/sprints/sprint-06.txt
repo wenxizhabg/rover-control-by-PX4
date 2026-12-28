@@ -6,15 +6,16 @@ Story chọn   : US-07 (8 điểm), US-08 (5 điểm), US-09 (8 điểm), tổng
 Không chọn   : US-06 (tỷ lệ rớt gói), bản đồ có địa hình (làm sau cùng).
 Kiến trúc    : MVC kết hợp phân tầng, US-07 mục 3.
 
-PHÂN CÔNG (việc khó, cần suy luận nhiều: Hoàng, rồi Dương, rồi Phương)
+PHÂN CÔNG (đổi ngày 28/12/2026: Hoàng làm toàn bộ phần code còn lại, cả nhóm kiểm thử)
 ----------------------------------------------------------------------
 Thành viên             | Phần                                 | Lý do
 -----------------------+--------------------------------------+----------------------------------------------------------
 Trương Nhật Hoàng      | Interface, Model, an toàn, lái phím, | Sai là xe chạy ngoài ý muốn; mọi phần khác nối vào đây
                        | vận tốc, camera, MySQL, ghi và phát  |
-                       | lại đường chạy                       |
-Vũ Duy Dương           | Trang Lịch sử: danh sách, nhật ký    | Đọc dữ liệu có sẵn từ máy chủ, không đụng tới việc lái
-Đinh Trần Thảo Phương  | Phác thảo, trang lái, vẽ số liệu,    | Phần nhìn thấy được, thử ngay bằng số liệu mẫu
+                       | lại đường chạy, trang lái, vẽ số     |
+                       | liệu, trang Lịch sử                  |
+Vũ Duy Dương           | Kiểm thử chấp nhận cùng nhóm         | –
+Đinh Trần Thảo Phương  | Kiểm thử chấp nhận cùng nhóm,        | Bỏ pygame chỉ làm sau khi US-07 đạt
                        | bỏ pygame                            |
 
 SPRINT BACKLOG
@@ -26,12 +27,12 @@ US-07/T1  | Hoàng   | Interface, chế độ --demo                | US-07/T3  
 US-07/T5  | Hoàng   | Lái bằng phím                           | US-07/T1                | DONE       | ed6108f
 US-08/T2  | Hoàng   | Vận tốc từ GPS                          | US-07/T1                | DONE       | ed6108f
 US-09/T1  | Hoàng   | Đo nguồn vị trí, ghi điểm đường chạy    | US-07/T1                | DONE       | 4f40f4a, 10c0e16
-US-07/T2  | Phương  | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
-US-07/T4  | Phương  | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |
-US-08/T3  | Phương  | Vẽ camera, vận tốc, mô hình nghiêng     | US-07/T4                | TODO       |
+US-07/T2  | Hoàng   | Phác thảo giao diện, khách hàng duyệt   | US-07/T5                | TODO       |
+US-07/T4  | Hoàng   | Trang lái: bố cục, hai cần, nhật ký     | US-07/T5, T2            | TODO       |
+US-08/T3  | Hoàng   | Vẽ camera, vận tốc, mô hình nghiêng     | US-07/T4                | TODO       |
 US-08/T1  | Hoàng   | Camera vào đúng tầng                    | US-07/T1                | DONE       | 927a336
 US-09/T2  | Hoàng   | Lưu và đọc MySQL                        | US-07/T1                | DONE       | 337d680
-US-09/T3  | Dương   | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |
+US-09/T3  | Hoàng   | Danh sách lần lái, nhật ký              | US-09/T2                | TODO       |
 US-09/T4  | Hoàng   | Phát lại đường chạy                     | US-09/T1, T3            | TODO       |
 US-07/T6  | cả nhóm | Kiểm thử chấp nhận US-07                | các task code của US-07 | TODO       |
 US-08/T4  | cả nhóm | Kiểm thử chấp nhận US-08                | các task code của US-08 | TODO       |
@@ -41,16 +42,14 @@ S06/DOC   | Hoàng   | Sơ đồ lớp, sơ đồ tổng quan (.mmd, .svg) | US-
 
 THỨ TỰ LÀM
 ----------
-Khi nào                      | Hoàng                              | Dương                      | Phương
------------------------------+------------------------------------+----------------------------+-------------------------------
-Tối 28/12                    | US-07/T3, rồi T1, rồi T5, US-08/T2 | –                          | –
-29/12                        | US-09/T1, US-09/T2, US-08/T1       | US-09/T3                   | US-07/T2, T4, US-08/T3
-Sáng 30/12                   | US-09/T4                           | –                          | –
-Sáng 30/12, cả nhóm          | Kiểm thử chấp nhận: US-07/T6, US-08/T4, US-09/T5
-30/12, sau khi US-07 đạt     | S06/DOC                            | –                          | US-07/T7
+Khi nào                      | Hoàng                                                          | Phương
+-----------------------------+----------------------------------------------------------------+---------
+28/12                        | US-07/T3, T1, T5, US-08/T2, US-09/T1, T2, US-08/T1             | –
+28/12, phần còn lại          | US-07/T2, T4, rồi US-08/T3, rồi US-09/T3, rồi US-09/T4         | –
+Sau khi xong code, cả nhóm   | Kiểm thử chấp nhận: US-07/T6, US-08/T4, US-09/T5
+Sau khi US-07 đạt            | S06/DOC                                                        | US-07/T7
 
-- US-07/T3, T1, T5 phải merge vào main trong tối 28/12 thì ngày 29/12 Dương và Phương mới làm song song được.
-- Phương làm trang lái bằng chế độ --demo, không cần Gazebo. US-09/T3 phải chờ Hoàng xong US-09/T2.
+- Trang lái làm bằng chế độ --demo trước, rồi mới thử với Gazebo.
 
 CÁCH LÀM (từ retrospective Sprint 04)
 -------------------------------------

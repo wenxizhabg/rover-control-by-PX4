@@ -49,7 +49,7 @@ T2  Vận tốc từ GPS trong Model
     Test        : dưới mức nhiễu thì trả 0; số GPS quá cũ hoặc mất tín hiệu thì không trả số cũ (AC4)
     Trạng thái  : DONE (commit ed6108f)
 T3  Vẽ hình camera, vận tốc, mô hình xe nghiêng ngang và dọc
-    Người làm   : Phương
+    Người làm   : Hoàng
     Kiểm tay    : AC1, AC2, AC5
     Trạng thái  : TODO
 T4  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-08-acceptance.txt

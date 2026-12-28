@@ -72,7 +72,7 @@ T2  Lưu và đọc MySQL: bảng track_points, ghi theo lô, ghi bù, lấy dan
     Test        : chuyển test_history.py của spike vào tests/; thêm test hàng đợi đầy thì giữ nhật ký (AC4)
     Trạng thái  : DONE (commit 337d680)
 T3  Trang Lịch sử: danh sách lần lái, nhật ký của lần lái được chọn (làm trước với số liệu mẫu)
-    Người làm   : Dương
+    Người làm   : Hoàng
     Kiểm tay    : AC1
     Trạng thái  : TODO
 T4  Phát lại: vẽ đường chạy, phát / dừng / kéo, nhật ký chạy theo

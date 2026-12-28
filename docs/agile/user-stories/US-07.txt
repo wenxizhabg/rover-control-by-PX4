@@ -89,7 +89,7 @@ T1  Chốt interface (hal.py), danh sách tin WebSocket; máy chủ giả lập 
     Test        : trang mở được và nhận đủ từng loại số liệu mẫu
     Trạng thái  : DONE (commit c95e916)
 T2  Phác thảo giao diện trang lái và trang lịch sử (máy tính, điện thoại), đưa khách hàng duyệt trước khi code
-    Người làm   : Phương
+    Người làm   : Hoàng
     Trạng thái  : TODO
 T3  Chuyển Model, Controller từ spike vào rover/, đúng tầng
     Người làm   : Hoàng
@@ -99,7 +99,7 @@ T3  Chuyển Model, Controller từ spike vào rover/, đúng tầng
                   AC6: test_seat_is_released_only_after_vehicle_stopped
     Trạng thái  : DONE (commit bb9920d)
 T4  Trang lái theo phác thảo: bố cục, hai cần, nút, nhật ký
-    Người làm   : Phương
+    Người làm   : Hoàng
     Kiểm tay    : AC1, AC2 trên máy tính và điện thoại
     Trạng thái  : TODO
 T5  Lái bằng phím: trang gửi phím đang giữ, Model tính mức ga, lái bằng DriveController có sẵn
