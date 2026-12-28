@@ -34,6 +34,8 @@ LOCKED_FOR_S = 2.0
 SPEED_FRESH_S = 1.0
 # Dưới mức này là nhiễu đo, hiện 0 trên màn hình.
 SPEED_NOISE = 0.1
+# Khoảng cách giữa hai điểm đường chạy gửi đi lưu.
+TRACK_EVERY_S = 0.2
 
 
 def _unit (value) -> float:
@@ -88,6 +90,7 @@ class VehicleModel:
         self .driver_name = ""
         self .leaving = False
         self ._leave_reason = ""
+        self ._next_track = 0.0
         self ._last_seen = 0.0
         self ._still_since: float | None = None   # tốc độ gần 0 từ lúc nào
         self ._locked_since: float | None = None  # xe báo đã khóa từ lúc nào (chỉ tính khi leaving)
@@ -249,6 +252,7 @@ class VehicleModel:
         elif self .driver is not None and self .can_drive () and self ._lock_retry is None and now - self ._last_seen > COMMAND_TIMEOUT_S:
             self .lock (f"{self .driver_name} bị đứng mạng, khóa xe", now)
         self ._keep_locking (now)
+        self ._track (now)
         self ._update_seat (now)
         if self ._keys is not None:
             self ._keyboard .update (*self ._keys, now - self ._keys_at)
@@ -271,6 +275,16 @@ class VehicleModel:
             self ._link .send_arm (False)
             self ._lock_retry = now + 1.0
             self .note ("chưa khóa được, thử lại", now)
+
+    def _track (self, now: float) -> None:
+        """Gửi điểm đường chạy đi lưu khi xe còn người giữ quyền lái, kể cả lúc họ vừa rời mà xe chưa dừng."""
+        if self .driver is None or now < self ._next_track or self ._link_state != LinkState .CONNECTED:
+            return
+        if self ._position is None or self ._attitude is None:
+            return
+        # Cộng dồn theo lịch để đúng 5 điểm mỗi giây dù nhịp tick không chia hết; nghỉ lâu thì bắt đầu lịch mới.
+        self ._next_track = max (self ._next_track, now - TRACK_EVERY_S) + TRACK_EVERY_S
+        self ._history .track (self ._position .x, self ._position .y, self ._attitude .yaw, self ._shown_speed ())
 
     def _update_seat (self, now: float) -> None:
         """Nhả quyền lái khi người lái đã đi VÀ xe đã khóa, đứng yên. Mất kết nối xe thì không xác nhận được, nên giữ nguyên."""
