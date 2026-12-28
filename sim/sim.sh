@@ -42,7 +42,7 @@ if [ -z "$HEADLESS" ]; then
     GROUPS_STARTED+=($!)
 fi
 
-# Đặt xe thứ $1 vào Gazebo: xe gốc của PX4 gắn thêm một camera ở đầu xe.
+# Đặt xe thứ $1 vào Gazebo: xe gốc của PX4 gắn thêm camera trên nóc có 2 khớp xoay (ngang đủ vòng, ngẩng/cúi ±30 độ).
 # update_rate là mức cao nhất trang web chọn được: Gazebo chỉ cho giảm từ mức này khi đang chạy.
 # PX4 không có sẵn mẫu xe rover kèm camera, nên script tự đặt xe rồi bảo PX4 nối vào (PX4_GZ_MODEL_NAME).
 spawn_with_camera() {
@@ -51,8 +51,16 @@ spawn_with_camera() {
     cat >"$file" <<SDF
 <sdf version="1.9"><model name="${model}_$1">
   <include merge="true"><uri>model://$model</uri></include>
+  <link name="camera_pan_link">
+    <pose relative_to="base_link">0 0 0.55 0 0 0</pose>
+    <inertial><mass>0.01</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
+  </link>
+  <joint name="camera_pan_joint" type="continuous">
+    <parent>base_link</parent><child>camera_pan_link</child>
+    <axis><xyz>0 0 1</xyz><dynamics><damping>0.05</damping></dynamics></axis>
+  </joint>
   <link name="camera_link">
-    <pose relative_to="base_link">0.4 0 0.25 0 0.05 0</pose>
+    <pose relative_to="camera_pan_link">0 0 0 0 0 0</pose>
     <inertial><mass>0.01</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
     <sensor name="camera" type="camera">
       <topic>/camera/$1</topic><update_rate>30</update_rate><always_on>1</always_on>
@@ -61,7 +69,29 @@ spawn_with_camera() {
         <clip><near>0.05</near><far>300</far></clip></camera>
     </sensor>
   </link>
-  <joint name="camera_joint" type="fixed"><parent>base_link</parent><child>camera_link</child></joint>
+  <joint name="camera_tilt_joint" type="revolute">
+    <parent>camera_pan_link</parent><child>camera_link</child>
+    <axis>
+      <xyz>0 1 0</xyz>
+      <limit><lower>-0.523599</lower><upper>0.523599</upper><effort>1</effort><velocity>4</velocity></limit>
+      <dynamics><damping>0.05</damping></dynamics>
+    </axis>
+  </joint>
+  <!-- Điều khiển bằng vận tốc góc để cụm camera nhẹ không bị rung lắc khi xe chạy đều. pan dương quay trái, tilt dương cúi xuống. -->
+  <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+    <joint_name>camera_pan_joint</joint_name>
+    <topic>/camera/$1/pan</topic>
+    <use_velocity_commands>true</use_velocity_commands>
+    <p_gain>8.0</p_gain><cmd_max>4.0</cmd_max><cmd_min>-4.0</cmd_min>
+    <initial_position>0.0</initial_position>
+  </plugin>
+  <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+    <joint_name>camera_tilt_joint</joint_name>
+    <topic>/camera/$1/tilt</topic>
+    <use_velocity_commands>true</use_velocity_commands>
+    <p_gain>8.0</p_gain><cmd_max>4.0</cmd_max><cmd_min>-4.0</cmd_min>
+    <initial_position>0.0</initial_position>
+  </plugin>
 </model></sdf>
 SDF
     gz service -s "/world/$MAP/create" --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 5000 \
