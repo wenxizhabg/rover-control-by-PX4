@@ -78,6 +78,11 @@ class VehicleModel:
         self ._now = 0.0
         self ._activity = Activity ()
         self ._attitude: Attitude | None = None
+        self._attitude_at = 0.0
+        self.route: list[tuple[float, float]] = []
+        self.target: int | None = None
+        self._best_distance = math.inf
+        self._progress_at = 0.0
         self .throttle = 0.0
         self .steer = 0.0
         # Lái bằng phím: _keys là (ga, lái, phanh) đang giữ, None là đang lái bằng cần gạt.
@@ -112,6 +117,7 @@ class VehicleModel:
         self .driver, self .driver_name, self .leaving = who, name, False
         self ._last_seen = now
         self ._track_source = None
+        self.route.clear()
         self ._history .session_started (name)
         self .halt (f"{name} vào lái", now)
         return True
@@ -136,6 +142,76 @@ class VehicleModel:
                 self .halt (f"{self .driver_name} bấm Ga = 0", now)
             else:
                 self .halt (f"{self .driver_name} bấm ra ngoài trang, ga về 0" if self .throttle else "", now)
+
+    def _fix(self, now: float) -> tuple[float, float] | None:
+        """Vị trí Bắc, Đông và hướng phải cùng còn mới."""
+        gps = self._places.get(GpsPosition)
+        if not gps or not self._attitude or now - min(gps[2], self._attitude_at) > FRESH_S:
+            return None
+        if not all(math.isfinite(v) for v in (*gps[:2], self._attitude.yaw)):
+            return None
+        return gps[:2]
+
+    def route_action(self, who, epoch, action, point, now: float) -> None:
+        """US-12: sửa đường khi dừng tự chạy. Chỉ tin từ người lái mới gia hạn quyền."""
+        if not self._is_driver(who) or type(epoch) is not int or epoch != self.epoch:
+            return
+        if self.target is not None:
+            if action == "alive" and now - self._last_seen <= COMMAND_TIMEOUT_S:
+                self._last_seen = now
+            return
+        if action == "clear":
+            self.route.clear()
+        elif action == "undo" and self.route:
+            self.route.pop()
+        elif action == "add" and len(self.route) < 24:
+            if not isinstance(point, list) or len(point) != 2:
+                return
+            if not all(type(v) in (int, float) and -10000 <= v <= 10000 for v in point):
+                return
+            origin = self.route[-1] if self.route else self._fix(now)
+            if origin and math.dist(point, origin) <= 50:
+                self.route.append(tuple(point))
+        elif action == "start" and self.route and self.can_drive():
+            position = self._fix(now)
+            if position is None or self._lock_retry is not None or now - self._last_seen > COMMAND_TIMEOUT_S:
+                return
+            if math.dist(position, self.route[0]) > 50:
+                self.note("điểm đầu cách xe quá 50 m, hãy chọn lại", now)
+                return
+            self.halt("bắt đầu lộ trình", now)
+            self.target = 0
+            self._last_seen = self._progress_at = now
+            self._best_distance = math.inf
+            self._link.send_manual_mode()
+
+    def _follow_route(self, now: float) -> None:
+        """Bám từng điểm theo spike 6. Không tự gia hạn thời gian nhận tin từ trang lái."""
+        position = self._fix(now)
+        if position is None:
+            self.lock("mất vị trí hoặc hướng, hủy lộ trình", now)
+            return
+        while self.target is not None:
+            north, east = self.route[self.target]
+            dn, de = north - position[0], east - position[1]
+            distance = math.hypot(dn, de)
+            last = self.target == len(self.route) - 1
+            if distance > (0.5 if last else 1.3):
+                break
+            if last:
+                self.lock("đã tới đích, khóa xe", now)
+                return
+            self.target += 1
+            self._best_distance = math.inf
+        if distance < self._best_distance - 0.1:
+            self._best_distance = distance
+            self._progress_at = now
+        if now - self._progress_at > 5:
+            self.lock("xe không tiến gần đích, hủy lộ trình", now)
+            return
+        error = math.remainder(math.atan2(de, dn) - self._attitude.yaw, math.tau)
+        self.steer = max(-1.0, min(1.0, 2 * error))
+        self.throttle = 0.35
 
     def command (self, who, epoch, throttle, steer, now: float) -> bool:
         """Lệnh lái. Trả False nếu bị bỏ qua (không phải người lái, sai epoch hoặc chưa lái được)."""
@@ -168,8 +244,11 @@ class VehicleModel:
         """Kiểm chung cho lệnh từ cần gạt và từ phím: đúng người lái, đúng epoch, xe lái được."""
         if not self ._is_driver (who):
             return False
-        self ._last_seen = now
         if epoch != self .epoch:
+            return False
+        self ._last_seen = now
+        if self.target is not None:
+            self.halt("đã chuyển về lái tay", now)
             return False
         if not self .can_drive ():
             # Đang đẩy ga khi chưa lái được: bắt về 0, để lúc mở khóa xe không vọt đi.
@@ -221,6 +300,7 @@ class VehicleModel:
         self .throttle = self .steer = 0.0
         self ._keys = None
         self ._keyboard .stop ()
+        self.target = None
         self .epoch += 1
         self ._send ()
         if reason:
@@ -251,6 +331,7 @@ class VehicleModel:
                 self ._gps = (event .speed, now)
             elif isinstance (event, Attitude):
                 self ._attitude = event
+                self._attitude_at = now
 
         state = self ._monitor .state (now)
         if state != self ._link_state:
@@ -261,6 +342,8 @@ class VehicleModel:
             self .halt ("", now)  # lý do đã có ở dòng "đã khóa" hoặc "mất tín hiệu xe"
         elif self .driver is not None and self .can_drive () and self ._lock_retry is None and now - self ._last_seen > COMMAND_TIMEOUT_S:
             self .lock (f"{self .driver_name} bị đứng mạng, khóa xe", now)
+        if self.target is not None:
+            self._follow_route(now)
         self ._keep_locking (now)
         self ._track (now)
         self ._update_seat (now)
@@ -361,6 +444,9 @@ class VehicleModel:
         att = self ._attitude if self ._link_state == LinkState .CONNECTED else None  # mất tín hiệu thì không giữ góc cũ
         return {
             "vehicle": self .name,
+            "position": self._fix(self._now) if self._link_state == LinkState.CONNECTED else None,
+            "route": list(self.route),
+            "target": self.target,
             "link": self ._link_state .name,
             "armed": self ._arm .armed,
             "emergency": self .emergency,

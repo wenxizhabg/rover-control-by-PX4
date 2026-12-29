@@ -69,7 +69,7 @@ CÁCH LÀM (từ retrospective Sprint 04)
 
 SPRINT REVIEW
 -------------
-Trạng thái: mới có bản increment để cả nhóm xem. Chưa xét tiêu chí chấp nhận, chưa story nào tính là XONG.
+Trước buổi nghiệm thu: mới có bản increment để cả nhóm xem. Chưa xét tiêu chí chấp nhận, chưa story nào tính là XONG.
 
 Story trong increment: US-07 (8 điểm), US-08 (5 điểm), US-09 (8 điểm). Code đã xong, trừ US-07/T7. Test tự động: 128 passed.
 Phiếu kiểm thử, chưa điền: docs/acceptance/US-07-acceptance.txt, US-08-acceptance.txt, US-09-acceptance.txt.
@@ -80,7 +80,7 @@ Phiếu kiểm thử, chưa điền: docs/acceptance/US-07-acceptance.txt, US-08
 - Camera làm nền trang lái, có vận tốc, chân trời giả và la bàn.
 - Lưu các lần lái vào MySQL, phát lại đường chạy cùng nhật ký.
 
-Chưa làm
+Việc còn lại tại thời điểm trước nghiệm thu
 - Kiểm thử chấp nhận: US-07/T6, US-08/T4, US-09/T5.
 - US-07/T7: bỏ app pygame, cập nhật README, đóng lỗi B05.
 
@@ -99,7 +99,7 @@ Quyết định ở buổi review: bỏ US-06, lý do ghi ở product backlog.
 
 Để lại cho sprint sau
 - Bản đồ có dốc: khách hàng đã có một mô hình bản đồ, để sau. Thêm thành story sau khi sprint kết thúc.
-- US-06 (tỷ lệ gói tin bị rớt) vẫn ở product backlog.
+- US-06 đã bỏ, giữ dòng cũ trong backlog để tra cứu.
 
 Cập nhật sau buổi review (2026-12-30)
 - Cả nhóm kiểm thử chấp nhận: US-07 đạt AC1–AC7, US-08 đạt AC1–AC6, US-09 đạt AC1–AC5. Cả ba story XONG, tổng 21 điểm.

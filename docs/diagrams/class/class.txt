@@ -100,6 +100,8 @@ Hai đường đi thẳng từ tầng 1 xuống, không qua VehicleModel:
     Activity         update (throttle, steer, speed, now) -> câu mô tả xe đang làm gì để ghi nhật ký, hoặc None
 
 4.5 rover/web/ – Controller
+    VehicleModel.route_action (who, epoch, action, point, now) nhận add, undo, clear, start và alive qua /ws.
+    snapshot gửi position (Bắc, Đông), route (danh sách điểm) và target (chỉ số đích hoặc null).
     FleetController (models, clock, cameras)   serve (request): WebSocket /ws; serve_camera (request): /camera?vehicle=N;
                                                broadcast (): gửi lobby, state cho mọi trang; shutdown (): khóa mọi xe
     VehicleCamera (name, source: CameraSource) serve (request); set_fps (fps); set_look (pan, tilt); stop (); gửi hình kế khi trang báo đã hiện xong hình trước

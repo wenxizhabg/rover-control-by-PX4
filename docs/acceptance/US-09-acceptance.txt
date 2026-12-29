@@ -13,12 +13,12 @@ Máy / hệ điều hành : Ubuntu, Android, iOS
 CHUẨN BỊ
 --------
 1. Mở 2 terminal ở thư mục gốc repo: Terminal A cho mô phỏng, Terminal B cho máy chủ.
-       git checkout main && git pull
+       git status -sb  # kiểm tra đúng nhánh cần nghiệm thu
 2. Test tự động (Terminal B):
        source venv/bin/activate
        pip install -r requirements.txt
        pytest
-   Kết quả cần thấy: "128 passed" trở lên, không có "failed".
+   Kết quả cần thấy: toàn bộ test đạt. Mốc 128 test thuộc phiên bản trước khi bỏ pygame.
 3. Dọn mô phỏng cũ (Terminal A):
        pkill -9 -f "gz sim"; pkill -9 -f px4
 4. Bật mô phỏng (Terminal A), chờ dòng "Ctrl+C để tắt tất cả.":

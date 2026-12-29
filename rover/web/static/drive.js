@@ -10,6 +10,7 @@ class Lever {
     this.el = el; this.reverse = reverse; this.vertical = vertical; this.selfCentering = selfCentering; this.value = 0; this.pointer = null;
     el.addEventListener('pointerdown', e => {
       if (this.pointer !== null || !state || state.role !== 'driver' || !state.can_drive || held.size) return;
+      if (state.target !== null) { sendDrive(); return; }
       keyMode = false;   // chạm vào cần là quay lại lái bằng cần
       this.pointer = e.pointerId; el.setPointerCapture(e.pointerId); this.move(e);
     });
@@ -62,7 +63,7 @@ function connect() {
       else joined = null;
       return;
     }
-    if (m.type === 'lobby') { state = null; syncCamera(); showMenu(false); drawLobby(m.vehicles); return; }
+    if (m.type === 'lobby') { state = null; drawRoute(null); syncCamera(); showMenu(false); drawLobby(m.vehicles); return; }
     if (m.type === 'echo') {
       lastRtt = performance.now() - m.t; rtts.push(lastRtt); if (rtts.length > 200) rtts.shift();
       return;
@@ -72,6 +73,16 @@ function connect() {
   };
   ws.onclose = () => { state = null; rtts = []; lastRtt = null; resetLevers(); draw(); setTimeout(connect, 700); };
 }
+
+$('openMap').onclick = () => { $('routePanel').hidden = false; drawRoute(state); };
+$('closeMap').onclick = () => { $('routePanel').hidden = true; };
+$('undoPoint').onclick = () => routeAction('undo');
+$('clearRoute').onclick = () => routeAction('clear');
+$('runRoute').onclick = () => {
+  if (state.target !== null) sendDrive();
+  else { resetLevers(); routeAction('start'); }
+};
+$('routeMap').onclick = addWaypoint;
 
 const LINK = { WAITING: 'chưa thấy', CONNECTED: 'đã kết nối', LOST: 'mất tín hiệu' };
 let lobbyKey = '';
@@ -122,6 +133,7 @@ function drawMotion(speed, roll, pitch, heading) {
 
 function draw() {
   const s = state;
+  drawRoute(s);
   updateCameraControls();
   for (const l of [thr, str]) l.el.classList.toggle('off', !(s && s.role === 'driver' && s.can_drive));
   if (!s) {
@@ -143,6 +155,7 @@ function draw() {
   drawMotion(s.speed, s.roll, s.pitch, s.heading);
   $('info').textContent = `xe nhận: ga ${s.throttle.toFixed(2)}  lái ${s.steer.toFixed(2)}`;
   if (s.role === 'driver' && !s.can_drive) $('info').textContent = 'Bấm "Mở khóa" để kéo được cần';
+  if (s.target !== null) $('info').textContent = 'Tự chạy · điểm ' + (s.target + 1) + '/' + s.route.length;
   $('log').textContent = s.log.join('\n');
   $('lat').textContent = 'trễ: đang đo…';
   if (rtts.length) {
@@ -280,7 +293,11 @@ function sendDrive() {
   if (keyMode) send({ type: 'keys', throttle: dir('KeyW', 'KeyS'), steer: dir('KeyD', 'KeyA'), brake: held.has('Space'), ...timing });
   else send({ type: 'drive', throttle: thr.value, steer: str.value, ...timing });
 }
-setInterval(sendDrive, 50);
+setInterval(() => {
+  if (!isDriver() || document.hidden) return;
+  if (state.target !== null) send({ type: 'route', action: 'alive', epoch });
+  else sendDrive();
+}, 50);
 // Trang không lái cũng đo độ trễ, 2 lần / giây (trang đang lái đã đo bằng chính lệnh lái).
 setInterval(() => { if (!isDriver() && !document.hidden) send({ type: 'ping', t: performance.now() }); }, 500);
 connect();

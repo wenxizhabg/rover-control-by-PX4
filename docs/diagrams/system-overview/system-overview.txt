@@ -21,6 +21,7 @@ Trình duyệt <-> Máy chủ web rover
 - Nhiều người mở trang cùng lúc bằng điện thoại, máy tính trong cùng mạng LAN. Mỗi xe chỉ một người lái, người khác xem.
 - HTTP: tải trang lái, trang lịch sử và dữ liệu của các lần lái.
 - WebSocket /ws: trang gửi lệnh lái 20 lần / giây, máy chủ gửi số liệu của xe 15 lần / giây.
+- US-12 dùng /ws cho chỉnh đường, khởi chạy và nhịp giám sát. Khi tự chạy, Model tính lệnh từ GPS và hướng xe.
 - WebSocket /camera: hình camera, đi đường riêng để hình chậm không làm chậm lệnh lái.
 
 Máy chủ web rover <-> PX4 SITL

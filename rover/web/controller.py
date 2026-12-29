@@ -97,6 +97,8 @@ class FleetController:
             if isinstance (data .get ("rtt"), (int, float)):
                 client .rtt .append (float (data ["rtt"]))
             await self ._echo (client, data)
+        elif kind == "route":
+            model.route_action(client, data.get("epoch"), data.get("action"), data.get("point"), now)
         elif kind == "zero":
             model .zero (client, now, by_button = data .get ("by") != "blur")
         elif kind == "away":

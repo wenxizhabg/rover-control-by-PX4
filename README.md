@@ -28,6 +28,15 @@ Sprint 7 – US-10 và US-11 đã đạt kiểm thử chấp nhận với xe mô
 
 Nhóm đã [thử nghiệm bám lộ trình trong Gazebo](docs/agile/spikes/spike-6-lo-trinh.txt). US-12 chờ chốt tiêu chí và ước lượng trong [product backlog](docs/agile/product-backlog.txt).
 
+### Bản thử Sprint 8 · US-12
+
+Mở **Menu → Lộ trình** trên trang lái. Khi có dữ liệu GPS, người lái chấm tối đa 24 điểm trên lưới, mỗi chặng tối đa 50 m. Chọn **Bỏ cuối** hoặc **Xóa hết** để sửa. Phía trên là Bắc, bên phải là Đông. Mỗi xe có gốc riêng tại vị trí nhận GPS đầu tiên. Bản đồ chỉ biểu diễn tọa độ, chưa có tường hay vật cản.
+
+Thử trong sân Gazebo trống với xe Ackermann. Mở khóa rồi bấm **Tự chạy**. Chạm cần, phím lái, **Lái tay** hoặc **PHANH** để hủy. Nhả rồi điều khiển lại. **DỪNG KHẨN** khóa xe. Khi đến điểm cuối xe tự khóa. Người xem có thể mở bản đồ theo dõi.
+
+- [Hướng dẫn 35 AC của bản web](docs/acceptance/kiem-thu-web.md)
+- [Phiếu US-12 đang chờ nghiệm thu](docs/acceptance/US-12-acceptance.txt)
+
 ## Tổng quan hệ thống
 ![Tổng quan hệ thống](docs/diagrams/system-overview/system-overview.svg)
 

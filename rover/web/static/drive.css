@@ -21,7 +21,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 #nocam { position: absolute; top: 42%; left: 120px; right: 120px; transform: translateY(-50%); text-align: center; font-size: 20px; color: var(--dim); }
 #status { position: absolute; top: var(--edge); left: var(--edge); max-width: calc(100% - 320px); padding: 5px 10px; border-radius: 8px; background: var(--panel); }
 #buttons { position: absolute; top: var(--edge); right: var(--edge); display: flex; gap: 6px; }
-#controls { position: relative; display: flex; gap: 6px; align-items: flex-start; }
+#controls { position: relative; display: flex; gap: 6px; align-items: flex-start; align-self: flex-start; }
 /* Hai cột để trên điện thoại menu không chạm tới cần lái. */
 #menu { position: absolute; top: 48px; right: 0; z-index: 1; display: grid; grid-template-columns: repeat(2, max-content); gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 #menu button, #menu select { width: 100%; }
@@ -109,3 +109,45 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
   #speed { min-width: 130px; }
   #speed b { font-size: 64px; }
   #log { font-size: 14px; } }
+
+/* Lộ trình nằm giữa hai cần, luôn chừa phanh và dừng khẩn. */
+#routePanel {
+  position: absolute; z-index: 1; top: 6px; bottom: 6px;
+  left: 202px; right: max(310px, calc(clamp(230px, 28%, 360px) + 18px));
+  display: flex; flex-direction: column; background: #101b22;
+  border-radius: 12px; border: 1px solid var(--line); overflow: hidden;
+}
+.mapHeader, #routeTools { display: flex; align-items: center; gap: 5px; padding: 5px; font-size: 14px; }
+.mapHeader { justify-content: space-between; padding-left: 10px; }
+#routeMap { width: 100%; flex: 1 1 0; min-height: 0; background: #172631; cursor: crosshair; }
+#routeTools button { flex: 1; }
+#routePanel button { min-height: 36px; padding: 0 5px; }
+#routePanel button:disabled { opacity: .5; }
+#stage:has(#routePanel:not([hidden])) #hud { visibility: hidden; }
+#stage:has(#routePanel:not([hidden])) #status { max-width: 184px; }
+#stage:has(#routePanel:not([hidden])) #status .small { display: none; }
+#stage:has(#routePanel:not([hidden])) #buttons { z-index: 2; pointer-events: none; }
+#buttons button, #buttons #menu { pointer-events: auto; }
+#stage:has(#routePanel:not([hidden])) #forwardView { display: none; }
+@media (max-height: 420px) {
+  #stage:has(#routePanel:not([hidden])) #status { visibility: hidden; }
+}
+@media (max-width: 820px) {
+  #routePanel { left: 190px; right: 275px; }
+  .mapHeader, #routeTools { font-size: 12px; padding: 3px; }
+  #routePanel button { font-size: 12px; }
+  #brake { z-index: 2; }
+  #routeTools { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  #routePanel { right: 250px; }
+  #routeTools { gap: 2px; }
+  #routePanel button { padding: 0 3px; }
+}
+@media (max-width: 610px) {
+  #routePanel { left: 118px; right: 118px; top: 54px; bottom: 112px; }
+  #routeTools { flex-wrap: nowrap; }
+  #routePanel button { min-height: 26px; }
+  #mapStatus { font-size: 11px; }
+  #stage:has(#routePanel:not([hidden])) { flex-basis: 100%; }
+}

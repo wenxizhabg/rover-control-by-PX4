@@ -33,9 +33,15 @@ CÁCH LÀM (giữ như Sprint 06)
 
 DAILY SCRUM
 -----------
+Tổng hợp từ lịch sử công việc, chờ nhóm xác nhận khi đối chiếu biên bản họp.
+- Đã làm: gộp nút khóa, thêm camera xoay, kiểm tra bằng sân yard, đo sai số lộ trình.
+- Vướng mắc: Gazebo thay khớp continuous bằng khớp cố định. Góc qua ±180° gây quay ngược.
+- Xử lý: dùng revolute và góc khớp liên tục. Dương xác nhận sáu AC của US-11.
+- Tiếp theo: thống nhất phạm vi US-12 và cách kiểm tra đường chạy.
 
 SPRINT REVIEW
 -------------
+Review đã được duyệt. Tiếp tục US-12 trong Sprint 08.
 Kết quả kiểm thử chấp nhận
 - US-10 (3 điểm) đạt AC1–AC5 và hồi quy US-07 AC2–AC5 theo docs/acceptance/US-10-acceptance.txt.
 - US-11 (5 điểm) đạt AC1–AC6 theo docs/acceptance/US-11-acceptance.txt. Sân yard có bốn mốc màu để kiểm tra hướng camera.
@@ -45,3 +51,6 @@ Kết quả kiểm thử chấp nhận
 
 SPRINT RETROSPECTIVE
 --------------------
+Đề xuất để nhóm duyệt: giữ cách thử riêng từng tầng, sau đó kiểm trên Gazebo.
+Sân trống ít mốc khiến người kiểm khó xác định hướng. Dùng yard cho thử nghiệm có camera.
+Khi thêm lộ trình, kiểm tra quyền lái, hủy lệnh cũ và dừng khẩn trước khi nghiệm thu.

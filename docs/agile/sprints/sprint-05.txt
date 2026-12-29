@@ -49,10 +49,11 @@ Phản hồi của khách hàng khi thử từng spike (đã ghi trong file spik
 - Encoder: chưa gắn, dùng GPS (US-08).
 - B05: không sửa trên pygame, vì sẽ bỏ pygame sau khi US-07 đạt.
 - Bản đồ có dốc: làm sau cùng, PO tự tìm bản đồ khác.
-Phản hồi khác ở buổi review: (nhóm điền)
+Các phản hồi đã ghi ở trên và trong từng phiếu spike.
 
 SPRINT RETROSPECTIVE
 --------------------
-Điều làm tốt: (nhóm điền)
-Điều chưa tốt: (nhóm điền)
-Hành động cho Sprint 06: (nhóm điền)
+Tổng hợp từ kết quả thử nghiệm, chờ nhóm xác nhận.
+Điều làm tốt: cả 5 spike có kết quả trước khi nhóm ước lượng phần web.
+Điều chưa tốt: tốc độ ước lượng còn sai khi xe vừa dừng, nhật ký chưa đủ cụ thể.
+Hành động cho Sprint 06: dùng tốc độ GPS, kiểm tra nhật ký và thao tác bàn phím trên web.

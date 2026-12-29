@@ -1,0 +1,40 @@
+SPRINT 08 – VẼ LỘ TRÌNH VÀ CHẠY CÓ GIÁM SÁT
+============================================
+Lịch dự kiến : 2027-01-02 – 2027-01-04 (sau Sprint 07, dự kiến 3 ngày)
+Story        : US-12, điểm chờ nhóm thống nhất
+Mục tiêu     : Vẽ lộ trình theo mét và chạy thử trên Ackermann trong PX4 SITL + Gazebo.
+Cơ sở        : docs/agile/spikes/spike-6-lo-trinh.txt
+
+SPRINT BACKLOG
+--------------
+Task      | Công việc                                 | AC       | Trạng thái
+US-12/T1  | Lưới GPS cục bộ theo mét                    | AC1      | DONE
+US-12/T2  | Biểu diễn vị trí và hướng xe                | AC1      | DONE
+US-12/T3  | Thêm, bỏ điểm cuối, xóa và chia sẻ đường    | AC1, AC6 | DONE
+US-12/T4  | Chuyển điểm và dừng ở đích                  | AC2      | DONE
+US-12/T5  | Giành lại quyền lái tay và phanh            | AC3      | DONE
+US-12/T6  | Quyền sửa, dừng khẩn, mất kết nối           | AC4–AC6  | DONE
+US-12/T7  | Nghiệm thu và kiểm tra hồi quy              | AC1–AC6  | DOING
+
+GHI NHẬN KỸ THUẬT
+------------------
+Kiểm thử tự động: 127 test đạt, trong đó có 15 test US-12.
+Bản Sprint Review trên nhánh us-12/sprint-08. T1–T6 đã hoàn thành triển khai và kiểm thử tự động. T7 chờ nghiệm thu.
+- Thử Firefox, sân yard, PX4 SITL. Chọn một điểm (0,1; 7,3) m, xe dừng cách đích khoảng 0,38 m theo GPS.
+- Lượt khác, tọa độ Bắc/Đông tính từ GPS đầu của lượt khởi động máy chủ:
+  (0,1; 7,3) -> (-5,7; 7,3) m. Xe rẽ phải, dừng ở (-5,282; 7,286) m. Sai số GPS khoảng 0,42 m.
+  Nhật ký ghi tới đích, HEARTBEAT xác nhận đã khóa. Hai lần thử không thay thế nghiệm thu của nhóm.
+- Thử Firefox với xe demo: một lần khóa khi quá hạn tin lái. Chạy lại cùng thứ tự mở khóa rồi mở bản đồ,
+  thử phanh, bỏ điểm cuối và dừng khẩn thành công. Cần kiểm tiếp trên điện thoại qua Wi-Fi.
+- Kiểm MySQL 8.4.8 tạm với hai phiên demo. Đọc lại các điểm có dịch chuyển và phát trên Firefox.
+- Mỗi xe có gốc GPS riêng. Lưới không hiện vật cản, xe không tránh tường.
+
+KIỂM THỬ CHẤP NHẬN
+------------------
+Theo docs/acceptance/kiem-thu-web.md và docs/acceptance/US-12-acceptance.txt.
+Chờ xác nhận AC1–AC6, ngưỡng sai số AC2 và kết quả hồi quy. Ghi lỗi thực tế vào bug-log.txt.
+
+REVIEW VÀ RETROSPECTIVE
+-----------------------
+Khách hàng và thành viên chạy bản Sprint Review trên nhánh us-12/sprint-08.
+Ghi kết quả, phản hồi và quyết định về sai số AC2 vào phiếu US-12. Chốt retrospective sau khi nhóm nghiệm thu.

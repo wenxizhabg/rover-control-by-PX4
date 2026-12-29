@@ -6,8 +6,8 @@ Làm rõ ở refinement 2026-12-30:
   - Chỉ người lái vẽ và cho xe chạy. Người lái rời trang hoặc mất mạng thì xe khóa ngay, giống lúc lái tay.
   - Đang tự chạy mà người lái chạm cần hoặc bấm phím lái thì dừng tự chạy, quay về lái tay.
 Người làm  : chia ở sprint planning
-Điểm       : chưa ước lượng, đợi kết quả spike
-Sprint     : spike dự kiến S7, phần còn lại dự kiến S8
+Điểm       : chờ nhóm thống nhất sau spike 6
+Sprint     : spike đã xong ở S7, triển khai trong S8
 
 1. STORY
 --------
@@ -32,9 +32,14 @@ T0  Spike có giới hạn thời gian, ghi kết quả vào docs/agile/spikes/s
       - Xe lệch khỏi đường vẽ bao nhiêu mét khi chạy thẳng và khi vào góc?
       - Bản đồ nền trên trang lấy từ đâu, khớp với vị trí GPS của xe thế nào?
     Trạng thái  : DONE
-Các task còn lại chia sau spike.
+T1–T3  DONE   Lưới mét, hướng xe, quyền thêm/xóa điểm (AC1, AC6).
+T4–T6  DONE   Bám đường theo spike 6, chuyển lái tay, hủy và khóa (AC2–AC5).
+T7     DOING   Nghiệm thu theo docs/acceptance/US-12-acceptance.txt.
+Phạm vi bản thử: tọa độ GPS cục bộ, tối đa 24 điểm, mỗi chặng tối đa 50 m.
+Mốc 1,3 m để đổi đích trung gian và 0,5 m để phát lệnh khóa là ngưỡng điều khiển.
+Sai số dừng thực tế cần đo riêng.
 
 4. CĂN CỨ
 ---------
 - Đã có vị trí GPS của xe theo mét, hướng Bắc và Đông (US-09), và trang Lịch sử đã vẽ được đường chạy từ các điểm này.
-- Bản PX4 đang dùng có module rover_ackermann với phần điều khiển vị trí. Chưa thử với app.
+- Bản PX4 đang dùng có module rover_ackermann với phần điều khiển vị trí. Bản thử hiện dùng MANUAL_CONTROL như mô tả trong spike 6.

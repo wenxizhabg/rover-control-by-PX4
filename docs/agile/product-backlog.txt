@@ -5,7 +5,7 @@ Quy tắc:
 - Mỗi dòng là một user story; thứ tự từ trên xuống = độ ưu tiên.
 - Chỉ thêm story mới sau khi kết thúc sprint (review + retrospective).
 - Chi tiết story (tiêu chí chấp nhận, task, yêu cầu test) nằm trong file docs/agile/user-stories/US-xx.txt.
-- Trạng thái: MOI (mới) | SAN_SANG (đã làm rõ, chờ sprint) | DANG_LAM (trong sprint) | XONG (đạt kiểm thử chấp nhận)
+- Trạng thái: MOI (mới) | SAN_SANG (đã làm rõ, chờ sprint) | DANG_LAM (trong sprint) | XONG (đạt kiểm thử chấp nhận) | BO (đã loại khỏi phạm vi)
 - Điểm: story point, ước lượng tương đối, lấy US-01 = 5 điểm làm mốc so sánh.
 
 Ưu tiên | Mã     | Story (tóm tắt)                                    | Điểm | Sprint | Trạng thái | File chi tiết
@@ -19,10 +19,10 @@ Quy tắc:
 7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  8   |  S6    | XONG       | US-07.txt
 8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  5   |  S6    | XONG       | US-08.txt
 9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  8   |  S6    | XONG       | US-09.txt
-10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
+10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | BO         | (chưa có)
 11      | US-10  | Trang lái gọn gàng, ít nút                         |  3   |  S7    | XONG       | US-10.txt
 12      | US-11  | Camera trên nóc xe, xoay được ra xung quanh        |  5   |  S7    | XONG       | US-11.txt
-13      | US-12  | Vẽ lộ trình trên bản đồ, xe tự chạy theo           |  –   |  –     | MOI        | US-12.txt
+13      | US-12  | Vẽ lộ trình trên bản đồ, xe tự chạy theo           |  –   |  S8    | DANG_LAM   | US-12.txt
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
@@ -90,8 +90,14 @@ Ghi chú refinement (2026-12-30)
 - Dự kiến Sprint 07: US-10, US-11 và spike của US-12. Phần còn lại của US-12 để Sprint 08.
 - Điểm của US-10, US-11 chưa ước lượng, chốt ở sprint planning Sprint 07.
 
+Sprint 08 – US-12
+--------------------
+US-12 có bản thử cho xe mô phỏng trên nhánh us-12/sprint-08. Điểm và tiêu chí sai số chờ nhóm duyệt.
+Theo dõi ở sprints/sprint-08.txt và ../acceptance/US-12-acceptance.txt.
+
 Lịch sử thay đổi backlog
 ------------------------
+Sprint 08   US-12 chuyển sang DANG_LAM. Lịch dự kiến 02/01/2027 – 04/01/2027.
 Sprint 07   US-10 và US-11 đạt toàn bộ tiêu chí chấp nhận, DANG_LAM -> XONG. US-12 đã hoàn thành spike, chờ chốt AC và ước lượng.
 2026-12-30  US-10 (3 điểm), US-11 (5 điểm): SAN_SANG -> DANG_LAM (bắt đầu Sprint 07, 2026-12-30 – 2027-01-01). Spike của US-12 làm trong sprint này.
 2026-12-30  Refinement: US-10, US-11: MOI -> SAN_SANG, dự kiến Sprint 07. US-12 làm rõ một phần, đợi spike.

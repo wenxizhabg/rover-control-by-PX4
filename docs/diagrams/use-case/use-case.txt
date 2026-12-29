@@ -2,7 +2,7 @@ SƠ ĐỒ USE CASE – CHÚ THÍCH
 =========================
 File nguồn : docs/diagrams/use-case/use-case.mmd
 File ảnh   : docs/diagrams/use-case/use-case.svg (Hình 4.1; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 7, camera tại commit 6deeb02. UC1 đến UC4 giữ số cũ; UC5, UC6, UC7 là mới.
+Phiên bản  : Bản thử Sprint 8. US-12 mở rộng UC3.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
@@ -29,7 +29,7 @@ Use case:
 - UC1 Chọn xe, xem trạng thái: thấy danh sách xe, xe nào đang có người lái; chọn xe thì thấy kết nối, tốc độ, độ nghiêng,
   hướng, nhật ký. Người xem và người lái thấy cùng số liệu.
 - UC2 Mở khóa / khóa xe: bấm Mở khóa hoặc Khóa; PX4 trả lời chấp nhận hay từ chối.
-- UC3 Lái xe: kéo cần ga, cần lái hoặc giữ W / S / A / D; phanh bằng nút PHANH hoặc Space. Lùi tối đa 25% ga.
+- UC3 Lái tay và theo lộ trình: kéo cần ga, cần lái hoặc giữ W / S / A / D; phanh bằng nút PHANH hoặc Space. Lùi tối đa 25% ga.
 - UC4 Dừng khẩn cấp: bấm DỪNG KHẨN hoặc phím X; ga về 0, xe bị khóa, muốn chạy lại phải bấm Mở khóa.
 - UC5 Nhận / nhả quyền lái: xe đang trống thì bấm Lái để nhận. Người lái nhả quyền, rời xe hoặc rớt mạng thì xe tự khóa;
   xe đứng yên rồi người khác mới nhận được. UC5 nối với PX4 vì phải đợi xe báo đã khóa.
@@ -52,13 +52,13 @@ Vì sao không có «include», «extend»:
 4. Ý NGHĨA VỚI DỰ ÁN
 --------------------
 - Quyền lái tách khỏi việc xem: nhiều người theo dõi một xe mà không ai giành tay lái của nhau.
-- Phạm vi: app chỉ điều khiển tay, quan sát và xem lại. Không có chạy tự động theo lộ trình.
+- US-12 bổ sung lưới GPS cho người xem. Người lái chọn điểm, chạy và hủy lộ trình. Xe khóa khi tới đích.
 
 5. NGUỒN
 --------
 UC1 | US-02, US-07 AC6, US-08 AC4–AC6 | rover/web/controller.py _join, broadcast; rover/core/vehicle_model.py snapshot
 UC2 | US-03a, US-07                   | rover/core/vehicle_model.py request_arm; rover/core/vehicle.py ArmControl
-UC3 | US-07 AC2, AC3                  | rover/core/vehicle_model.py command, drive_keys, MAX_REVERSE
+UC3 | US-07 AC2, AC3 và US-12 AC1–AC6 | rover/core/vehicle_model.py command, drive_keys, route_action, _follow_route
 UC4 | US-07 AC4                       | rover/core/vehicle_model.py emergency_stop
 UC5 | US-07 AC5, AC6                  | rover/core/vehicle_model.py take, leave, _update_seat
 UC6 | US-08 AC1–AC3, US-11 AC1–AC6    | rover/web/camera.py VehicleCamera; rover/web/controller.py nhánh camera_fps và camera_look

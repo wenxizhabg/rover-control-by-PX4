@@ -39,11 +39,20 @@
       <button id="forwardView" hidden>Nhìn thẳng</button>
       <div id="menu" hidden>
         <button id="release">Nhả lái</button><button id="exit">Đổi xe</button><button id="full">Toàn màn hình</button>
+        <button id="openMap">Lộ trình</button>
         <select id="fps" aria-label="Số hình camera mỗi giây"><option value="5">5 hình/s</option><option value="10">10 hình/s</option><option value="15">15 hình/s</option><option value="30">30 hình/s</option></select>
       </div>
     </div>
     <button id="estop">DỪNG KHẨN</button>
   </div>
+  <section id="routePanel" hidden aria-label="Bản đồ lộ trình">
+    <div class="mapHeader"><span id="mapStatus"></span><button id="closeMap">Đóng</button></div>
+    <canvas id="routeMap" aria-label="Chọn điểm đến trên lưới mét, phía trên là Bắc"></canvas>
+    <div id="routeTools">
+      <button id="undoPoint">Bỏ cuối</button><button id="clearRoute">Xóa hết</button>
+      <button id="runRoute" class="next">Tự chạy</button>
+    </div>
+  </section>
   <div id="thr" class="lever off"><div class="axis"></div><div class="knob"></div></div>
   <button id="brake">PHANH</button>
   <div id="hud">
@@ -66,6 +75,7 @@
 <div id="homehint" hidden>iPhone không cho trang web tự ẩn thanh địa chỉ. Làm một lần: bấm nút Chia sẻ của Safari, chọn "Thêm vào MH chính", rồi mở Rover từ biểu tượng đó.</div>
 <div id="bottom"><div id="log"></div></div>
 <div id="rotate">Xoay ngang điện thoại để lái</div>
+<script src="/static/route.js"></script>
 <script src="/static/drive.js"></script>
 </body>
 </html>

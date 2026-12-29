@@ -1,0 +1,45 @@
+KIỂM THỬ CHẤP NHẬN US-12 – LỘ TRÌNH TRÊN LƯỚI GPS
+==================================================
+Bản thử cho PX4 SITL + Gazebo, Ackermann. Người kiểm điền sau khi chạy.
+Ngày/giờ:                     Người kiểm:
+Máy, điện thoại:              Phiên bản (git rev-parse --short HEAD và thay đổi cục bộ):
+
+Chuẩn bị theo docs/acceptance/kiem-thu-web.md. Chạy MAP=yard, mở hai trang với tên khác nhau.
+Chọn Xe 1 trên cả hai trang. A bấm Lái, B chỉ xem. Mỗi lần thử bắt đầu ở vùng trống.
+Chạy lại mô phỏng và máy chủ nếu cần đặt lại xe. Bản đồ là lưới theo mét, không vẽ tường.
+Mỗi lần hủy rồi chạy lại hãy xóa đường cũ và chọn điểm mới ở phía trước.
+
+AC1 – Lập đường
+[ ] A mở Menu → Lộ trình. Thấy mũi tên ở vị trí xe, hướng lên là Bắc, đầu xe ban đầu hướng Đông.
+[ ] Chạm hai điểm cách nhau vài ô, thấy số thứ tự, Bỏ cuối xóa điểm cuối, Xóa hết xóa cả đường.
+[ ] Khi chưa có điểm hoặc chưa mở khóa, nút Tự chạy bị vô hiệu.
+
+AC2 – Chạy thử
+[ ] Từ chỗ xuất phát chọn điểm 1 cách xe 8 m bên phải (Đông), điểm 2 cách điểm 1 khoảng 6 m xuống dưới (Nam).
+    Đọc số m/ô trên màn hình. Chọn trên lưới, không chọn trùng vị trí xe.
+[ ] Bấm Mở khóa, đợi xác nhận rồi Tự chạy. Quan sát điểm đích đổi từ 1 sang 2, xe rẽ phải.
+[ ] Cuối đường xe về ga 0, tự khóa, nhật ký có "đã tới đích". Đo sai số thực tế và lưu ảnh.
+    Chờ vận tốc về 0, mở Lộ trình và đọc số Đích (khoảng cách GPS tới điểm cuối).
+    Khoảng cách dừng thực đo: ........ m. Ngưỡng chấp nhận sai số chờ nhóm chốt.
+    1,3 m và 0,5 m là bán kính chuyển điểm và phát lệnh khóa, không phải sai số dừng đo được.
+
+AC3 – Giành lái
+[ ] Lặp riêng với chạm cần, W, A, Space, PHANH và Lái tay. Mỗi lần đường tự chạy bị hủy ngay.
+[ ] Lệnh cũ không tự chạy lại. Nhả rồi thao tác lại để lái tay.
+
+AC4 – Dừng khẩn
+[ ] Đang chạy, bấm DỪNG KHẨN hoặc X. Xe khóa, ga và lái về 0. Mở khóa lại xe vẫn đứng yên.
+
+AC5 – Mất người lái
+[ ] Lặp riêng với chuyển tab, khóa màn hình, ngắt Wi-Fi điện thoại. Dùng B quan sát xe khóa.
+[ ] Khi nối lại, kiểm tra không tự chạy lại. Mất tin lái quá 0,4 giây thì máy chủ yêu cầu khóa.
+    Thời gian PX4 phản hồi và quán tính xe có thể làm thời gian dừng thực tế dài hơn.
+
+AC6 – Quyền lái
+[ ] B mở Menu → Lộ trình, thấy đường và đích hiện tại. B chạm bản đồ không thêm điểm.
+[ ] B không có nút chạy, sửa hoặc xóa. Điều khiển Xe 2 không làm thay đổi đường của Xe 1.
+
+Kết quả (Đạt / Không đạt, kèm ghi chú)
+AC1 ....    AC2 ....    AC3 ....    AC4 ....    AC5 ....    AC6 ....
+Lỗi và bước tái hiện:
+Kết luận: Chờ kiểm thử chấp nhận.
