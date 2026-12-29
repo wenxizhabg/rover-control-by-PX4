@@ -1,0 +1,58 @@
+USER STORY US-07a – Điều khiển rover qua trình duyệt web
+========================================================
+Yêu cầu gốc của khách hàng (Sprint Review 04)
+Giao diện điều khiển trực quan hơn: khoảng 80% phía trên là đồ họa, phía dưới là log. Có cần ga bên trái (không tự về 0) và cần lái bên phải (tự về giữa).
+Tách từ US-07 trong refinement 2026-12-30 sau SPIKE-1 và SPIKE-2.
+
+Trạng thái : DANG_LAM
+Người làm  : Trương Nhật Hoàng (T1–T3) và Đinh Trần Thảo Phương (T4)
+Điểm       : 8
+Sprint     : S6
+
+1. STORY
+--------
+Là người lái, tôi muốn điều khiển rover từ trình duyệt trên máy tính hoặc điện thoại qua Wi-Fi
+để vừa lái, vừa theo dõi trạng thái xe và có thể dừng xe khi cần.
+
+2. TIÊU CHÍ CHẤP NHẬN
+----------------------
+Phiếu kiểm thử: docs/acceptance/US-07a-acceptance.txt
+AC1. Trên máy tính và điện thoại cùng mạng Wi-Fi với máy chủ, mở được ứng dụng bằng trình duyệt mà không cần cài thêm ứng dụng.
+AC2. Trên máy tính và điện thoại xoay ngang, vùng đồ họa chiếm khoảng 80% phía trên, nhật ký nằm dưới. Không phải cuộn để lái.
+AC3. Cần ga bên trái có vạch 0 ở 20% hành trình tính từ dưới lên. Đoạn tiến dài gấp 4 lần đoạn lùi.
+     Kéo hết lên đạt ga +100%, kéo hết xuống đạt ga −25%. Thả cần ga thì giữ mức đã chọn.
+     Thả cần lái bên phải thì lái về giữa. Kéo đồng thời hai cần thì xe vừa chạy vừa rẽ.
+AC4. Giữ W/S để tiến/lùi, A/D để rẽ trái/phải. Nhả W/S thì ga giảm dần về 0. Space phanh, X dừng khẩn.
+AC5. Chỉ người lái được mở khóa và khóa xe. Xe chỉ nhận lệnh chạy khi kết nối, đã mở khóa và được phép lái.
+AC6. Phanh đưa ga và lái về 0. Dừng khẩn còn khóa xe. Phải mở khóa lại mới lái được.
+AC7. Chuyển tab, khóa màn hình hoặc mất mạng thì xe dừng và khóa. Kết nối lại không làm xe tự chạy.
+     Khi cửa sổ chỉ mất tiêu điểm nhưng trang vẫn hiện, ga về 0 và xe không tự khóa vì mất tiêu điểm.
+AC8. Trang lái hiển thị trạng thái kết nối, quyền lái, trạng thái khóa, độ trễ và nhật ký hoạt động.
+
+3. TASK – YÊU CẦU TEST
+----------------------
+Trạng thái theo Sprint Backlog trong sprints/sprint-06.txt.
+
+US-07a/T1  Kiểu dữ liệu và interface HAL – Hoàng (AC5–8)
+    Phụ thuộc : –
+    Phạm vi   : rover/core/model.py, rover/hal.py
+    Kiểm tra  : Dùng driver giả kiểm tra sự kiện, kiểu dữ liệu thiếu và khả năng thay driver. Kiểm hồi quy Pygame.
+
+US-07a/T2  Model và điều khiển an toàn – Hoàng (AC3–7)
+    Phụ thuộc : US-07a/T1
+    Phạm vi   : rover/core/vehicle_model.py, rover/core/vehicle.py
+    Kiểm tra  : Xe giả và đồng hồ giả kiểm quyền, mất lệnh, epoch cũ, blur, away, phanh, dừng khẩn, nhả phím và biên ga.
+
+US-07a/T3  Máy chủ và Controller điều khiển – Hoàng (AC1, 4–8)
+    Phụ thuộc : US-07a/T2
+    Phạm vi   : rover/web/server.py, rover/web/controller.py
+    Kiểm tra  : WebSocket giả lập lệnh, echo, state, ngắt kết nối. Kiểm tra nhịp điều khiển khi View chậm.
+
+US-07a/T4  View hai cần và bàn phím – Phương (AC1–8)
+    Phụ thuộc : US-07a/T1
+    Phạm vi   : rover/web/static/index.html, drive.css, drive.js
+    Kiểm tra  : Mô phỏng hai con trỏ, vạch ga 0 ở 20% từ đáy, biên ga, event.code, phanh, epoch và mất tiêu điểm. Thử điện thoại ngang.
+
+4. QUYẾT ĐỊNH REFINEMENT
+-------------------------
+Dùng web cho giao diện chính. Giữ Pygame để đối chiếu. Việc tạo xe và phân quyền thuộc US-07b.

@@ -16,10 +16,11 @@ Quy tắc:
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
 6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  –   |  –     | MOI        | US-07.txt
-8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  –   |  –     | MOI        | US-08.txt
-9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  –   |  –     | MOI        | US-09.txt
-10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
+7       | US-07a | Điều khiển rover qua trình duyệt web               |  8   |  S6    | DANG_LAM   | US-07a.txt
+8       | US-07b | Quản lý nhiều người và nhiều xe                    |  5   |  S6    | DANG_LAM   | US-07b.txt
+9       | US-08  | Quan sát hình ảnh và thông số xe                   |  5   |  S6    | DANG_LAM   | US-08.txt
+10      | US-09  | Lưu và xem lại lịch sử lái xe                      |  8   |  S6    | DANG_LAM   | US-09.txt
+11      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
@@ -63,8 +64,19 @@ Kế hoạch refinement Sprint 05
 - Ba story giữ MOI, chưa tính điểm hay gán sprint triển khai. Sau thử nghiệm, xác nhận AC với khách hàng và ước lượng khi đủ căn cứ.
 - US-06 giữ nguyên ưu tiên. Kế hoạch và phiếu thử xem sprints/sprint-05.txt.
 
+Ghi chú sprint review Sprint 05 và refinement (2026-12-30)
+---------------------------------------------------------
+- Khách hàng đánh giá nguyên mẫu hoạt động ổn và thống nhất làm rõ yêu cầu khi lập kế hoạch.
+- Tách US-07 thành US-07a (thao tác lái) và US-07b (tạo xe, quyền lái và xem xe).
+- US-08 dùng camera cố định 30 hình/s, chân trời giả và la bàn.
+- US-09 lưu cả dữ liệu hành trình. Người dùng xem danh sách phiên và nhật ký từng phiên.
+- Bốn story đã làm rõ và ước lượng tổng cộng 26 điểm. US-06 vẫn sau bốn story này.
+
 Lịch sử thay đổi backlog
 ------------------------
+2026-12-30  Sprint Planning 06 chọn US-07a, US-07b, US-08 và US-09 (26 điểm). SAN_SANG -> DANG_LAM.
+2026-12-30  US-07a (8), US-07b (5), US-08 (5), US-09 (8) chuyển từ MOI sang SAN_SANG.
+2026-12-30  Tách US-07 thành US-07a và US-07b. Làm rõ tiêu chí chấp nhận của US-08 và US-09.
 2026-12-27  Sắp lại ưu tiên: US-07, US-08, US-09 xếp trước US-06.
 2026-12-27  Thêm US-07, US-08, US-09 (MOI) từ phản hồi khách hàng ở sprint review Sprint 04.
 2026-12-13  Kiểm thử chấp nhận US-05: AC1–AC7 và hồi quy Đạt; US-05: DANG_LAM -> XONG.

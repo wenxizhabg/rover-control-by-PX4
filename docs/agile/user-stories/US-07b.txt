@@ -1,0 +1,50 @@
+USER STORY US-07b – Quản lý nhiều người và nhiều xe
+===================================================
+Yêu cầu gốc của khách hàng (Sprint Review 04)
+Giao diện điều khiển trực quan hơn: khoảng 80% phía trên là đồ họa, phía dưới là log. Có cần ga bên trái (không tự về 0) và cần lái bên phải (tự về giữa).
+Tách từ US-07 trong refinement 2026-12-30 sau SPIKE-1 và SPIKE-2.
+
+Trạng thái : DANG_LAM
+Người làm  : Vũ Duy Dương (T1, T2) và Đinh Trần Thảo Phương (T3)
+Điểm       : 5
+Sprint     : S6
+
+1. STORY
+--------
+Là người dùng, tôi muốn tạo một xe riêng để lái hoặc chọn xem xe của người khác
+để nhiều người có thể sử dụng cùng một sân mà không giành quyền điều khiển của nhau.
+
+2. TIÊU CHÍ CHẤP NHẬN
+----------------------
+Phiếu kiểm thử: docs/acceptance/US-07b-acceptance.txt
+AC1. Nhập tên để tạo xe hoặc chọn xem một xe trong danh sách. Không cần tài khoản. Hai người trùng tên vẫn có quyền riêng theo kết nối.
+AC2. Người tạo nhận quyền lái xe mình tạo. Hai người có thể lái hai xe đồng thời, thao tác trên xe này không làm thay đổi xe kia.
+AC3. Mỗi xe chỉ có một người lái. Người xem không thể giành quyền, lái, mở khóa, khóa hoặc dừng khẩn xe đang xem.
+AC4. Người xem thấy nhật ký, hình ảnh và thông số của xe đã chọn. Người xem rời trang không làm xe dừng hoặc bị hủy.
+AC5. Khi người lái rời xe hoặc mất kết nối, hệ thống dừng và khóa xe. Chỉ hủy xe khi đã xác nhận khóa và đứng yên.
+     Người xem trở về danh sách xe. Các xe khác vẫn hoạt động.
+AC6. Khi đã có bốn xe, không tạo thêm xe thứ năm. Sau khi một xe được hủy, có thể tạo xe mới.
+
+3. TASK – YÊU CẦU TEST
+----------------------
+Trạng thái theo Sprint Backlog trong sprints/sprint-06.txt.
+
+US-07b/T1  Tạo và hủy xe trong Gazebo – Dương (AC2, 5, 6)
+    Phụ thuộc : US-07a/T1
+    Phạm vi   : rover/drivers/gazebo_fleet.py, sim/sim.sh, sim/worlds/
+    Kiểm tra  : Thử cấp và thu hồi vị trí, lỗi khởi động, giới hạn bốn xe. Chạy hai xe trên Yard, hủy một xe và kiểm tra xe còn lại.
+
+US-07b/T2  Danh sách xe và vòng đời kết nối – Dương (AC1–6)
+    Phụ thuộc : US-07b/T1, US-07a/T3
+    Phạm vi   : rover/web/controller.py, rover/web/server.py
+    Kiểm tra  : Giả lập hai người trùng tên, người xem gửi lệnh, mất mạng khi tạo xe, chờ khóa và GPS trước khi hủy. Không dùng lại id cũ.
+
+US-07b/T3  View chọn xe và chế độ xem – Phương (AC1–6)
+    Phụ thuộc : US-07a/T4
+    Phạm vi   : rover/web/static/index.html, drive.js, drive.css
+    Kiểm tra  : Dùng lobby giả kiểm tra tạo, xem, rời, chờ tạo, hết vị trí và tên hiển thị dạng văn bản. Thử với hai xe và người xem.
+
+4. QUYẾT ĐỊNH REFINEMENT
+-------------------------
+Dùng các vị trí xuất phát định trước. Ackermann là xe mặc định, giữ khả năng hỗ trợ R1.
+Kiểm thử lái đồng thời với ít nhất hai xe. SPIKE-2 mới thử hai xe. Hình ảnh và thông số theo US-08.

@@ -1,0 +1,53 @@
+KIỂM THỬ CHẤP NHẬN – US-07b: Quản lý nhiều người và nhiều xe
+============================================================
+AC gốc: docs/agile/user-stories/US-07b.txt (mục 2). Phiếu này ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt. Ghi lý do vào bảng kết quả và docs/agile/bug-log.txt.
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Trình duyệt        :
+Phiên bản code     :
+
+CHUẨN BỊ
+--------
+1. Ghi mã commit đang kiểm. Kích hoạt venv và chạy pytest tests spikes/web -q. Ghi kết quả thực tế bên dưới.
+2. Chạy bản web Sprint 06 với PX4 SITL, Gazebo trên Yard và xe Ackermann. Mở địa chỉ LAN do máy chủ in ra.
+3. Mở ba phiên trình duyệt độc lập A, B, C. Chuẩn bị thêm hai phiên để kiểm giới hạn xe. Bắt đầu với sân trống.
+Kết quả pytest     :
+
+CÁCH KIỂM
+---------
+AC1  Nhận diện kết nối
+    [ ] A và B nhập cùng tên, mỗi người tạo một xe. C nhập tên và chọn xem xe A. Kiểm tra không cần tài khoản và hai người trùng tên vẫn có quyền riêng.
+
+AC2  Hai xe độc lập
+    [ ] A mở khóa và chạy thẳng, B mở khóa và rẽ. Phanh xe A. Quan sát xe B vẫn làm theo thao tác của B.
+
+AC3  Quyền người xem
+    [ ] Từ kết nối chỉ xem của C, thử phím lái và gửi lần lượt arm, drive với epoch hiện tại, disarm, estop qua /ws thử nghiệm. Kiểm tra không lệnh nào đổi trạng thái xe A hoặc giành quyền lái.
+
+AC4  Theo dõi xe
+    [ ] Đối chiếu camera, thông số và nhật ký của C với A khi B đi hướng khác. C rời xe, A vẫn lái được và xe còn trong danh sách.
+
+AC5  Rời xe và mất mạng
+    [ ] C xem lại xe A. Khi A rời xe, đối chiếu thời điểm dừng, xác nhận khóa và mẫu GPS mới không quá 0,1 m/s trước khi hủy. C trở lại danh sách, B vẫn lái được.
+    [ ] Tạo lại xe A, cho C xem rồi ngắt mạng riêng của A. Kiểm tra cùng trình tự và xác nhận C không bị chuyển sang xe mới khi vị trí được dùng lại.
+
+AC6  Số xe tối đa
+    [ ] Tạo đủ bốn xe. Thử tạo xe thứ năm từ phiên khác, kiểm tra danh sách vẫn có bốn xe. Rời một xe, chờ hủy xong rồi tạo lại thành công.
+
+BẢNG KẾT QUẢ
+------------
+Tiêu chí | Đạt / Không đạt | Ghi chú, minh chứng hoặc mã lỗi
+---------+-----------------+--------------------------------
+AC1      |                 |
+AC2      |                 |
+AC3      |                 |
+AC4      |                 |
+AC5      |                 |
+AC6      |                 |
+
+Kết luận US-07b:

@@ -3,26 +3,47 @@ USER STORY US-08 – Quan sát hình ảnh và thông số xe
 Yêu cầu gốc của khách hàng (Sprint Review 04)
 Muốn theo dõi xe ngay trên app: có camera gắn trên xe truyền hình về, xem được vận tốc, và có mô hình xe thể hiện độ nghiêng ngang, nghiêng dọc.
 
-Trạng thái : MOI – chờ kết quả spike để chốt AC và ước lượng
-Người làm  : Phân công khi chọn story vào sprint triển khai
-Điểm       : Chưa ước lượng
-Sprint     : Chưa chọn sprint triển khai
+Trạng thái : DANG_LAM
+Người làm  : Trương Nhật Hoàng (T1) và Đinh Trần Thảo Phương (T2, T3)
+Điểm       : 5
+Sprint     : S6
 
 1. STORY
 --------
-Là người lái, tôi muốn thấy cảnh phía trước, vận tốc và tư thế xe để điều chỉnh cách lái theo tình hình trên đường.
+Là người lái, tôi muốn quan sát hình ảnh trực tiếp, vận tốc, độ nghiêng và hướng xe
+để điều chỉnh thao tác lái phù hợp với địa hình.
 
-2. TIÊU CHÍ CHẤP NHẬN DỰ KIẾN
-------------------------------
-AC1. Khi xe đi qua một mốc trong Gazebo, hình trên ứng dụng thay đổi theo góc nhìn từ xe.
-AC2. Khi xe chạy rồi dừng, vận tốc hiển thị theo dữ liệu GPS, có đơn vị m/s. Khi mất dữ liệu, không giữ số cũ như thể còn hợp lệ.
-AC3. Khi xe nghiêng phải hoặc ngẩng đầu, hình minh họa thể hiện đúng chiều nghiêng ngang hoặc dọc.
-AC4. Khi camera mất hình, người lái vẫn điều khiển và dừng xe được.
-
-3. NỘI DUNG REFINEMENT
+2. TIÊU CHÍ CHẤP NHẬN
 ----------------------
-- Nhóm đề xuất dùng chân trời giả để hiển thị độ nghiêng và la bàn để hiển thị hướng xe. Khách hàng duyệt phác thảo trước khi triển khai.
-- Sau SPIKE-5, nhóm dựa vào số đo để thống nhất với khách hàng mức trễ và độ mượt chấp nhận được.
-- Dùng các mốc trong cảnh thử của SPIKE-4 để đối chiếu hình ảnh từ camera.
+Phiếu kiểm thử: docs/acceptance/US-08-acceptance.txt
+AC1. Camera là vùng quan sát chính. Khi xe đi qua một mốc trên sân, hình ảnh thay đổi theo góc nhìn phía trước của đúng xe.
+AC2. Camera cố định ở 640×480, đặt 30 hình/s. Người lái theo dõi được chuyển động của xe đủ mượt để điều khiển trong lúc thử.
+AC3. Khi mất hình, trang thông báo và không tiếp tục hiển thị ảnh cũ như ảnh trực tiếp. Người lái vẫn lái và phanh được.
+AC4. Vận tốc GPS hiển thị theo m/s. Khi mất dữ liệu, trang không giữ vận tốc cũ như số liệu còn hợp lệ.
+AC5. Chân trời giả thể hiện độ nghiêng ngang và dọc của xe. Khi xe nghiêng phải, đường chân trời nghiêng trái.
+     Khi đầu xe ngẩng lên, đường chân trời hạ xuống. Không hiển thị nhãn hoặc số đo roll và pitch.
+AC6. La bàn chỉ hướng đầu xe theo Bắc, Đông, Nam, Tây và thay đổi khi xe quay.
+AC7. Người xem nhận hình ảnh và thông số của đúng xe đã chọn, kể cả khi nhiều xe cùng hoạt động.
 
-Chia task và xác định test cho từng task sau khi chốt AC. Phiếu thử kỹ thuật xem sprints/sprint-05.txt.
+3. TASK – YÊU CẦU TEST
+----------------------
+Trạng thái theo Sprint Backlog trong sprints/sprint-06.txt.
+
+US-08/T1  GPS, tư thế và hướng xe – Hoàng (AC4–6)
+    Phụ thuộc : US-07a/T1
+    Phạm vi   : rover/drivers/mavlink.py, rover/core/model.py, rover/core/vehicle_model.py
+    Kiểm tra  : Giả lập GPS và tư thế để kiểm đơn vị, chiều góc, hướng Bắc và mất dữ liệu. Đối chiếu vận tốc GPS.
+
+US-08/T2  Nguồn ảnh và WebSocket camera – Phương (AC1–3, 7)
+    Phụ thuộc : US-07b/T1, US-07a/T3
+    Phạm vi   : rover/drivers/gazebo_camera.py, gazebo_camera_reader.py, rover/web/camera.py, server.py
+    Kiểm tra  : Giả lập người xem trả ok chậm, nguồn ngừng gửi và vị trí xe dùng lại. Kiểm tra xe khác và vòng lái vẫn hoạt động.
+
+US-08/T3  View camera, chân trời giả và la bàn – Phương (AC1–7)
+    Phụ thuộc : US-07a/T4, US-08/T1
+    Phạm vi   : rover/web/static/index.html, drive.css, drive.js
+    Kiểm tra  : Mô phỏng mất ảnh, đổi xe, mất GPS. Thử dốc Yard, hướng quay, nhận hình đúng xe trên máy tính và điện thoại. Không hiện số góc.
+
+4. QUYẾT ĐỊNH REFINEMENT
+-------------------------
+Dùng các mốc và dốc trên Yard để đối chiếu. Phân biệt tốc độ đặt của camera với FPS thực tế trên trình duyệt.

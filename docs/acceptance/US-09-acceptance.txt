@@ -1,0 +1,59 @@
+KIỂM THỬ CHẤP NHẬN – US-09: Lưu và xem lại lịch sử lái xe
+=========================================================
+AC gốc: docs/agile/user-stories/US-09.txt (mục 2). Phiếu này ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt. Ghi lý do vào bảng kết quả và docs/agile/bug-log.txt.
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Trình duyệt        :
+Phiên bản code     :
+
+CHUẨN BỊ
+--------
+1. Ghi mã commit đang kiểm. Kích hoạt venv và chạy pytest tests spikes/web -q. Ghi kết quả thực tế bên dưới.
+2. Chạy bản web Sprint 06 với PX4 SITL, Gazebo trên Yard và xe Ackermann. Mở địa chỉ LAN do máy chủ in ra.
+3. Dùng MySQL thử riêng, kiểm tra quyền đọc và ghi. Mở hai trang lái A, B và một trang xem C. Chỉ mô phỏng lỗi trên dữ liệu thử.
+Kết quả pytest     :
+
+CÁCH KIỂM
+---------
+AC1  Ranh giới phiên
+    [ ] A nhận quyền, mở khóa, lái, phanh rồi rời xe. Đối chiếu tên, xe và mốc bắt đầu với lúc nhận quyền. Kiểm tra thời điểm kết thúc sau khi xe khóa, đứng yên và nhả quyền.
+    [ ] Lặp lại bằng cách ngắt mạng riêng của A. Sau khi hủy xe, kiểm tra phiên có thời gian kết thúc.
+
+AC2  Danh sách
+    [ ] Mở /history từ một trình duyệt chưa lái. Kiểm tra các phiên đã kết thúc xếp mới nhất trước. Khởi động lại ứng dụng trên cùng cơ sở dữ liệu và đối chiếu danh sách.
+
+AC3  Chi tiết
+    [ ] Chọn lần rời xe bình thường và lần mất mạng. Đối chiếu thời lượng, lý do kết thúc và thứ tự mở khóa, khóa, mất mạng với nhật ký. Thử thêm một lần dừng khẩn và kiểm tra sự kiện.
+
+AC4  Mẫu hành trình
+    [ ] Lái thẳng, rẽ rồi phanh. Đọc các mẫu trong MySQL theo mã phiên và thời gian. Đối chiếu vị trí, hướng và vận tốc với từng thao tác.
+
+AC5  Tách phiên
+    [ ] A và B trùng tên lái hai xe, chỉ A dừng khẩn. C chỉ xem. Kiểm tra hai mã phiên riêng, sự kiện dừng khẩn chỉ thuộc A, C không có phiên.
+
+AC6  MySQL gián đoạn
+    [ ] Ngắt kết nối giữa máy chủ và MySQL thử. Lái, phanh và mở lịch sử. Kiểm tra điều khiển vẫn hoạt động và trang lịch sử báo lỗi.
+    [ ] Khôi phục kết nối khi máy chủ còn chạy. Đối chiếu sự kiện trong lúc mất kết nối với dữ liệu ghi bù.
+    [ ] Dùng hàng đợi thử có giới hạn nhỏ để gây tràn. Kiểm tra ứng dụng báo mất dữ liệu và vẫn phanh được.
+
+AC7  Xem khi đang lái
+    [ ] A duy trì ga và đổi hướng trong lúc C mở nhiều phiên cũ. Kiểm tra xe A chỉ phản ứng với lệnh của A và không bị gián đoạn.
+
+BẢNG KẾT QUẢ
+------------
+Tiêu chí | Đạt / Không đạt | Ghi chú, minh chứng hoặc mã lỗi
+---------+-----------------+--------------------------------
+AC1      |                 |
+AC2      |                 |
+AC3      |                 |
+AC4      |                 |
+AC5      |                 |
+AC6      |                 |
+AC7      |                 |
+
+Kết luận US-09:

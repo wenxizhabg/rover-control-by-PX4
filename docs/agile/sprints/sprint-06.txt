@@ -1,0 +1,95 @@
+SPRINT 06
+=========
+Mục tiêu     : Người vận hành dùng trình duyệt trên máy tính hoặc điện thoại để điều khiển rover qua Wi-Fi,
+               quan sát hình ảnh và trạng thái xe, lưu và xem lại lịch sử các lần lái.
+Story chọn   : US-07a (8 điểm), US-07b (5 điểm), US-08 (5 điểm), US-09 (8 điểm) – tổng 26 điểm.
+Không chọn   : US-06 giữ trong Product Backlog.
+
+PHÂN CÔNG
+---------
+Thành viên            | Trách nhiệm chính
+----------------------+---------------------------------------------------------------
+Trương Nhật Hoàng     | Model điều khiển, quy tắc an toàn, Controller và bàn phím.
+Vũ Duy Dương          | Quản lý nhiều xe, MySQL và lịch sử lái xe.
+Đinh Trần Thảo Phương | View điều khiển, camera và hiển thị thông số xe.
+Cả nhóm               | Thống nhất interface, kiểm thử tích hợp và kiểm thử chấp nhận.
+
+CẢI TIẾN TỪ RETROSPECTIVE SPRINT 05
+-----------------------------------
+- Thống nhất giao diện và interface giữa Model, View, Controller trước khi chia task.
+- Chia việc cân đối cho ba thành viên. Viết test trước cho phần kiểm tra tự động được.
+- Khi làm US-09, hướng dẫn tạo cơ sở dữ liệu, cấp quyền MySQL và kiểm tra việc ghi lịch sử.
+
+INTERFACE GIỮA CÁC THÀNH PHẦN
+-------------------------------
+1. View và Controller (tầng 1)
+- GET / mở trang chọn xe và lái xe. GET /history mở lịch sử. Tài nguyên trong /static/ chạy được trên LAN.
+- /ws dùng JSON. View gửi create(name), join(name, vehicle) để xem, exit để rời. Không dùng tên làm định danh.
+- Controller trả lobby(vehicles, pending), mỗi xe có id, name, driver. Dùng id riêng cho mỗi lần tạo xe.
+- View gửi arm, disarm, estop, zero (by = blur khi mất tiêu điểm), away(reason) và ping(t).
+- Người lái gửi drive(epoch, throttle, steer, t, rtt) hoặc keys(epoch, throttle, steer, brake, t, rtt)
+  20 lần/giây kể cả khi giữ nguyên thao tác. Ga cần từ -0,25 đến 1, lái từ -1 đến 1. Phím dùng -1, 0, 1.
+- Controller trả echo(t), error(text) và state 15 lần/giây. state gồm id, vehicle, driver, role, link, armed,
+  emergency, stopping, can_drive, epoch, throttle, steer, speed, roll, pitch, heading, log.
+  role là driver hoặc viewer. link là WAITING, CONNECTED hoặc LOST. Dữ liệu chưa có dùng null.
+  speed theo m/s, các góc theo độ. heading từ Bắc theo chiều kim đồng hồ. View đặt lại hai cần khi epoch đổi.
+- /camera?vehicle=id gửi từng JPEG 640×480, nguồn đặt 30 hình/s. Mỗi View vẽ xong trả ok mới nhận ảnh mới nhất.
+- GET /api/sessions trả danh sách phiên đã kết thúc theo thời điểm mới nhất trước. GET /api/sessions/{id}
+  trả chi tiết phiên và các sự kiện theo thời gian. Mỗi phiên có id, người lái, xe, giờ bắt đầu, kết thúc,
+  thời lượng và lý do kết thúc. Phiên không tồn tại trả 404, MySQL không truy cập được trả 503.
+
+2. Controller và Model (tầng 2)
+- server.py tạo driver, ghép các thành phần và chạy vòng 30 Hz. Controller chỉ chuyển lệnh đến Model của xe đã chọn.
+- Mỗi xe có một VehicleModel. who là kết nối, now là thời gian đơn điệu theo giây.
+  Khi tạo xe thành công gọi take(who, name, now). Người xem không gọi take.
+  arm/disarm -> request_arm(who, arm, now). estop -> emergency_stop(who, now).
+  drive -> command(who, epoch, throttle, steer, now). keys -> drive_keys(who, epoch, throttle, steer, brake, now).
+  zero -> zero(who, now, by_button). away -> away(who, reason, now). Rời hoặc mất kết nối -> leave(who, reason, now).
+- Model kiểm tra quyền và epoch, tick(now) cập nhật trạng thái và gửi MANUAL_CONTROL kể cả khi ga bằng 0.
+  Quá 0,4 giây không có lệnh lái thì khóa xe. Mỗi sự cố đưa ga và lái về 0, tăng epoch và bỏ lệnh cũ.
+  snapshot() cung cấp trạng thái. Chỉ nhả quyền sau xác nhận khóa và mẫu GPS mới có tốc độ không quá 0,1 m/s.
+  Controller đưa người xem về danh sách, đóng tài nguyên bằng close() và yêu cầu hủy xe trước khi dùng lại vị trí.
+
+3. HAL (tầng 3) và driver (tầng 4)
+- VehicleLink giữ interface MAVLink hiện có. Fleet quản lý spawn(slot), remove(slot) bất đồng bộ, tối đa bốn vị trí.
+- CameraSource có start(), stop(), next_frame(after) bất đồng bộ. Trả thời điểm và JPEG mới hơn after.
+- DriveHistory nhận session_started(operator), event(text), track(x, y, heading, speed), session_ended(reason).
+  Mỗi xe có nguồn ghi riêng. Gắn thời gian khi nhận dữ liệu. x hướng Bắc, y hướng Đông, đơn vị mét.
+- HistoryReader phục vụ danh sách và chi tiết phiên. Đọc, ghi MySQL, đọc camera và gửi mạng đều ngoài vòng tick.
+- Model và HAL không import tầng web hoặc driver. Chỉ server.py khởi tạo driver thật.
+
+SPRINT BACKLOG
+--------------
+Mã            | Người làm | Công việc                                | Phụ thuộc                     | Trạng thái | Commit
+--------------+-----------+------------------------------------------+-------------------------------+------------+-------
+US-07a/T1     | Hoàng     | Kiểu dữ liệu và interface HAL            | –                             | TODO       | –
+US-07a/T2     | Hoàng     | Model và điều khiển an toàn              | US-07a/T1                     | TODO       | –
+US-07a/T3     | Hoàng     | Máy chủ và Controller điều khiển         | US-07a/T2                     | TODO       | –
+US-07a/T4     | Phương    | View hai cần và bàn phím                 | US-07a/T1                     | TODO       | –
+US-07b/T1     | Dương     | Tạo và hủy xe trong Gazebo               | US-07a/T1                     | TODO       | –
+US-07b/T2     | Dương     | Danh sách xe và vòng đời kết nối         | US-07b/T1, US-07a/T3          | TODO       | –
+US-07b/T3     | Phương    | View chọn xe và chế độ xem               | US-07a/T4                     | TODO       | –
+US-08/T1      | Hoàng     | GPS, tư thế và hướng xe                  | US-07a/T1                     | TODO       | –
+US-08/T2      | Phương    | Nguồn ảnh và WebSocket camera            | US-07b/T1, US-07a/T3          | TODO       | –
+US-08/T3      | Phương    | View camera, chân trời giả và la bàn     | US-07a/T4, US-08/T1           | TODO       | –
+US-09/T1      | Dương     | Bảng MySQL và hàng đợi ghi               | US-07a/T1                     | TODO       | –
+US-09/T2      | Hoàng     | Ghi phiên và mẫu hành trình              | US-07a/T2, US-08/T1           | TODO       | –
+US-09/T3      | Dương     | Đọc lịch sử và hiển thị trên web         | US-09/T1, US-07a/T3           | TODO       | –
+S06/INTEGRATE | Cả nhóm   | Ghép các luồng trên máy chủ              | Các task triển khai           | TODO       | –
+S06/DOC       | Cả nhóm   | Hướng dẫn, use case và sơ đồ             | S06/INTEGRATE                 | TODO       | –
+S06/ACCEPTANCE| Cả nhóm   | Hồi quy và nghiệm thu bốn story          | S06/DOC                       | TODO       | –
+
+TỔ CHỨC THỰC HIỆN VÀ KIỂM THỬ
+-------------------------------
+- Mỗi người làm một task tại một thời điểm trên main. Mỗi task có commit riêng theo mã ở bảng trên.
+- Tên file rút gọn trong phiếu task thuộc cùng thư mục với file đứng trước. Test tự động đặt trong tests/.
+- Khi nhiều task sửa cùng file, làm lần lượt và kiểm tra lại phần tích hợp. Dùng dữ liệu giả nếu phần ghép nối chưa xong.
+- S06/INTEGRATE: Hoàng ghép driver trong rover/web/server.py, Dương kiểm tra tạo xe và ghi phiên,
+  Phương kiểm tra View và camera. Thử người lái và người xem trên cùng xe, sau đó rời xe và đọc lại lịch sử.
+- Task triển khai đạt khi kiểm tra được hành vi nêu trong phiếu, test cũ và mới đạt, cập nhật hướng dẫn liên quan,
+  ghi lỗi phát hiện vào bug-log và cập nhật trạng thái cùng mã commit trong Sprint Backlog.
+- S06/DOC: Hoàng đối chiếu kiến trúc và luồng lái, Dương kiểm tra hướng dẫn MySQL và lịch sử,
+  Phương đối chiếu giao diện và camera. Khi sửa sơ đồ, cập nhật .mmd, .svg và .txt cùng nhau.
+- S06/ACCEPTANCE: kiểm hồi quy kết nối, khóa, lái và dừng khẩn. Cả nhóm thử hai xe, người xem, mất Wi-Fi,
+  mất nguồn ảnh và ngắt MySQL trên mô phỏng. Đối chiếu từng AC với phiếu kiểm thử chấp nhận của story.
+  Chỉ chuyển story sang XONG sau khi đủ điều kiện trong Definition of Done.

@@ -1,27 +1,51 @@
-USER STORY US-09 – Lưu và xem lại lịch sử các lần lái
-=====================================================
+USER STORY US-09 – Lưu và xem lại lịch sử lái xe
+================================================
 Yêu cầu gốc của khách hàng (Sprint Review 04)
 Muốn có cơ sở dữ liệu để lưu và xem lại lịch sử các lần lái.
 
-Trạng thái : MOI – chờ kết quả spike để chốt AC và ước lượng
-Người làm  : Phân công khi chọn story vào sprint triển khai
-Điểm       : Chưa ước lượng
-Sprint     : Chưa chọn sprint triển khai
+Trạng thái : DANG_LAM
+Người làm  : Vũ Duy Dương (T1, T3) và Trương Nhật Hoàng (T2)
+Điểm       : 8
+Sprint     : S6
 
 1. STORY
 --------
-Là người lái, tôi muốn chọn một lần lái đã kết thúc để xem lại thời gian và những sự kiện đã xảy ra.
+Là người lái, tôi muốn xem lại các phiên lái đã kết thúc cùng những sự kiện đã xảy ra
+để kiểm tra quá trình vận hành xe.
 
-2. TIÊU CHÍ CHẤP NHẬN DỰ KIẾN
-------------------------------
-AC1. Sau hai lần lái riêng biệt, mở lại ứng dụng vẫn thấy hai bản ghi có xe, thời điểm bắt đầu và kết thúc.
-AC2. Chọn một bản ghi chỉ thấy các sự kiện của lần đó theo thứ tự thời gian, gồm mở khóa và khóa nếu có.
-AC3. Khi kho lưu trữ mất kết nối, người lái vẫn điều khiển và dừng xe được. Ứng dụng báo nếu lịch sử bị thiếu.
-
-3. NỘI DUNG REFINEMENT
+2. TIÊU CHÍ CHẤP NHẬN
 ----------------------
-- Dự kiến tính một phiên lái từ khi nhận quyền đến khi nhả quyền sau khi xe đã khóa và đứng yên, kể cả khi mất mạng.
-- Dữ liệu dự kiến lưu gồm tên người lái, xe, thời gian nhận và nhả quyền, sự kiện mở khóa, khóa, dừng khẩn và mất kết nối.
-- Trước SPIKE-3, nhóm thống nhất với khách hàng cách tính phiên và dữ liệu cần lưu. Khi Review, nhóm hỏi thêm về nhu cầu phát lại đường đi.
+Phiếu kiểm thử: docs/acceptance/US-09-acceptance.txt
+AC1. Mỗi lần nhận quyền lái bắt đầu một phiên riêng. Phiên kết thúc khi nhả quyền sau khi xe đã khóa và đứng yên,
+     kể cả khi mất mạng. Mỗi phiên ghi người lái, xe, thời điểm bắt đầu và kết thúc.
+AC2. Mọi người truy cập ứng dụng đều xem được danh sách phiên đã kết thúc, mới nhất ở trên. Mở lại ứng dụng vẫn thấy các phiên đã lưu.
+AC3. Chọn một phiên thì thấy thời lượng, lý do kết thúc và sự kiện theo thứ tự thời gian, gồm mở khóa, khóa, dừng khẩn và mất kết nối nếu có.
+AC4. Trong lúc lái, hệ thống lưu vị trí, hướng xe và vận tốc kèm thời điểm của từng mẫu theo đúng phiên.
+AC5. Hai xe hoặc hai người trùng tên không bị lẫn dữ liệu giữa các phiên. Người chỉ xem không phát sinh phiên lái.
+AC6. Khi MySQL mất kết nối, người lái vẫn lái và phanh được. Trang lịch sử báo rõ khi không thể truy cập.
+     Khi kết nối phục hồi, hệ thống ghi bù dữ liệu còn trong hàng đợi và thông báo nếu có dữ liệu bị mất.
+AC7. Một người xem lịch sử trong lúc người khác lái không làm gián đoạn điều khiển hoặc gửi lệnh đến xe.
 
-Chia task và xác định test cho từng task sau khi chốt AC. Phiếu thử kỹ thuật xem sprints/sprint-05.txt.
+3. TASK – YÊU CẦU TEST
+----------------------
+Trạng thái theo Sprint Backlog trong sprints/sprint-06.txt.
+
+US-09/T1  Bảng MySQL và hàng đợi ghi – Dương (AC1, 3–6)
+    Phụ thuộc : US-07a/T1
+    Phạm vi   : db/schema.sql, rover/drivers/mysql_history.py
+    Kiểm tra  : Thử tạo bảng hai lần, phiên trùng tên, mất kết nối, ghi bù, hàng đợi đầy. Kiểm tra tài khoản ghi và đọc được dữ liệu thử.
+
+US-09/T2  Ghi phiên và mẫu hành trình – Hoàng (AC1, 3–6)
+    Phụ thuộc : US-07a/T2, US-08/T1
+    Phạm vi   : rover/core/history.py, rover/core/vehicle_model.py
+    Kiểm tra  : Dùng DriveHistory giả kiểm tra mốc nhận và nhả quyền, thời gian mẫu, tọa độ, tốc độ, lý do kết thúc và người chỉ xem.
+
+US-09/T3  Đọc lịch sử và hiển thị trên web – Dương (AC2, 3, 5–7)
+    Phụ thuộc : US-09/T1, US-07a/T3
+    Phạm vi   : rover/drivers/mysql_history.py, rover/web/history.py, server.py, static/history.html, history.js, history.css
+    Kiểm tra  : Kiểm thứ tự, tách phiên, lỗi 404 và 503, báo thiếu dữ liệu. Thử xem lịch sử khi xe khác đang chạy.
+
+4. QUYẾT ĐỊNH REFINEMENT
+-------------------------
+Lưu dữ liệu hành trình để phục vụ phát lại ở giai đoạn sau. Phạm vi xem lại của US-09 gồm danh sách và chi tiết phiên.
+Khi triển khai, hướng dẫn tạo cơ sở dữ liệu, cấp quyền MySQL và kiểm tra việc ghi lịch sử theo Retrospective 05.

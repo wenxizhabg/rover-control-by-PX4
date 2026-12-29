@@ -1,0 +1,65 @@
+KIỂM THỬ CHẤP NHẬN – US-07a: Điều khiển rover qua trình duyệt web
+=================================================================
+AC gốc: docs/agile/user-stories/US-07a.txt (mục 2). Phiếu này ghi cách kiểm và kết quả.
+Đánh dấu [v] khi đạt, [x] khi không đạt. Ghi lý do vào bảng kết quả và docs/agile/bug-log.txt.
+
+THÔNG TIN LẦN KIỂM
+------------------
+Ngày giờ kiểm      :
+Người kiểm         :
+Máy / hệ điều hành :
+Trình duyệt        :
+Phiên bản code     :
+
+CHUẨN BỊ
+--------
+1. Ghi mã commit đang kiểm. Kích hoạt venv và chạy pytest tests spikes/web -q. Ghi kết quả thực tế bên dưới.
+2. Chạy bản web Sprint 06 với PX4 SITL, Gazebo trên Yard và xe Ackermann. Mở địa chỉ LAN do máy chủ in ra.
+3. Dùng máy tính và điện thoại xoay ngang cùng Wi-Fi. Chọn khoảng sân trống. Tạo lại xe nếu phiên thử đã kết thúc.
+Kết quả pytest     :
+
+CÁCH KIỂM
+---------
+AC1  Truy cập qua Wi-Fi
+    [ ] Trên cả hai thiết bị, mở trang bằng trình duyệt và vào màn hình lái mà không cài ứng dụng điều khiển.
+
+AC2  Bố cục
+    [ ] Ở mỗi thiết bị, kiểm tra vùng đồ họa chiếm khoảng 80% phía trên, nhật ký phía dưới. Thao tác hai cần và phanh mà không cuộn trang.
+
+AC3  Hai cần
+    [ ] Mở khóa. Đối chiếu vị trí 0 cách đáy 20% khoảng di chuyển của tâm núm. Kiểm tra hành trình tiến dài gấp bốn lần hành trình lùi.
+    [ ] Kéo lên hết, phanh rồi kéo xuống hết. Đọc throttle trong state trên /ws, lần lượt là 1, 0 và -0,25.
+    [ ] Kéo đồng thời hai cần bằng hai ngón. Quan sát xe vừa chạy vừa rẽ. Thả cả hai, ga giữ mức đã chọn và lái về giữa. Phanh.
+
+AC4  Bàn phím
+    [ ] Giữ W+A rồi W+D. Quan sát xe tiến và đổi hướng. Nhả W, kiểm tra ga giảm dần về 0.
+    [ ] Giữ S để lùi, nhả S để ga giảm về 0. Thử Space khi đang tiến và X khi đang lùi. Kiểm tra kết quả theo AC6.
+
+AC5  Quyền và trạng thái khóa
+    [ ] Thử tăng ga khi xe còn khóa, sau đó khi mất kết nối PX4. Xe không nhận lệnh chạy. Khôi phục kết nối và kiểm tra xe không tự chạy.
+    [ ] Mở trang chỉ xem, thử thao tác khóa và mở khóa. Chỉ trang người lái đổi được trạng thái. Đối chiếu xác nhận khóa từ PX4.
+
+AC6  Phanh và dừng khẩn
+    [ ] Khi xe đang rẽ, bấm PHANH. Cả hai cần về 0. Lặp lại với DỪNG KHẨN, chờ xe xác nhận khóa. Thử tăng ga, xe chỉ chạy sau khi mở khóa lại và thao tác mới.
+
+AC7  Mất tiêu điểm và mất kết nối
+    [ ] Chuyển tiêu điểm sang cửa sổ khác khi trang lái vẫn hiện. Ga về 0 và xe không bị khóa do mất tiêu điểm.
+    [ ] Thử riêng khi đang chạy chậm: chuyển tab, khóa màn hình, tắt Wi-Fi. Quan sát xe dừng và xác nhận khóa trên máy mô phỏng. Quay lại hoặc nối mạng, xe không tự chạy.
+
+AC8  Trạng thái và nhật ký
+    [ ] So sánh trang lái và trang xem. Kiểm tra đúng quyền, kết nối, RTT, trạng thái khóa và thứ tự sự kiện khi mở khóa, lái rồi dừng khẩn.
+
+BẢNG KẾT QUẢ
+------------
+Tiêu chí | Đạt / Không đạt | Ghi chú, minh chứng hoặc mã lỗi
+---------+-----------------+--------------------------------
+AC1      |                 |
+AC2      |                 |
+AC3      |                 |
+AC4      |                 |
+AC5      |                 |
+AC6      |                 |
+AC7      |                 |
+AC8      |                 |
+
+Kết luận US-07a:
