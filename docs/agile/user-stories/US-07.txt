@@ -1,0 +1,27 @@
+USER STORY US-07 – Giao diện điều khiển bằng hai cần
+====================================================
+Yêu cầu gốc của khách hàng (Sprint Review 04)
+Giao diện điều khiển trực quan hơn: khoảng 80% phía trên là đồ họa, phía dưới là log. Có cần ga bên trái (không tự về 0) và cần lái bên phải (tự về giữa).
+
+Trạng thái : MOI – chờ kết quả spike để chốt AC và ước lượng
+Người làm  : Phân công khi chọn story vào sprint triển khai
+Điểm       : Chưa ước lượng
+Sprint     : Chưa chọn sprint triển khai
+
+1. STORY
+--------
+Là người lái, tôi muốn dùng hai cần để vừa chỉnh ga vừa đánh lái và nhìn thấy nhật ký ngay trên màn hình điều khiển.
+
+2. TIÊU CHÍ CHẤP NHẬN DỰ KIẾN
+------------------------------
+AC1. Khi mở màn hình lái, phần đồ họa chiếm khoảng 80% phía trên, nhật ký nằm phía dưới.
+AC2. Khi xe đã mở khóa và cho phép lái, kéo cần trái rồi thả thì ga giữ mức đã chọn. Thả cần phải thì lái về giữa.
+AC3. Khi đang giữ ga, đánh lái được đồng thời. Dừng khẩn đưa cả hai cần về 0 và xe nhận lệnh khóa.
+
+3. NỘI DUNG REFINEMENT
+----------------------
+- Trước khi viết giao diện, trình khách hàng duyệt phác thảo có vùng đồ họa phía trên, nhật ký phía dưới, cần ga bên trái, cần lái bên phải và nút dừng khẩn.
+- SPIKE-1 thử trình duyệt trên điện thoại và máy tính qua Wi-Fi. Giữ Pygame để đối chiếu.
+- SPIKE-2 kiểm tra chỉ người đang giữ quyền lái xe đó mới được gửi lệnh điều khiển.
+
+Chia task và xác định test cho từng task sau khi chốt AC. Phiếu thử kỹ thuật xem sprints/sprint-05.txt.

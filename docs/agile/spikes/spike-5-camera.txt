@@ -1,0 +1,32 @@
+SPIKE 5 – Camera trực tiếp trên web
+===================================
+Story      : US-08
+Câu hỏi    : Hình từ đúng xe có lên được trình duyệt mà không làm gián đoạn điều khiển không?
+Giới hạn   : 2 giờ
+Phụ thuộc  : SPIKE-2
+Trạng thái : TODO
+Phụ trách  : Đinh Trần Thảo Phương
+Người kiểm : Cả nhóm
+Nhánh      : s05/spike-5-camera
+
+KIỂM TRA TỰ ĐỘNG
+----------------
+Viết test trước khi triển khai phần thử tương ứng.
+Giả lập người xem đổi FPS, trình duyệt chậm trả xác nhận và nguồn hình ngừng gửi. Kiểm tra quyền chỉnh FPS và vòng lặp lái.
+
+THỬ TAY TRÊN MÔ PHỎNG
+----------------------
+- Thử đọc ảnh Gazebo bằng /usr/bin/python3, gửi JPEG trên kênh riêng. Chờ trang vẽ xong và trả ok trước khi gửi ảnh kế tiếp.
+- Dự kiến thử camera ở độ phân giải 640×480 với tốc độ đặt là 15 hình/s. Giữ cùng cảnh và hai xe, lần lượt bật 0, 1, 2 camera. Ghi FPS thực nhận, RTF, RTT và thời lượng.
+- So sánh mốc trước từng xe với hình trên trang. Tắt nguồn hình khi đang lái và thử phanh.
+
+CĂN CỨ KẾT LUẬN
+---------------
+Xác định được hình đúng xe, mức FPS thực tế và ảnh hưởng lên RTF, RTT. Mất hình vẫn phải lái và phanh được.
+
+KẾT QUẢ THỬ NGHIỆM
+------------------
+Ngày, thời lượng, commit và cấu hình:
+Kết quả pytest và minh chứng thử tay:
+Số đo, giới hạn và vấn đề còn mở:
+Kết luận và đề xuất cho US-08:

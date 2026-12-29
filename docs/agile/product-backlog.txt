@@ -16,9 +16,9 @@ Quy tắc:
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
 6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  –   |  –     | MOI        | (chưa có)
-8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  –   |  –     | MOI        | (chưa có)
-9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  –   |  –     | MOI        | (chưa có)
+7       | US-07  | Giao diện đồ họa, có cần ga và cần lái             |  –   |  –     | MOI        | US-07.txt
+8       | US-08  | Theo dõi xe trên app: camera, vận tốc, độ nghiêng  |  –   |  –     | MOI        | US-08.txt
+9       | US-09  | Lưu và xem lại lịch sử các lần lái                 |  –   |  –     | MOI        | US-09.txt
 10      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
@@ -54,6 +54,14 @@ Ghi chú sprint review Sprint 04
 - Khách hàng: theo dõi xe ngay trên app, có camera gắn trên xe truyền hình về, xem được vận tốc, có mô hình xe thể hiện độ nghiêng ngang, nghiêng dọc -> US-08.
 - Khách hàng: có cơ sở dữ liệu để lưu và xem lại lịch sử các lần lái -> US-09.
 - US-07, US-08, US-09 chưa ước lượng; chi tiết và tiêu chí chấp nhận làm rõ ở refinement đầu sprint sau.
+
+Kế hoạch refinement Sprint 05
+-----------------------------
+- US-07: duyệt phác thảo hai cần. So sánh giữ Pygame với thử web qua Wi-Fi (SPIKE-1). Khảo sát quyền lái khi có nhiều kết nối (SPIKE-2).
+- US-08: làm rõ cách biểu diễn độ nghiêng. Thử cảnh thành phố làm nền đối chiếu (SPIKE-4) và đo ảnh hưởng của camera (SPIKE-5).
+- US-09: xác định lúc bắt đầu, kết thúc lần lái và các sự kiện cần lưu. Thử khi MySQL mất kết nối (SPIKE-3).
+- Ba story giữ MOI, chưa tính điểm hay gán sprint triển khai. Sau thử nghiệm, xác nhận AC với khách hàng và ước lượng khi đủ căn cứ.
+- US-06 giữ nguyên ưu tiên. Kế hoạch và phiếu thử xem sprints/sprint-05.txt.
 
 Lịch sử thay đổi backlog
 ------------------------

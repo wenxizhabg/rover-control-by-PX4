@@ -1,0 +1,32 @@
+SPIKE 1 – Điều khiển qua Wi-Fi
+==============================
+Story      : US-07
+Câu hỏi    : Có thể thay thao tác tại máy bằng hai cần trên trình duyệt mà vẫn dừng xe an toàn khi mất lệnh không?
+Giới hạn   : 2,5 giờ
+Phụ thuộc  : Cần khách hàng duyệt phác thảo hai cần, nhật ký và nút dừng khẩn
+Trạng thái : TODO
+Phụ trách  : Trương Nhật Hoàng
+Người kiểm : Cả nhóm
+Nhánh      : s05/spike-1-web-lan
+
+KIỂM TRA TỰ ĐỘNG
+----------------
+Viết test trước khi triển khai phần thử tương ứng.
+Giả lập đồng hồ. Quá 0,4 s im lặng phải đưa ga và lái về 0, tăng epoch, yêu cầu khóa và bỏ lệnh cũ. Kiểm tra riêng blur chỉ đưa ga về 0.
+
+THỬ TAY TRÊN MÔ PHỎNG
+----------------------
+- So sánh với Pygame trên cùng xe Ackermann. Thử hai ngón kéo đồng thời, thả từng cần, phanh và dừng khẩn.
+- Thử trang gửi 20 lệnh/s, Model phát MANUAL_CONTROL 30 lần/s kể cả ga 0. Ghi RTT trung vị và p95 kèm số mẫu, thiết bị và mạng.
+- Thử riêng chuyển tab, khóa màn hình, ngắt Wi-Fi. Đối chiếu lệnh 0 và xác nhận khóa từ HEARTBEAT trước khi nối lại.
+
+CĂN CỨ KẾT LUẬN
+---------------
+Ghi rõ hai cần có hoạt động độc lập không, độ trễ đo được và kết quả từng tình huống mất lệnh. Nếu xe nhận lại ga cũ thì chưa đạt.
+
+KẾT QUẢ THỬ NGHIỆM
+------------------
+Ngày, thời lượng, commit và cấu hình:
+Kết quả pytest và minh chứng thử tay:
+Số đo, giới hạn và vấn đề còn mở:
+Kết luận và đề xuất cho US-07:

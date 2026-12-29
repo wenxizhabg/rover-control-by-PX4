@@ -1,0 +1,28 @@
+USER STORY US-08 – Quan sát hình ảnh và thông số xe
+===================================================
+Yêu cầu gốc của khách hàng (Sprint Review 04)
+Muốn theo dõi xe ngay trên app: có camera gắn trên xe truyền hình về, xem được vận tốc, và có mô hình xe thể hiện độ nghiêng ngang, nghiêng dọc.
+
+Trạng thái : MOI – chờ kết quả spike để chốt AC và ước lượng
+Người làm  : Phân công khi chọn story vào sprint triển khai
+Điểm       : Chưa ước lượng
+Sprint     : Chưa chọn sprint triển khai
+
+1. STORY
+--------
+Là người lái, tôi muốn thấy cảnh phía trước, vận tốc và tư thế xe để điều chỉnh cách lái theo tình hình trên đường.
+
+2. TIÊU CHÍ CHẤP NHẬN DỰ KIẾN
+------------------------------
+AC1. Khi xe đi qua một mốc trong Gazebo, hình trên ứng dụng thay đổi theo góc nhìn từ xe.
+AC2. Khi xe chạy rồi dừng, vận tốc hiển thị theo dữ liệu GPS, có đơn vị m/s. Khi mất dữ liệu, không giữ số cũ như thể còn hợp lệ.
+AC3. Khi xe nghiêng phải hoặc ngẩng đầu, hình minh họa thể hiện đúng chiều nghiêng ngang hoặc dọc.
+AC4. Khi camera mất hình, người lái vẫn điều khiển và dừng xe được.
+
+3. NỘI DUNG REFINEMENT
+----------------------
+- Nhóm đề xuất dùng chân trời giả để hiển thị độ nghiêng và la bàn để hiển thị hướng xe. Khách hàng duyệt phác thảo trước khi triển khai.
+- Sau SPIKE-5, nhóm dựa vào số đo để thống nhất với khách hàng mức trễ và độ mượt chấp nhận được.
+- Dùng các mốc trong cảnh thử của SPIKE-4 để đối chiếu hình ảnh từ camera.
+
+Chia task và xác định test cho từng task sau khi chốt AC. Phiếu thử kỹ thuật xem sprints/sprint-05.txt.

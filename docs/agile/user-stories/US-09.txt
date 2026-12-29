@@ -1,0 +1,27 @@
+USER STORY US-09 – Lưu và xem lại lịch sử các lần lái
+=====================================================
+Yêu cầu gốc của khách hàng (Sprint Review 04)
+Muốn có cơ sở dữ liệu để lưu và xem lại lịch sử các lần lái.
+
+Trạng thái : MOI – chờ kết quả spike để chốt AC và ước lượng
+Người làm  : Phân công khi chọn story vào sprint triển khai
+Điểm       : Chưa ước lượng
+Sprint     : Chưa chọn sprint triển khai
+
+1. STORY
+--------
+Là người lái, tôi muốn chọn một lần lái đã kết thúc để xem lại thời gian và những sự kiện đã xảy ra.
+
+2. TIÊU CHÍ CHẤP NHẬN DỰ KIẾN
+------------------------------
+AC1. Sau hai lần lái riêng biệt, mở lại ứng dụng vẫn thấy hai bản ghi có xe, thời điểm bắt đầu và kết thúc.
+AC2. Chọn một bản ghi chỉ thấy các sự kiện của lần đó theo thứ tự thời gian, gồm mở khóa và khóa nếu có.
+AC3. Khi kho lưu trữ mất kết nối, người lái vẫn điều khiển và dừng xe được. Ứng dụng báo nếu lịch sử bị thiếu.
+
+3. NỘI DUNG REFINEMENT
+----------------------
+- Dự kiến tính một phiên lái từ khi nhận quyền đến khi nhả quyền sau khi xe đã khóa và đứng yên, kể cả khi mất mạng.
+- Dữ liệu dự kiến lưu gồm tên người lái, xe, thời gian nhận và nhả quyền, sự kiện mở khóa, khóa, dừng khẩn và mất kết nối.
+- Trước SPIKE-3, nhóm thống nhất với khách hàng cách tính phiên và dữ liệu cần lưu. Khi Review, nhóm hỏi thêm về nhu cầu phát lại đường đi.
+
+Chia task và xác định test cho từng task sau khi chốt AC. Phiếu thử kỹ thuật xem sprints/sprint-05.txt.

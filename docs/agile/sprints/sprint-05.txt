@@ -1,0 +1,48 @@
+SPRINT 05
+=========
+Thời gian    : 28/12/2026 (1 ngày).
+Mục tiêu     : Xác định giải pháp khả thi cho hai cần điều khiển, camera và lịch sử trước khi ước lượng US-07, US-08, US-09.
+Phạm vi      : Thử nghiệm kỹ thuật. Ba story còn MOI, chưa cam kết hoàn thành trong Sprint 05. US-06 giữ trong backlog.
+
+PHÂN CÔNG
+---------
+Thành viên            | Trách nhiệm
+----------------------+----------------------------------------------------------------
+Trương Nhật Hoàng     | SPIKE-1 – Điều khiển xe qua web trên mạng Wi-Fi.
+Vũ Duy Dương          | SPIKE-2 – Nhiều người, nhiều xe và SPIKE-3 – Lưu lịch sử MySQL.
+Đinh Trần Thảo Phương | SPIKE-4 – Bản đồ thành phố và SPIKE-5 – Camera trực tiếp.
+Cả nhóm               | Kiểm thử cả năm spike, thảo luận kết quả, tham gia Sprint Review và Sprint Retrospective.
+
+CẢI TIẾN TỪ RETROSPECTIVE SPRINT 04
+-----------------------------------
+- Trước khi viết giao diện, trình phác thảo cho khách hàng duyệt. Giữ bản Pygame để đối chiếu.
+- Thống nhất interface giữa Model, View và Controller trước khi chia việc song song cho ba người.
+- Mỗi spike một nhánh và commit riêng. Nếu sửa .mmd, xuất lại .svg cùng commit.
+- Hết giờ thì ghi phần chưa kiểm chứng. Review ngày cuối sprint. Không dùng kết quả spike thay phiếu nghiệm thu story.
+
+SPRINT BACKLOG
+--------------
+Mã      | Story | Giờ tối đa | Phụ thuộc        | Trạng thái | Phiếu trong docs/agile/spikes/
+SPIKE-1 | US-07 | 2,5        | Duyệt phác thảo  | TODO       | spike-1-web-lan.txt
+SPIKE-2 | US-07 | 2          | SPIKE-1          | TODO       | spike-2-nhieu-xe.txt
+SPIKE-3 | US-09 | 1          | SPIKE-2          | TODO       | spike-3-mysql.txt
+SPIKE-4 | US-08 | 1,5        | Độc lập          | TODO       | spike-4-ban-do.txt
+SPIKE-5 | US-08 | 2          | SPIKE-2          | TODO       | spike-5-camera.txt
+Tổng thời gian tối đa cho năm spike là 9 giờ công. SPIKE-4 có thể làm song song với SPIKE-1. Sau SPIKE-2 có thể tách SPIKE-3 và SPIKE-5.
+SPIKE-2 khảo sát khả năng mở rộng. SPIKE-4 chuẩn bị cảnh thử cho camera. Hai nội dung này chưa phải AC khách hàng đã duyệt.
+Ảnh bản đồ từ trên xuống và tự chạy theo lộ trình để xem xét ở giai đoạn sau.
+
+NỘI DUNG CẦN XÁC NHẬN
+---------------------
+- Trước SPIKE-1: duyệt phác thảo hai cần, nhật ký và dừng khẩn.
+- Trước SPIKE-3: chốt mốc bắt đầu, kết thúc phiên và các sự kiện cần lưu (xem US-09).
+- Trước SPIKE-4: chọn cảnh thành phố dùng để đo. Đề xuất dùng city, chỉ thử thêm Liberty nếu cần so sánh.
+- Trước SPIKE-5: chọn thiết bị thử. Sau khi đo mới chốt mức trễ và độ mượt chấp nhận được.
+
+SPRINT REVIEW
+-------------
+Trong buổi Review, nhóm trình diễn các phần đã thử. Ghi phản hồi thực tế, quyết định chọn giải pháp và nội dung cần làm rõ trước khi ước lượng.
+
+SPRINT RETROSPECTIVE
+--------------------
+Trong buổi Retrospective, nhóm ghi lại điều làm tốt, điều cần cải thiện, hành động và người phụ trách cho sprint sau.

@@ -1,0 +1,31 @@
+SPIKE 3 – Lưu phiên lái và sự kiện
+==================================
+Story      : US-09
+Câu hỏi    : Có thể ghi lịch sử bằng MySQL mà vòng lặp lái không phải đợi cơ sở dữ liệu không?
+Giới hạn   : 1 giờ
+Phụ thuộc  : SPIKE-2
+Trạng thái : TODO
+Phụ trách  : Vũ Duy Dương
+Người kiểm : Cả nhóm
+Nhánh      : s05/spike-3-mysql
+
+KIỂM TRA TỰ ĐỘNG
+----------------
+Viết test trước khi triển khai phần thử tương ứng.
+Giả lập hai phiên liên tiếp, MySQL không phản hồi và hàng đợi đầy. Kiểm tra tách phiên, đếm bản ghi bị bỏ và vòng lặp lái vẫn tiếp tục.
+
+THỬ TAY TRÊN MÔ PHỎNG
+----------------------
+- Dùng dữ liệu thử riêng. Dự kiến tính một phiên lái từ khi nhận quyền đến khi nhả quyền sau khi xe đã khóa và đứng yên. Ghi người, xe, thời gian và sự kiện.
+- Đọc lại sau khi khởi động lại ứng dụng. Ngắt kết nối cơ sở dữ liệu thử, so sánh nhịp gửi lệnh trước và trong lỗi, kiểm tra phanh.
+
+CĂN CỨ KẾT LUẬN
+---------------
+Đối chiếu hai lần lái với dữ liệu đọc lại. Phải nhận biết được mất bản ghi và vẫn điều khiển được khi MySQL lỗi.
+
+KẾT QUẢ THỬ NGHIỆM
+------------------
+Ngày, thời lượng, commit và cấu hình:
+Kết quả pytest và minh chứng thử tay:
+Số đo, giới hạn và vấn đề còn mở:
+Kết luận và đề xuất cho US-09:

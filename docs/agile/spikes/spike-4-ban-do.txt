@@ -1,0 +1,32 @@
+SPIKE 4 – Cảnh thành phố trong Gazebo
+=====================================
+Story      : US-08
+Câu hỏi    : Cảnh thành phố có đủ mốc để đối chiếu hình camera và chạy được hai xe trên máy thử không?
+Giới hạn   : 1,5 giờ
+Phụ thuộc  : Độc lập
+Trạng thái : TODO
+Phụ trách  : Đinh Trần Thảo Phương
+Người kiểm : Cả nhóm
+Nhánh      : s05/spike-4-ban-do
+
+KIỂM TRA TỰ ĐỘNG
+----------------
+Viết test trước khi triển khai phần thử tương ứng.
+Kiểm tra cấu trúc XML của SDF, tên world và các đường dẫn tài nguyên cục bộ trước khi nạp.
+
+THỬ TAY TRÊN MÔ PHỎNG
+----------------------
+- Dự kiến đối chiếu sân trống với cảnh city chuyển từ small_city.world. Giữ nguồn và giấy phép GPL-3.0. Không sửa bản cài PX4.
+- Nếu thử thêm Liberty, dùng tài nguyên có sẵn trên máy, ghi riêng kết quả và không đưa mô hình vào Git.
+- Kiểm tra vị trí xuất phát, va chạm, chọn mốc dễ nhận biết. Đo hệ số thời gian thực (RTF) cùng thời lượng với hai xe, tắt camera.
+
+CĂN CỨ KẾT LUẬN
+---------------
+Ghi cảnh nạp được, mốc nhận diện và RTF từng cảnh. Nếu không nạp được, ghi lỗi và dùng sân trống cho SPIKE-5.
+
+KẾT QUẢ THỬ NGHIỆM
+------------------
+Ngày, thời lượng, commit và cấu hình:
+Kết quả pytest và minh chứng thử tay:
+Số đo, giới hạn và vấn đề còn mở:
+Kết luận và đề xuất cho US-08:

@@ -1,0 +1,31 @@
+SPIKE 2 – Nhiều người và nhiều xe
+=================================
+Story      : US-07
+Câu hỏi    : Mỗi xe có thể giữ một người lái riêng và nhả quyền an toàn khi người đó mất mạng không?
+Giới hạn   : 2 giờ
+Phụ thuộc  : SPIKE-1
+Trạng thái : TODO
+Phụ trách  : Vũ Duy Dương
+Người kiểm : Cả nhóm
+Nhánh      : s05/spike-2-nhieu-xe
+
+KIỂM TRA TỰ ĐỘNG
+----------------
+Viết test trước khi triển khai phần thử tương ứng.
+Giả lập hai Model và ba kết nối. Từ chối lệnh của người xem. Giữ quyền khi xe còn chạy hoặc chưa báo khóa, kể cả khi đã gửi lệnh khóa.
+
+THỬ TAY TRÊN MÔ PHỎNG
+----------------------
+- Mở hai xe trong một Gazebo. A và B lái hai xe khác nhau, C xem xe A và thử xin lái khi A còn giữ quyền.
+- Ngắt mạng A. Kiểm tra xe B hoạt động độc lập. Ghi thứ tự xe A dừng, xác nhận khóa, C nhận quyền và A kết nối lại.
+
+CĂN CỨ KẾT LUẬN
+---------------
+Không lẫn lệnh giữa hai xe. C chỉ nhận được quyền sau khi xe A đã khóa và đứng yên. Lệnh cũ của A không làm xe chạy lại.
+
+KẾT QUẢ THỬ NGHIỆM
+------------------
+Ngày, thời lượng, commit và cấu hình:
+Kết quả pytest và minh chứng thử tay:
+Số đo, giới hạn và vấn đề còn mở:
+Kết luận và đề xuất cho US-07:
