@@ -31,7 +31,7 @@ T0  Spike có giới hạn thời gian, ghi kết quả vào docs/agile/spikes/s
       - Cách nào giữ được quy tắc an toàn: lệnh cũ mất hiệu lực, quá 0,4 s không có tin từ người lái thì khóa?
       - Xe lệch khỏi đường vẽ bao nhiêu mét khi chạy thẳng và khi vào góc?
       - Bản đồ nền trên trang lấy từ đâu, khớp với vị trí GPS của xe thế nào?
-    Trạng thái  : TODO
+    Trạng thái  : DONE
 Các task còn lại chia sau spike.
 
 4. CĂN CỨ

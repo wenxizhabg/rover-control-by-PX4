@@ -1,0 +1,55 @@
+SPIKE 6 – LỘ TRÌNH TỰ CHẠY (US-12/T0, Sprint 07)
+=================================================
+Giới hạn: 2 giờ. Phạm vi thử: xe Ackermann trong PX4 SITL, Gazebo, bản đồ rover.
+Câu hỏi: có thể bám đường bằng lệnh lái hiện tại mà vẫn giữ được quyền lái và dừng khẩn không?
+
+1. PHƯƠNG ÁN ĐỀ XUẤT
+--------------------
+Để VehicleModel tính ga và góc lái từ vị trí GPS và hướng xe, gửi MANUAL_CONTROL ở chế độ Manual.
+Đã thử đường điều khiển này với WebVehicleLink. PX4 rover_ackermann có AUTO_MISSION nhưng chuyển sang
+chế độ đó cần thêm bước hủy nhiệm vụ, xác nhận chuyển lại Manual và xử lý khi chuyển chế độ thất bại.
+Chưa đo AUTO_MISSION. Chọn cách đầu để dùng lại luồng dừng và khóa xe đã kiểm tra ở Sprint 06.
+
+2. ĐO ĐỘ LỆCH
+--------------
+- Chạy HEADLESS=1 MAP=rover sim/sim.sh, hai xe. Dùng xe đầu (UDP 14540), xe thứ hai đứng yên.
+- Mỗi lần lấy điểm đầu và hướng hiện tại làm mốc. Đi thẳng 8 m rồi rẽ phải 90 độ, đi tiếp 6 m.
+- Mẫu thử tạm gọi tick khoảng 30 Hz. Ga 35%, lái bằng hai lần sai số hướng tới điểm đích (rad,
+  quy về [-π, π]), giới hạn [-1, 1]. Đổi đích khi còn cách góc dưới 1,3 m. Yêu cầu khóa khi cách
+  đích cuối dưới 0,5 m. Dùng GpsPosition và ATTITUDE của PX4 để điều khiển.
+- Đo độc lập bằng vị trí rover_ackermann_0 từ /world/rover/dynamic_pose/info. Lấy độ lệch lớn nhất
+  trên 6 m đầu và khoảng cách lớn nhất đến đoạn gần hơn trong vùng bán kính 2 m quanh góc.
+  Sai số đích là khoảng cách tới điểm cuối khi xe đã khóa và tốc độ hiển thị bằng 0.
+
+Lần | Thẳng (m) | Góc (m) | Đích (m)
+----+-----------+---------+---------
+1   | 0,015     | 0,558   | 0,382
+2   | 0,015     | 0,629   | 0,352
+3   | 0,061     | 0,549   | 0,448
+
+Xe cắt góc do chuyển đích sớm và bán kính quay hữu hạn. Ba lần trên mặt phẳng, cùng tốc độ và góc
+rẽ phải chỉ là căn cứ để bàn AC2. Cần thử thêm góc hẹp, rẽ trái, khoảng cách điểm và tốc độ khác.
+
+3. QUYỀN LÁI VÀ DỪNG
+----------------------
+- Chỉ người giữ quyền lái được sửa, chạy và hủy lộ trình. Kiểm cả người gửi và epoch khi bắt đầu.
+- Mẫu đo cấp lệnh trực tiếp qua command() để thay người thử. Hàm này cập nhật _last_seen nên khi
+  tích hợp, tuyệt đối không gọi nó từ vòng tự chạy. Chỉ tin hợp lệ của người lái được gia hạn quyền.
+  Tính lệnh trong tick sau khi kiểm tra kết nối, khóa, epoch, thời hạn 0,4 s và độ mới của GPS, hướng.
+- Chạm cần (kể cả ở 0), phím lái hoặc PHANH phải báo thao tác riêng vì web vẫn gửi giá trị 0 định kỳ.
+  Hủy đường đang chạy, đưa ga về 0, đổi epoch, rồi nhận lệnh tay mới. Khi mất người lái, mất dữ liệu
+  định vị hoặc dừng khẩn, hủy lộ trình và khóa xe. Mở lại phải có yêu cầu chạy mới.
+- Các test hiện tại của VehicleModel kiểm lệnh cũ, mất người lái và dừng khẩn khi lái tay.
+  Phải kiểm lại các ca này trong chế độ tự chạy khi triển khai, kể cả đo thời gian giành lái.
+
+4. BẢN ĐỒ VÀ GPS
+----------------
+Dùng Canvas như trang Lịch sử. Với rover, vẽ lưới mét. Với city, lấy đường từ pose và kích thước
+hộp road_x_*, road_y_* trong sim/worlds/city.sdf, vẽ từ trên xuống, Bắc ở trên. Ví dụ road_x_1
+có tâm (37,5; -45) và kích thước 157,6 × 8,4 m. Giữ nguồn và giấy phép city theo README.
+
+WebVehicleLink lấy lần bắt GPS đầu tiên của từng xe làm gốc, trả (Bắc, Đông) theo mét.
+Tại lần bắt đó cần ghi cả vị trí Gazebo (X0, Y0) của đúng xe, kể cả khi máy chủ khởi động lại
+giữa đường. Trong world hiện tại, X = X0 + Đông, Y = Y0 + Bắc. Với k pixel/m và (u0, v0) là
+pixel của gốc world, u = u0 + kX, v = v0 - kY. Đổi ngược khi chấm điểm. Kiểm tra bằng các
+mốc trên bản đồ trước khi chạy. Chưa thử lớp nền city, chưa có giao diện vẽ đường trong app.
