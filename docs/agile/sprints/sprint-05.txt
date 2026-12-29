@@ -40,8 +40,26 @@ NỘI DUNG CẦN XÁC NHẬN
 
 SPRINT REVIEW
 -------------
-Trong buổi Review, nhóm trình diễn các phần đã thử. Ghi phản hồi thực tế, quyết định chọn giải pháp và nội dung cần làm rõ trước khi ước lượng.
+Kết quả khảo sát: Hoàn thành 5/5 Spike. Cả 88 test tự động đều đạt.
+
+Phản hồi của khách hàng sau khi trải nghiệm nguyên mẫu:
+- Khách hàng đánh giá nguyên mẫu hoạt động ổn.
+- Các yêu cầu chi tiết sẽ được làm rõ khi lập kế hoạch phát triển tiếp theo.
+
+Kết luận: Sprint 05 đạt mục tiêu khảo sát kỹ thuật. US-07, US-08 và US-09 giữ trạng thái MOI,
+chưa ước lượng và chưa nghiệm thu.
 
 SPRINT RETROSPECTIVE
 --------------------
-Trong buổi Retrospective, nhóm ghi lại điều làm tốt, điều cần cải thiện, hành động và người phụ trách cho sprint sau.
+Điều làm tốt:
+- Cả ba thành viên đều phụ trách khảo sát và có nguyên mẫu để khách hàng trực tiếp trải nghiệm.
+- Nhóm kiểm chứng các giải pháp kỹ thuật trước khi ước lượng story.
+
+Điều cần cải thiện:
+- Khi chạy lại, tài khoản rover thiếu quyền truy cập cơ sở dữ liệu rover_spike3 nên không ghi được lịch sử.
+- Nhóm mới đo FPS của camera trên máy chạy Gazebo, chưa đo trên nhiều thiết bị qua Wi-Fi.
+
+Hành động cho sprint sau:
+1. Cả nhóm làm rõ yêu cầu với khách hàng và thống nhất giao diện trước khi triển khai.
+2. Người phụ trách US-09 chuẩn hóa hướng dẫn tạo cơ sở dữ liệu, cấp quyền và kiểm tra việc ghi lịch sử khi triển khai story.
+3. Cả nhóm chia việc cân đối cho ba thành viên. Người phụ trách từng task viết test trước cho phần tự động kiểm tra được.
