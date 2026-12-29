@@ -18,6 +18,7 @@ sys .path .insert (0, str (HERE .parent .parent))  # để import được packa
 
 from aiohttp import web
 
+from camera import Camera, camera_for
 from controller import FleetController, VehicleController
 from history import HistoryWriter, VehicleHistory, settings
 from model import VehicleModel, GpsSpeed
@@ -49,6 +50,7 @@ class GazeboFleet:
     def __init__ (self):
         self .build = pathlib .Path (os .environ ["PX4_DIR"]) / "build/px4_sitl_default"
         self .processes = {}
+        self .cameras = {}
         self .writer = HistoryWriter (settings ())
 
     async def spawn (self, slot):
@@ -60,6 +62,13 @@ class GazeboFleet:
         env = dict (os .environ, PX4_SIM_MODEL = "gz_rover_ackermann", PX4_SYS_AUTOSTART = "51000",
                     PX4_GZ_STANDALONE = "1", PX4_GZ_NO_FOLLOW = "1", PX4_GZ_MODEL_POSE = f"{x},{y},0.2")
         try:
+            if slot < int (os .getenv ("CAMERAS", "2")):
+                camera = Camera (slot)
+                name = f"rover_ackermann_{slot}"
+                if await camera .spawn (name, x, y):
+                    env ["PX4_GZ_MODEL_NAME"] = name
+                    self .cameras [slot] = camera
+                    camera .task = asyncio .create_task (camera .read ())
             with tempfile .NamedTemporaryFile (prefix = f"rover-{slot}-", suffix = ".log", delete = False) as log:
                 print (f"Xe {slot + 1}: {log .name}", flush = True)
                 proc = await asyncio .create_subprocess_exec (
@@ -78,13 +87,16 @@ class GazeboFleet:
             raise TimeoutError ("Thiếu HEARTBEAT từ PX4")
         except Exception:
             link .close ()
-            if slot in self .processes:
+            if slot in self .processes or slot in self .cameras:
                 await self .remove (slot)
             raise
 
     async def remove (self, slot):
-        proc = self .processes [slot]
-        if proc .returncode is None:
+        camera = self .cameras .pop (slot, None)
+        if camera:
+            await camera .close ()
+        proc = self .processes .get (slot)
+        if proc and proc .returncode is None:
             os .killpg (proc .pid, signal .SIGTERM)
             try:
                 await asyncio .wait_for (proc .wait (), 3)
@@ -98,7 +110,7 @@ class GazeboFleet:
         output, _ = await result .communicate ()
         if result .returncode or b"data: true" not in output:
             raise RuntimeError ("Gazebo chưa xác nhận xóa xe")
-        del self .processes [slot]
+        self .processes .pop (slot, None)
         print (f"Đã hủy xe {slot + 1}", flush = True)
 
 
@@ -155,6 +167,23 @@ def make_app (model = None, *, backend = None) -> web .Application:
             if isinstance (backend, GazeboFleet):
                 await asyncio .to_thread (backend .writer .close)
 
+    async def camera_feed (request):
+        vehicle = request .query .get ("vehicle", "")
+        if not vehicle .isdecimal ():
+            raise web .HTTPBadRequest ()
+        camera = camera_for (controller .slots, backend .cameras, int (vehicle))
+        if not camera:
+            raise web .HTTPNotFound ()
+        ws = web .WebSocketResponse (receive_timeout = 5)
+        await ws .prepare (request)
+        try:
+            await camera .stream (ws)
+        except (TypeError, ConnectionError, asyncio .TimeoutError):
+            pass
+        return ws
+
+    if isinstance (backend, GazeboFleet):
+        app .router .add_get ("/camera", camera_feed)
     app .router .add_get ("/", index)
     app .router .add_get ("/ws", controller .serve)
     app .cleanup_ctx .append (lifespan)

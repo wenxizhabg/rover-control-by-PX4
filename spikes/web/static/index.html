@@ -57,7 +57,8 @@ body.choosing{display:block;overflow:auto}
 <button id="take" disabled>Lái</button><button id="arm" disabled>Mở khóa</button></header>
 <main>
 <section><b id="gasLabel">GA 0%</b><div class="pad" id="gas"><div class="track"><i></i></div></div></section>
-<section><small id="status">Chờ máy chủ</small><strong id="speed">—</strong><small>m/s · GPS</small>
+<section><canvas id="camera" width="640" height="480" hidden style="max-width:31vw;max-height:32vh;object-fit:contain"></canvas>
+<small id="fps"></small><small id="status">Chờ máy chủ</small><strong id="speed">—</strong><small>m/s · GPS</small>
 <button id="brake" disabled>PHANH</button><button id="estop" disabled>DỪNG KHẨN</button></section>
 <section><b id="steerLabel">LÁI 0%</b><div class="pad" id="steer"><div class="track"><i></i></div></div></section>
 </main>
@@ -110,7 +111,47 @@ function stop(type, by) {
   }
 }
 let rosterKey = '';
+let feed;
+function showCamera(id) {
+  feed?.close();
+  feed = null;
+  const canvas = $('camera');
+  canvas.hidden = true;
+  $('fps').textContent = '';
+  if (!id) return;
+  const socket = feed = new WebSocket('ws://' + location.host + '/camera?vehicle=' + id);
+  let start = performance.now(), frames = 0;
+  const stale = () => {
+    if (socket !== feed) return;
+    canvas.hidden = true;
+    $('fps').textContent = 'Không có hình';
+  };
+  let timer = setTimeout(stale, 1500);
+  socket.onmessage = async event => {
+    const image = await createImageBitmap(event.data);
+    if (socket === feed && socket.readyState === WebSocket.OPEN) {
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      clearTimeout(timer);
+      timer = setTimeout(stale, 1500);
+      canvas.hidden = false;
+      frames++;
+      const now = performance.now();
+      if (now - start >= 1000) {
+        $('fps').textContent = (frames * 1000 / (now - start)).toFixed(1) + ' FPS';
+        frames = 0;
+        start = now;
+      }
+      socket.send('ok');
+    }
+    image.close();
+  };
+  socket.onclose = () => {
+    clearTimeout(timer);
+    stale();
+  };
+}
 function lobby(msg) {
+  if (feed) showCamera();
   reset();
   state = null;
   document.body.classList.add('choosing');
@@ -149,6 +190,7 @@ function render(s) {
     reset();
     pending = false;
   }
+  if (s.id !== state?.id) showCamera(s.id);
   state = s;
   const driver = s.role === 'driver';
   const active = driver && s.can_drive && !pending && !document.hidden;
@@ -192,6 +234,7 @@ function connect() {
     }
   };
   ws.onclose = () => {
+    showCamera();
     reset();
     state = null;
     rosterKey = '';
