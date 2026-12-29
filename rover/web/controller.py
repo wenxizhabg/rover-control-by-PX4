@@ -1,0 +1,132 @@
+"""Controller chuyển thao tác WebSocket đến Model của xe đang chọn."""
+
+import asyncio
+import json
+import time
+
+from aiohttp import WSMsgType, web
+
+from rover .core .vehicle_model import VehicleModel
+
+
+class Client:
+    """Dùng chính kết nối để phân biệt hai người trùng tên."""
+
+    def __init__ (self, ws: web .WebSocketResponse):
+        self .ws = ws
+        self .model: VehicleModel | None = None
+
+
+class VehicleController:
+    def __init__ (self, model: VehicleModel):
+        self .model = model
+        self .clients: set [Client] = set ()
+        self .vehicle_id = 0
+        self .closing = False
+
+    async def serve (self, request: web .Request) -> web .WebSocketResponse:
+        if self .closing:
+            raise web .HTTPServiceUnavailable ()
+        origin = request .headers .get ("Origin")
+        if origin and origin != f"{request .scheme}://{request .host}":
+            raise web .HTTPForbidden ()
+        ws = web .WebSocketResponse (heartbeat = 2, max_msg_size = 4096, timeout = 0.5)
+        await ws .prepare (request)
+        if self .closing:
+            await ws .close ()
+            return ws
+        client = Client (ws)
+        self .clients .add (client)
+        view = asyncio .create_task (self .view_loop (client))
+        try:
+            async for msg in ws:
+                if self .closing:
+                    break
+                if msg .type != WSMsgType .TEXT:
+                    continue
+                try:
+                    data = json .loads (msg .data)
+                except (ValueError, RecursionError):
+                    continue
+                if isinstance (data, dict) and isinstance (data .get ("type"), str):
+                    await self .dispatch (client, data)
+        finally:
+            self .release (client, "Mất kết nối")
+            self .clients .discard (client)
+            view .cancel ()
+            await asyncio .gather (view, return_exceptions = True)
+        return ws
+
+    def release (self, client: Client, reason: str) -> None:
+        if client .model is not None:
+            model = client .model
+            model .leave (client, reason, time .monotonic ())
+            client .model = None
+            if model .leaving:
+                for other in self .clients:
+                    if other .model is model:
+                        other .model = None
+
+    async def dispatch (self, client: Client, data: dict) -> None:
+        kind = data ["type"]
+        now = time .monotonic ()
+        model = client .model
+        if kind == "exit":
+            self .release (client, "Rời xe")
+        elif model is None and kind in ("create", "join"):
+            name = data .get ("name")
+            if not isinstance (name, str) or not name .strip ():
+                await client .ws .send_json (dict (type = "error", text = "Nhập tên của bạn."))
+                return
+            # Chế độ một xe dùng liên kết PX4 đã mở sẵn.
+            if kind == "create" and self .model .take (client, name .strip () [:32], now):
+                self .vehicle_id += 1
+                client .model = self .model
+            elif (kind == "join" and type (data .get ("vehicle")) is int
+                  and data ["vehicle"] == self .vehicle_id and self .model .driver is not None
+                  and not self .model .leaving):
+                client .model = self .model
+            else:
+                await client .ws .send_json (dict (type = "error", text = "Xe không sẵn sàng."))
+        elif model is not None:
+            if kind in ("arm", "disarm"):
+                model .request_arm (client, kind == "arm", now)
+            elif kind == "drive":
+                model .command (client, data .get ("epoch"), data .get ("throttle"), data .get ("steer"), now)
+            elif kind == "keys":
+                model .drive_keys (client, data .get ("epoch"), data .get ("throttle"),
+                                   data .get ("steer"), data .get ("brake"), now)
+            elif kind == "zero":
+                model .zero (client, now, by_button = data .get ("by") != "blur")
+            elif kind == "away":
+                model .away (client, "Trang bị ẩn", now)
+            elif kind == "estop":
+                model .emergency_stop (client, now)
+        if kind in ("ping", "drive", "keys"):
+            await client .ws .send_json (dict (type = "echo", t = data .get ("t")))
+
+    def message (self, client: Client) -> dict:
+        model = client .model
+        if model is None:
+            vehicles = []
+            if self .model .driver is not None and not self .model .leaving:
+                vehicles .append (dict (id = self .vehicle_id, name = self .model .name,
+                                       driver = self .model .driver_name))
+            return dict (type = "lobby", vehicles = vehicles, pending = False)
+        role = "driver" if model .driver is client else "viewer"
+        return dict (type = "state", id = self .vehicle_id, role = role, **model .snapshot ())
+
+    async def view_loop (self, client: Client) -> None:
+        """Mỗi trang tự nhận trạng thái mới nhất để trang chậm không giữ các trang khác."""
+        try:
+            while not self .closing:
+                await client .ws .send_json (self .message (client))
+                await asyncio .sleep (1 / 15)
+        except ConnectionError:
+            await client .ws .close ()
+
+    async def shutdown (self) -> None:
+        self .closing = True
+        for client in self .clients:
+            self .release (client, "Máy chủ dừng")
+        await asyncio .gather (*(c .ws .close () for c in self .clients), return_exceptions = True)

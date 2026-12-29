@@ -1,0 +1,152 @@
+"""US-07a/T3 – kiểm tra WebSocket với Model thật và xe giả."""
+
+import asyncio
+
+import pytest
+from aiohttp import WSServerHandshakeError
+from aiohttp .test_utils import TestClient, TestServer
+
+from fakes import FakeVehicleLink
+from rover .core .model import Heartbeat, VehicleInfo
+from rover .core .vehicle import PROFILES
+from rover .core .vehicle_model import VehicleModel
+from rover .web .controller import VehicleController
+from rover .web .server import make_app
+
+
+INFO = VehicleInfo (1, 1, "PX4", "GROUND_ROVER")
+
+
+async def receive (ws, kind, **fields):
+    async def match ():
+        while True:
+            data = await ws .receive_json ()
+            if data ["type"] == kind and all (data .get (k) == v for k, v in fields .items ()):
+                return data
+
+    return await asyncio .wait_for (match (), 2)
+
+
+def test_drive_and_disconnect ():
+    """AC1, AC4–8 – chỉ người lái được điều khiển, mất WebSocket phải khóa xe."""
+    async def run ():
+        link = FakeVehicleLink ()
+        link .push (Heartbeat (INFO, False))
+        model = VehicleModel ("Xe 1", link, PROFILES ["ackermann"])
+        async with TestClient (TestServer (make_app (model))) as client:
+            ws = await client .ws_connect ("/ws")
+            await receive (ws, "lobby")
+            await ws .send_json (dict (type = "create", name = "An"))
+            state = await receive (ws, "state", role = "driver", link = "CONNECTED")
+            assert state ["driver"] == "An" and not state ["can_drive"]
+            await ws .send_json (dict (type = "arm"))
+            await ws .send_json (dict (type = "ping", t = 7))
+            await receive (ws, "echo", t = 7)
+            assert link .sent_arm == [True]
+            link .push (Heartbeat (INFO, True))
+            state = await receive (ws, "state", can_drive = True)
+            epoch = state ["epoch"]
+            await ws .send_json (dict (type = "drive", throttle = 0.6, steer = -0.2, epoch = epoch, t = 8))
+            await receive (ws, "echo", t = 8)
+            await receive (ws, "state", throttle = 0.6, steer = -0.2)
+            viewer = await client .ws_connect ("/ws")
+            await viewer .send_json (dict (type = "join", name = "An", vehicle = state ["id"]))
+            await receive (viewer, "state", role = "viewer")
+            await viewer .send_json (dict (type = "estop"))
+            await viewer .send_json (dict (type = "ping", t = 9))
+            await receive (viewer, "echo", t = 9)
+            assert link .sent_arm == [True]
+            await ws .send_json (dict (type = "zero", by = "blur"))
+            state = await receive (ws, "state", throttle = 0, steer = 0, can_drive = True)
+            assert state ["epoch"] != epoch
+            await ws .send_json (dict (type = "keys", epoch = state ["epoch"], throttle = 1,
+                                      steer = 1, brake = False, t = 10))
+            await receive (ws, "echo", t = 10)
+            await asyncio .sleep (0.09)
+            assert link .sent_drive [-1] [0] > 0
+            await ws .close ()
+            await receive (viewer, "lobby")
+            assert link .sent_arm [-1] is False and link .sent_drive [-1] == (0, 0)
+        assert link .closed
+
+    asyncio .run (run ())
+
+
+def test_bad_input_and_exit ():
+    """AC1, AC5–8 – từ chối nguồn khác, dữ liệu sai không làm hỏng kết nối."""
+    async def run ():
+        link = FakeVehicleLink ()
+        link .push (Heartbeat (INFO, False))
+        model = VehicleModel ("Xe 1", link, PROFILES ["ackermann"])
+        async with TestClient (TestServer (make_app (model))) as client:
+            with pytest .raises (WSServerHandshakeError) as exc:
+                await client .ws_connect ("/ws", origin = "https://example.org")
+            assert exc .value .status == 403
+            ws = await client .ws_connect ("/ws")
+            for text in ("{", "[]", '{"type": []}'):
+                await ws .send_str (text)
+            await ws .send_json (dict (type = "create", name = " "))
+            await receive (ws, "error")
+            await ws .send_json (dict (type = "create", name = "Bình"))
+            await receive (ws, "state", link = "CONNECTED")
+            await ws .send_json (dict (type = "exit"))
+            await receive (ws, "lobby")
+            assert model .leaving and link .sent_arm == [False]
+
+    asyncio .run (run ())
+
+
+def test_slow_view (monkeypatch):
+    """AC7–8 – một View bị nghẽn không chặn vòng lái hoặc View khác."""
+    async def run ():
+        link = FakeVehicleLink ()
+        link .push (Heartbeat (INFO, False))
+        model = VehicleModel ("Xe 1", link, PROFILES ["ackermann"])
+        blocked = asyncio .Event ()
+        original = VehicleController .view_loop
+
+        async def slow_first (controller, client):
+            if not blocked .is_set ():
+                blocked .set ()
+                await asyncio .Event () .wait ()
+            await original (controller, client)
+
+        monkeypatch .setattr (VehicleController, "view_loop", slow_first)
+        async with TestClient (TestServer (make_app (model))) as client:
+            slow = await client .ws_connect ("/ws")
+            await asyncio .wait_for (blocked .wait (), 1)
+            ws = await client .ws_connect ("/ws")
+            await receive (ws, "lobby")
+            before = len (link .sent_drive)
+            await asyncio .sleep (0.18)
+            assert len (link .sent_drive) - before >= 3
+            await slow .close ()
+
+    asyncio .run (run ())
+
+
+def test_failed_control_loop ():
+    """AC7 – khi vòng lái dừng, đóng kết nối và ngừng nhận người lái mới."""
+    async def run ():
+        class BrokenLink (FakeVehicleLink):
+            failed = False
+
+            def poll (self):
+                if self .failed:
+                    raise OSError ("Mất kênh xe")
+                return super () .poll ()
+
+        link = BrokenLink ()
+        model = VehicleModel ("Xe 1", link, PROFILES ["ackermann"])
+        async with TestClient (TestServer (make_app (model))) as client:
+            ws = await client .ws_connect ("/ws")
+            await receive (ws, "lobby")
+            link .failed = True
+            await asyncio .sleep (0.15)
+            with pytest .raises (WSServerHandshakeError) as exc:
+                await client .ws_connect ("/ws")
+            assert exc .value .status == 503
+            await asyncio .wait_for (ws .receive (), 1)
+            assert ws .closed
+
+    asyncio .run (run ())
