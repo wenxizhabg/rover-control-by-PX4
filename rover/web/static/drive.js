@@ -1,0 +1,199 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const held = new Set();
+let ws, state, pending = false, keyMode = false, rtt;
+
+function send(message) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+}
+
+function active() {
+  return state?.role === 'driver' && state.can_drive && !pending && !document.hidden;
+}
+
+function lever(id, vertical) {
+  const pad = $(id), track = pad.querySelector('.track'), knob = track.firstElementChild;
+  let pointer = null, value = 0;
+  function set(v) {
+    value = v;
+    knob.style[vertical ? 'top' : 'left'] = (vertical ? 80 - 80*v : 50 + 50*v) + '%';
+  }
+  function move(e) {
+    if (pointer !== e.pointerId) return;
+    const box = track.getBoundingClientRect();
+    const pos = vertical ? (e.clientY - box.top)/box.height : (e.clientX - box.left)/box.width;
+    const x = Math.max(0, Math.min(pos, 1));
+    // Vạch trung tính nằm cách đáy 20% hành trình của tâm núm.
+    set(vertical ? (Math.abs(x - .8) < .01 ? 0 : 1 - x/.8) : 2*x - 1);
+  }
+  pad.onpointerdown = e => {
+    if (pointer !== null || !active() || held.size || e.button !== 0) return;
+    if (keyMode) reset();
+    pointer = e.pointerId;
+    pad.setPointerCapture(pointer);
+    move(e);
+    transmit();
+  };
+  pad.onpointermove = move;
+  pad.onpointerup = e => {
+    if (pointer !== e.pointerId) return;
+    pointer = null;
+    if (!vertical) set(0);
+    transmit();
+  };
+  pad.onpointercancel = pad.onlostpointercapture = e => {
+    if (pointer === e.pointerId) stop('zero');
+  };
+  return {read: () => value, set, reset() { pointer = null; set(0); }};
+}
+
+const gas = lever('gas', true), steer = lever('steer', false);
+
+function reset() {
+  held.clear();
+  keyMode = false;
+  gas.reset();
+  steer.reset();
+}
+
+function stop(type, by) {
+  reset();
+  if (state?.role !== 'driver') return;
+  pending = true;
+  send({type, by});
+}
+
+function transmit() {
+  if (!state || document.hidden || ws.bufferedAmount) return;
+  const t = performance.now();
+  if (state.role !== 'driver') return send({type:'ping', t});
+  const timing = {epoch:state.epoch, t, rtt};
+  if (keyMode) {
+    send({type:'keys', throttle:held.has('KeyW') - held.has('KeyS'),
+          steer:held.has('KeyD') - held.has('KeyA'), brake:held.has('Space'), ...timing});
+  } else {
+    send({type:'drive', throttle:gas.read(), steer:steer.read(), ...timing});
+  }
+}
+
+function keyboard(e) {
+  if (state?.role !== 'driver' || !['KeyW','KeyS','KeyA','KeyD','Space','KeyX'].includes(e.code)) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'KeyX') {
+    if (e.type === 'keydown') stop('estop');
+    return;
+  }
+  if (!active()) return;
+  if (e.type === 'keydown') {
+    if (!keyMode) reset();
+    keyMode = true;
+    held.add(e.code);
+  } else if (!held.delete(e.code)) return;
+  transmit();
+}
+window.addEventListener('keydown', keyboard);
+window.addEventListener('keyup', keyboard);
+window.addEventListener('blur', () => stop('zero', 'blur'));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stop('away');
+});
+window.addEventListener('pagehide', () => {
+  stop('away');
+  ws.close();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) connect(); });
+
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) {
+    $('error').textContent = 'Nhập tên của bạn.';
+    return;
+  }
+  $('create').disabled = true;
+  send({type:'create', name});
+};
+$('arm').onclick = () => state.armed ? stop('disarm') : send({type:'arm'});
+$('exit').onclick = () => { reset(); pending = true; send({type:'exit'}); };
+// Phanh ngay khi chạm, vẫn cho phép kích hoạt nút bằng bàn phím.
+for (const [id, type] of [['brake','zero'], ['estop','estop']]) {
+  $(id).onpointerdown = e => { if (e.button === 0) stop(type); };
+  $(id).onclick = e => { if (e.detail === 0) stop(type); };
+}
+
+function lobby() {
+  reset();
+  state = null;
+  pending = false;
+  $('drive').hidden = $('journal').hidden = true;
+  $('lobby').hidden = false;
+}
+
+function render(s) {
+  if (s.id !== state?.id || s.epoch !== state?.epoch || s.role !== state?.role) {
+    reset();
+    pending = false;
+  }
+  state = s;
+  $('lobby').hidden = true;
+  $('drive').hidden = $('journal').hidden = false;
+  const driver = s.role === 'driver';
+  if (!active()) reset();
+  if (keyMode) {
+    gas.set(s.throttle);
+    steer.set(s.steer);
+  }
+  for (const id of ['gas','steer','brake','estop','arm']) $(id).hidden = !driver;
+  for (const id of ['gas','steer']) $(id).classList.toggle('off', !active());
+  $('vehicle').textContent = s.vehicle;
+  $('link').textContent = {WAITING:'Chờ PX4', CONNECTED:'Đã kết nối', LOST:'Mất kết nối'}[s.link];
+  $('link').classList.toggle('connected', s.link === 'CONNECTED');
+  $('role').textContent = driver ? 'Người lái' : 'Chỉ xem · ' + s.driver;
+  $('status').textContent = s.emergency ? 'Dừng khẩn' : s.stopping ? 'Đang khóa' :
+    s.armed == null ? 'Chờ xác nhận' : s.armed ? 'Đã mở khóa' : 'Đã khóa';
+  $('arm').textContent = s.armed ? 'Khóa' : 'Mở khóa';
+  $('arm').disabled = !driver || s.link !== 'CONNECTED' || s.stopping || pending;
+  $('brake').disabled = !active();
+  $('estop').disabled = !driver;
+  const log = s.log.join('\n');
+  if ($('log').textContent !== log) {
+    $('log').textContent = log;
+    $('journal').scrollTop = $('journal').scrollHeight;
+  }
+}
+
+function connect() {
+  const socket = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  socket.onopen = () => { $('error').textContent = ''; };
+  socket.onmessage = e => {
+    if (socket !== ws) return;
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'state') render(msg);
+    if (msg.type === 'lobby') {
+      if (state) lobby();
+      $('create').disabled = msg.pending;
+    }
+    if (msg.type === 'error') {
+      $('error').textContent = msg.text;
+      $('create').disabled = false;
+    }
+    if (msg.type === 'echo') {
+      rtt = Math.round(performance.now() - msg.t);
+      $('rtt').textContent = 'RTT ' + rtt + ' ms';
+    }
+  };
+  socket.onclose = () => {
+    if (socket !== ws) return;
+    lobby();
+    $('create').disabled = true;
+    $('error').textContent = 'Mất kết nối. Đang nối lại…';
+    rtt = undefined;
+    $('rtt').textContent = 'RTT —';
+    setTimeout(() => { if (socket === ws) connect(); }, 1000);
+  };
+}
+
+connect();
+setInterval(transmit, 50);

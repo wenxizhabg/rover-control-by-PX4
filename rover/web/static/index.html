@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Điều khiển rover PX4</title>
+  <link rel="stylesheet" href="/static/drive.css">
+</head>
+<body>
+  <main id="lobby">
+    <form id="entry">
+      <h1>Điều khiển rover PX4</h1>
+      <label for="name">Tên của bạn</label>
+      <input id="name" maxlength="32" autocomplete="name" required>
+      <button id="create" disabled>Tạo xe mới</button>
+      <p id="error" role="status">Đang kết nối…</p>
+    </form>
+  </main>
+  <main id="drive" hidden>
+    <header>
+      <div class="info">
+        <strong id="vehicle"></strong>
+        <span id="link"></span>
+        <span id="rtt">RTT —</span>
+        <span id="role"></span>
+        <span id="status"></span>
+      </div>
+      <button id="arm" disabled>Mở khóa</button>
+      <button id="exit">Rời xe</button>
+      <button id="estop" disabled>DỪNG KHẨN</button>
+    </header>
+    <div id="gas" class="lever">
+      <b>GA</b>
+      <div class="track"><i></i></div>
+    </div>
+    <button id="brake" disabled>PHANH</button>
+    <div id="steer" class="lever">
+      <b>LÁI</b>
+      <div class="track"><i></i></div>
+    </div>
+  </main>
+  <footer id="journal" hidden>
+    <strong>NHẬT KÝ</strong>
+    <div id="log" role="log"></div>
+  </footer>
+  <script src="/static/drive.js"></script>
+</body>
+</html>

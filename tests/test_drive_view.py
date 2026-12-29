@@ -1,0 +1,133 @@
+"""US-07a/T4 – thử View trong Chrome với WebSocket và hai con trỏ mô phỏng."""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+
+STATIC = Path (__file__) .parents [1] / "rover/web/static"
+CHROME = shutil .which ("google-chrome") or shutil .which ("chromium")
+
+MOCK = """
+const sent = [];
+let socket, pulse;
+window.WebSocket = class {
+  static OPEN = 1;
+  readyState = 1;
+  bufferedAmount = 0;
+  constructor(url) { socket = this; this.url = url; }
+  send(text) { sent.push(JSON.parse(text)); }
+  close() { this.readyState = 3; this.onclose(); }
+};
+window.setInterval = (fn, ms) => { if (ms === 50) pulse = fn; };
+// Con trỏ tổng hợp không có mã phần cứng để Chrome giữ.
+Element.prototype.setPointerCapture = () => {};
+"""
+
+CHECKS = """
+try {
+  const el = id => document.getElementById(id);
+  const check = (ok, label) => { if (!ok) throw Error(label); };
+  const incoming = data => socket.onmessage({data: JSON.stringify(data)});
+  const last = () => sent.at(-1);
+  const key = (code, type='keydown', repeat=false) =>
+    window.dispatchEvent(new KeyboardEvent(type, {code, key:'ư', repeat}));
+  const point = (id, type, pointerId, pos) => {
+    const r = el(id).querySelector('.track').getBoundingClientRect();
+    el(id).dispatchEvent(new PointerEvent(type, {pointerId,
+      clientX:r.left + pos*r.width, clientY:r.top + pos*r.height}));
+  };
+  socket.onopen?.();
+  incoming({type:'lobby',vehicles:[],pending:false});
+  el('name').value = 'An';
+  el('create').click();
+  check(last().type === 'create' && last().name === 'An', 'AC1 create');
+  const state = {type:'state', id:1, vehicle:'Xe 1', driver:'An', role:'driver',
+    link:'CONNECTED', armed:false, can_drive:false, epoch:1, log:['<b>Thử</b>']};
+  incoming(state);
+  point('gas','pointerdown',1,0);
+  pulse();
+  check(last().throttle === 0, 'AC5 locked');
+  el('arm').click();
+  check(last().type === 'arm', 'AC5 arm');
+  Object.assign(state,{armed:true,can_drive:true,epoch:2});
+  incoming(state);
+  const frame = el('drive').getBoundingClientRect();
+  check(Math.abs(frame.height/innerHeight - 0.8) < .02 &&
+    document.documentElement.scrollWidth <= innerWidth &&
+    document.documentElement.scrollHeight <= innerHeight, 'AC2 layout');
+  const rect = id => el(id).getBoundingClientRect();
+  check(rect('gas').right < rect('brake').left && rect('brake').right < rect('steer').left &&
+    rect('steer').bottom <= frame.bottom && rect('gas').top >= rect('arm').bottom, 'AC2 controls');
+  point('gas','pointerdown',1,.8);
+  pulse();
+  check(Math.abs(last().throttle) < .01, 'AC3 neutral');
+  point('gas','pointermove',1,0);
+  point('steer','pointerdown',2,1);
+  pulse();
+  check(last().throttle === 1 && last().steer === 1, 'AC3 simultaneous');
+  point('gas','pointerup',1,0);
+  point('steer','pointerup',2,1);
+  pulse();
+  check(last().throttle === 1 && last().steer === 0, 'AC3 release');
+  point('gas','pointerdown',3,1);
+  pulse();
+  check(last().throttle === -.25, 'AC3 reverse');
+  el('brake').click();
+  check(last().type === 'zero','AC6 brake');
+  incoming({...state,epoch:3});
+  point('gas','pointermove',3,0);
+  pulse();
+  check(last().epoch === 3 && last().throttle === 0, 'AC7 epoch');
+  key('KeyW'); key('KeyA'); pulse();
+  check(last().type === 'keys' && last().throttle === 1 && last().steer === -1, 'AC4 code');
+  key('KeyW','keyup'); key('KeyA','keyup'); pulse();
+  check(last().throttle === 0 && last().steer === 0, 'AC4 release');
+  key('Space');
+  check(last().brake === true, 'AC4 Space');
+  incoming({...state,epoch:4});
+  key('KeyW','keydown',true); pulse();
+  check(last().throttle === 0, 'AC4 repeat');
+  key('KeyS'); key('KeyD'); pulse();
+  check(last().throttle === -1 && last().steer === 1, 'AC4 reverse');
+  window.dispatchEvent(new Event('blur'));
+  check(last().type === 'zero' && last().by === 'blur','AC7 blur');
+  incoming({...state,epoch:5});
+  key('KeyX');
+  check(last().type === 'estop', 'AC6 estop');
+  incoming({...state,epoch:6});
+  incoming({type:'echo',t:performance.now()});
+  check(el('rtt').textContent.includes('ms') && el('log').textContent === '<b>Thử</b>'
+    && !el('log').querySelector('b'), 'AC8 log');
+  Object.defineProperty(document,'hidden',{value:true, configurable:true});
+  document.dispatchEvent(new Event('visibilitychange'));
+  check(last().type === 'away', 'AC7 away');
+  Object.defineProperty(document,'hidden',{value:false});
+  incoming({...state,role:'viewer',epoch:7});
+  key('KeyX'); pulse();
+  check(last().type === 'ping' && !rect('estop').width, 'AC5 viewer');
+  socket.close();
+  check(!rect('drive').width && el('create').disabled, 'AC7 disconnect');
+  document.body.dataset.result = 'ok';
+} catch (error) { document.body.dataset.result = String(error); }
+"""
+
+
+@pytest.mark.skipif (not CHROME, reason = "Cần Chrome hoặc Chromium để thử View")
+@pytest.mark.parametrize ("size", ["844,390", "1366,768"])
+def test_drive_view (tmp_path, size):
+    page = (STATIC / "index.html") .read_text ()
+    page = page .replace ('<link rel="stylesheet" href="/static/drive.css">',
+                          '<style>' + (STATIC / "drive.css") .read_text () + '</style>')
+    page = page .replace ('<script src="/static/drive.js"></script>',
+                          '<script>' + MOCK + '</script><script>' + (STATIC / "drive.js") .read_text ()
+                          + '</script><script>' + CHECKS + '</script>')
+    path = tmp_path / "view.html"
+    path .write_text (page)
+    result = subprocess .run ([CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                              "--user-data-dir=" + str (tmp_path / "profile"), "--window-size=" + size,
+                              "--dump-dom", path .as_uri ()], capture_output = True, text = True, timeout = 20)
+    assert result .returncode == 0, result .stderr [-500:]
+    assert 'data-result="ok"' in result .stdout, result .stdout .partition ("<body") [2] [:180]
