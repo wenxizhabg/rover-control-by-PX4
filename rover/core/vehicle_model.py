@@ -1,0 +1,224 @@
+"""Model của một xe web. Mỗi lần ngắt thao tác đều đổi epoch để loại lệnh cũ."""
+
+from collections import deque
+import time
+
+from rover .core .model import ArmAck, GpsSpeed, Heartbeat, LinkState
+from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
+from rover .hal import VehicleLink
+
+
+COMMAND_TIMEOUT_S = 0.4
+MAX_REVERSE = 0.25
+
+
+class VehicleModel:
+    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile):
+        self .name = name
+        self ._link = link
+        self ._profile = profile
+        self ._monitor = LinkMonitor ()
+        self ._arm = ArmControl ()
+        self ._state = LinkState .WAITING
+        self ._keyboard = DriveController (profile, max_reverse = MAX_REVERSE)
+        self ._keys = None
+        self ._keys_at = 0.0
+        self .driver = None
+        self .driver_name = None
+        self .leaving = False
+        self ._arming = False
+        self ._lock_retry = None
+        self ._last_seen = 0.0
+        self ._speed = None
+        self ._gps_at = 0.0
+        self ._left_at = 0.0
+        self .epoch = 0
+        self .emergency = False
+        self .throttle = self .steer = 0.0
+        self ._log = deque (maxlen = 8)
+
+    def _note (self, text: str) -> None:
+        self ._log .append (time .strftime ("%H:%M:%S ") + self .name + ": " + text)
+
+    def _is_driver (self, who) -> bool:
+        return who is not None and who is self .driver and not self .leaving
+
+    def can_drive (self) -> bool:
+        return (self ._is_driver (self .driver) and self ._state == LinkState .CONNECTED
+                and self ._arm .armed is True and self ._lock_retry is None and not self .emergency)
+
+    def take (self, who, name: str, now: float) -> bool:
+        if who is None or self .driver is not None:
+            return False
+        self .driver = who
+        self .driver_name = name
+        self ._last_seen = now
+        self ._reset ()
+        self ._note (f"{name} đã nhận quyền lái")
+        return True
+
+    def leave (self, who, reason: str, now: float) -> None:
+        if self ._is_driver (who):
+            self .leaving = True
+            self ._left_at = now
+            self ._lock (reason, now)
+
+    def _send (self) -> None:
+        if self ._state == LinkState .CONNECTED:
+            self ._link .send_drive (self .throttle, self .steer * self ._profile .max_steer)
+
+    def _reset (self) -> None:
+        self ._keys = None
+        self ._keyboard .stop ()
+        self .throttle = self .steer = 0.0
+        self .epoch += 1
+        self ._send ()
+
+    def zero (self, who, now: float, by_button: bool = True) -> None:
+        if self ._is_driver (who):
+            self ._reset ()
+            self ._note ("Phanh" if by_button else "Mất tiêu điểm")
+
+    def away (self, who, reason: str, now: float) -> None:
+        if self ._is_driver (who):
+            self ._lock (reason, now)
+
+    def emergency_stop (self, who, now: float) -> None:
+        if self ._is_driver (who):
+            self .emergency = True
+            self ._lock (f"{self .driver_name} bấm DỪNG KHẨN", now)
+
+    def _lock (self, reason: str, now: float) -> None:
+        self ._reset ()
+        self ._arming = False
+        self ._lock_retry = now
+        self ._note (reason)
+        self ._retry_lock (now)
+
+    def _retry_lock (self, now: float) -> None:
+        # PX4 có thể báo đã khóa trễ, chỉ HEARTBEAT mới kết thúc việc thử lại.
+        if self ._lock_retry is not None and now >= self ._lock_retry and self ._state == LinkState .CONNECTED:
+            self ._arm .request (False, self ._state)
+            self ._link .send_arm (False)
+            self ._lock_retry = now + 0.25
+
+    def request_arm (self, who, arm: bool, now: float) -> None:
+        if not self ._is_driver (who):
+            return
+        if not arm:
+            self ._lock ("Yêu cầu khóa", now)
+            return
+        if self ._arming or self ._lock_retry is not None or self ._arm .armed is not False:
+            return
+        send, message = self ._arm .request (True, self ._state)
+        self ._note (message)
+        if send:
+            self ._reset ()
+            self ._last_seen = now
+            self ._arming = True
+            self .emergency = False
+            self ._link .send_manual_mode ()
+            self ._link .send_arm (True)
+
+    def _expired (self, now: float) -> bool:
+        if (self .can_drive () or self ._arming) and now - self ._last_seen > COMMAND_TIMEOUT_S:
+            self ._lock ("Quá 0,4 s không có lệnh lái", now)
+            return True
+        return False
+
+    def _accept (self, who, epoch, now: float) -> bool:
+        if not self ._is_driver (who) or type (epoch) is not int or epoch != self .epoch:
+            return False
+        # Kiểm hạn trước khi cập nhật để lệnh trễ giữa hai tick không khôi phục ga.
+        if self ._expired (now):
+            return False
+        self ._last_seen = now
+        return self .can_drive ()
+
+    def _set_drive (self, throttle: float, steer: float) -> None:
+        if not self .throttle and throttle:
+            self ._link .send_manual_mode ()
+        self .throttle = throttle
+        self .steer = steer
+
+    def command (self, who, epoch, throttle, steer, now: float) -> bool:
+        if not all (type (v) in (int, float) and -1 <= v <= 1 for v in (throttle, steer)):
+            return False
+        if not self ._accept (who, epoch, now):
+            return False
+        self ._keys = None
+        self ._set_drive (max (-MAX_REVERSE, throttle), steer)
+        return True
+
+    def drive_keys (self, who, epoch, throttle_dir, steer_dir, brake, now: float) -> bool:
+        if type (brake) is not bool or not all (type (v) is int and -1 <= v <= 1 for v in (throttle_dir, steer_dir)):
+            return False
+        if not self ._accept (who, epoch, now):
+            return False
+        if brake and (self ._keys is None or not self ._keys [2]):
+            self .zero (who, now)
+        if self ._keys is None:
+            self ._keyboard .start (self .throttle, self .steer * self ._profile .max_steer)
+            self ._keys_at = now
+        self ._keys = (throttle_dir, steer_dir, brake)
+        return True
+
+    def _heartbeat (self, event: Heartbeat, now: float) -> None:
+        self ._monitor .on_heartbeat (now)
+        if self ._arm .armed != event .armed:
+            self ._reset ()
+            self ._note ("Xe đã mở khóa" if event .armed else "Xe đã khóa")
+            if event .armed and not self ._arming:
+                # Không nhận lại quyền chạy từ một xác nhận mở khóa đến muộn.
+                self ._lock_retry = now
+        self ._arm .on_heartbeat (event .armed)
+        if event .armed:
+            self ._arming = False
+        else:
+            self ._lock_retry = None
+
+    def tick (self, now: float) -> None:
+        for event in self ._link .poll ():
+            if isinstance (event, Heartbeat):
+                self ._heartbeat (event, now)
+            elif isinstance (event, ArmAck):
+                self ._note (self ._arm .on_ack (event))
+                if not event .accepted:
+                    self ._arming = False
+            elif isinstance (event, GpsSpeed):
+                self ._speed = event .speed
+                self ._gps_at = now
+
+        state = self ._monitor .state (now)
+        if state != self ._state:
+            self ._state = state
+            if state == LinkState .LOST:
+                self ._lock ("Mất kết nối xe", now)
+            elif state == LinkState .CONNECTED:
+                self ._note ("Đã kết nối xe")
+        if now - self ._gps_at > 1 or state != LinkState .CONNECTED:
+            self ._speed = None
+        self ._expired (now)
+        self ._retry_lock (now)
+        if (self .leaving and self ._lock_retry is None and self ._arm .armed is False
+                and self ._gps_at > self ._left_at and self ._speed is not None and 0 <= self ._speed <= 0.1):
+            self .driver = self .driver_name = None
+            self .leaving = False
+            self ._note ("Đã nhả quyền lái")
+        if self ._keys is not None and self .can_drive ():
+            self ._keyboard .update (*self ._keys, now - self ._keys_at)
+            self ._keys_at = now
+            throttle, steer = self ._keyboard .setpoint ()
+            self ._set_drive (throttle, steer / self ._profile .max_steer)
+        self ._send ()
+
+    def snapshot (self) -> dict:
+        return dict (vehicle = self .name, driver = self .driver_name, link = self ._state .name,
+                     armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
+                     emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,
+                     throttle = self .throttle, steer = self .steer, speed = self ._speed,
+                     stopping = self ._lock_retry is not None or self .leaving, log = list (self ._log))
+
+    def close (self) -> None:
+        self ._reset ()
+        self ._link .close ()
