@@ -3,8 +3,8 @@ SPIKE 1 – Điều khiển qua Wi-Fi
 Story      : US-07
 Câu hỏi    : Có thể thay thao tác tại máy bằng hai cần trên trình duyệt mà vẫn dừng xe an toàn khi mất lệnh không?
 Giới hạn   : 2,5 giờ
-Phụ thuộc  : Cần khách hàng duyệt phác thảo hai cần, nhật ký và nút dừng khẩn
-Trạng thái : TODO
+Phụ thuộc  : Đã duyệt phác thảo hai cần, nhật ký và nút dừng khẩn
+Trạng thái : DONE
 Phụ trách  : Trương Nhật Hoàng
 Người kiểm : Cả nhóm
 Nhánh      : s05/spike-1-web-lan
@@ -26,7 +26,38 @@ Ghi rõ hai cần có hoạt động độc lập không, độ trễ đo đư�
 
 KẾT QUẢ THỬ NGHIỆM
 ------------------
-Ngày, thời lượng, commit và cấu hình:
-Kết quả pytest và minh chứng thử tay:
-Số đo, giới hạn và vấn đề còn mở:
+Kiểm thử tự động:
+- pytest tests spikes/web -q: 76 passed in 3.39s. Gồm 67 test cũ và 9 test mới với xe giả, trong đó có thử ngắt WebSocket.
+- Chrome headless ở vùng hiển thị 844×303 và 1366×681, với WebSocket giả và sự kiện con trỏ mô phỏng:
+  kéo hai cần đồng thời, thả ga vẫn giữ mức, thả lái về giữa, lùi tối đa 25%, phanh về 0.
+
+Minh chứng thử tay:
+- Người lái thử trên điện thoại Android bằng Chrome qua Wi-Fi và xác nhận các kết quả sau.
+- Kéo đồng thời hai cần, xe vừa chạy vừa rẽ. Thả cần ga thì ga giữ nguyên, thả cần lái thì lái tự về giữa.
+- Phanh và dừng khẩn hoạt động đúng.
+- Xe tự khóa khi chuyển tab, khóa màn hình hoặc mất Wi-Fi. Kết nối lại, xe không tự chạy.
+
+Kết quả đo độ trễ khứ hồi RTT:
+Lần đo | Số mẫu | Trung vị | P95   | Lớn nhất
+-------+--------+----------+-------+---------
+1      |    771 | 6 ms     | 12 ms |  64 ms
+2      |    240 | 5 ms     | 10 ms |  73 ms
+3      |   4574 | 6 ms     | 12 ms | 200 ms
+4      |   1285 | 6 ms     | 35 ms | 150 ms
+
+Tổng cộng 6870 mẫu. Người lái cảm nhận độ trễ không đáng kể.
+
 Kết luận và đề xuất cho US-07:
+- Điều khiển xe qua trình duyệt web trên mạng Wi-Fi khả thi trong môi trường mô phỏng đã thử.
+- Đề xuất dùng giao diện web với hai cần điều khiển để triển khai US-07.
+
+CÁCH CHẠY THỬ
+-------------
+- Tắt Pygame trước vì hai ứng dụng dùng chung cổng MAVLink 14540. Chỉ thử trên mạng LAN tin cậy với PX4 SITL.
+- Terminal 1: cd ~/PX4-Autopilot && make px4_sitl gz_rover_ackermann
+- Terminal 2 tại thư mục dự án: source venv/bin/activate
+  Nếu môi trường chưa có aiohttp, chạy pip install -r spikes/web/requirements.txt
+  python spikes/web/server.py ackermann
+- Mở địa chỉ máy chủ in ra trên điện thoại cùng Wi-Fi, xoay ngang, chọn Lái rồi Mở khóa. Chờ xác nhận trước khi kéo cần.
+- Sau ít nhất 20 mẫu, đóng trang để xem thống kê RTT trên Terminal 2. Ghi riêng thiết bị, trình duyệt, mạng và số mẫu.
+- Khi người lái rời trang, Model chờ xe xác nhận khóa và có mẫu GPS mới cho thấy xe đứng yên trước khi nhả quyền.

@@ -23,7 +23,7 @@ CẢI TIẾN TỪ RETROSPECTIVE SPRINT 04
 SPRINT BACKLOG
 --------------
 Mã      | Story | Giờ tối đa | Phụ thuộc        | Trạng thái | Phiếu trong docs/agile/spikes/
-SPIKE-1 | US-07 | 2,5        | Duyệt phác thảo  | TODO       | spike-1-web-lan.txt
+SPIKE-1 | US-07 | 2,5        | Duyệt phác thảo  | DONE       | spike-1-web-lan.txt
 SPIKE-2 | US-07 | 2          | SPIKE-1          | TODO       | spike-2-nhieu-xe.txt
 SPIKE-3 | US-09 | 1          | SPIKE-2          | TODO       | spike-3-mysql.txt
 SPIKE-4 | US-08 | 1,5        | Độc lập          | TODO       | spike-4-ban-do.txt
@@ -34,7 +34,6 @@ SPIKE-2 khảo sát khả năng mở rộng. SPIKE-4 chuẩn bị cảnh thử c
 
 NỘI DUNG CẦN XÁC NHẬN
 ---------------------
-- Trước SPIKE-1: duyệt phác thảo hai cần, nhật ký và dừng khẩn.
 - Trước SPIKE-3: chốt mốc bắt đầu, kết thúc phiên và các sự kiện cần lưu (xem US-09).
 - Trước SPIKE-4: chọn cảnh thành phố dùng để đo. Đề xuất dùng city, chỉ thử thêm Liberty nếu cần so sánh.
 - Trước SPIKE-5: chọn thiết bị thử. Sau khi đo mới chốt mức trễ và độ mượt chấp nhận được.

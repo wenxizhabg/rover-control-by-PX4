@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điều khiển rover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c151e;color:#edf5fa;font:clamp(12px,2vw,17px) system-ui;
+ height:100vh;height:100dvh;min-height:300px;display:grid;grid-template-rows:auto 1fr 20%;user-select:none}
+header,main,section{display:flex;align-items:center;justify-content:space-around;gap:6px}
+header,footer{background:#132330;padding:6px 3vw}
+header{flex-wrap:wrap;border-bottom:1px solid #314553}
+button{font:inherit;font-weight:bold;color:#07151d;background:#54dfc2;border:0;border-radius:9px;
+ padding:0 1em;min-height:40px;touch-action:manipulation}
+button:disabled{opacity:.45}
+#estop{background:#c73040;color:white}
+#brake{background:#ffbe5c}
+main{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;min-height:0}
+section{flex-direction:column;height:100%;justify-content:center}
+small,footer,#rtt{color:#b8cbd8;font-variant-numeric:tabular-nums}
+#speed{font-size:clamp(23px,7vh,58px);line-height:1}
+.pad{position:relative;touch-action:none;border:1px solid #3a5266;background:#182c3d;border-radius:22px}
+#gas{width:70px;height:72%}
+#steer{width:90%;max-width:360px;height:66px}
+.track{position:absolute;background:#547085;border-radius:5px}
+#gas .track{inset:24px auto 24px 50%;width:4px}
+#steer .track{inset:50% 24px auto;height:4px}
+.track:before{content:"";position:absolute;background:#fff}
+#gas .track:before{width:36px;height:2px;top:80%;left:-18px}
+#steer .track:before{height:36px;width:2px;left:50%;top:-18px}
+i{position:absolute;width:44px;height:44px;border-radius:50%;background:#54dfc2;
+ left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 3px 7px #0007,inset 0 0 0 5px #ffffff38}
+#gas i{top:80%}
+body:not(.active) .pad{opacity:.45}
+footer{overflow:auto;border-top:1px solid #314553;font-size:.9em}
+#log{white-space:pre-line;user-select:text}
+@media(max-width:500px){main{grid-template-columns:24% 40% 33%}button{padding:0 8px}}
+</style>
+<header><strong>Xe 1</strong><span id="link">Đang kết nối…</span><span id="rtt">RTT —</span>
+<button id="take" disabled>Lái</button><button id="arm" disabled>Mở khóa</button></header>
+<main>
+<section><b id="gasLabel">GA 0%</b><div class="pad" id="gas"><div class="track"><i></i></div></div></section>
+<section><small id="status">Chờ máy chủ</small><strong id="speed">—</strong><small>m/s · GPS</small>
+<button id="brake" disabled>PHANH</button><button id="estop" disabled>DỪNG KHẨN</button></section>
+<section><b id="steerLabel">LÁI 0%</b><div class="pad" id="steer"><div class="track"><i></i></div></div></section>
+</main>
+<footer><strong>NHẬT KÝ</strong><div id="log"></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+let ws, state, lastRtt, pending = false;
+function send(data) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data));
+}
+function lever(id, vertical) {
+  const pad = $(id), track = pad.firstElementChild, knob = track.firstElementChild;
+  let pointer = null, value = 0;
+  function set(v) {
+    value = v;
+    knob.style[vertical ? 'top' : 'left'] = (vertical ? 80 - v*80 : 50 + v*50) + '%';
+    $(id+'Label').textContent = (vertical ? 'GA ' : 'LÁI ') + Math.round(v*100) + '%';
+  }
+  function move(e) {
+    if (e.pointerId !== pointer) return;
+    const r = track.getBoundingClientRect();
+    const fraction = vertical ? (e.clientY-r.top)/r.height : (e.clientX-r.left)/r.width;
+    const x = Math.max(0, Math.min(1, fraction));
+    set(vertical ? 1-x/0.8 : x*2-1);
+  }
+  pad.onpointerdown = e => {
+    if (pointer !== null || !document.body.classList.contains('active')) return;
+    pointer = e.pointerId;
+    pad.setPointerCapture(pointer);
+    move(e);
+  };
+  pad.onpointermove = move;
+  pad.onpointerup = e => {
+    if (pointer !== e.pointerId) return;
+    pointer = null;
+    if (!vertical) set(0);
+  };
+  pad.onpointercancel = pad.onlostpointercapture = e => {
+    if (pointer === e.pointerId) stop('zero');
+  };
+  return {read: () => value, reset() { pointer = null; set(0); }};
+}
+const gas = lever('gas', true), steer = lever('steer', false);
+function reset() { gas.reset(); steer.reset(); document.body.classList.remove('active'); }
+function stop(type, by) {
+  reset();
+  if (state?.role === 'driver') {
+    pending = true;
+    send({type,by});
+  }
+}
+function render(s) {
+  if (s.epoch !== state?.epoch || s.role !== state?.role) {
+    reset();
+    pending = false;
+  }
+  state = s;
+  const driver = s.role === 'driver';
+  const active = driver && s.can_drive && !pending && !document.hidden;
+  if (!active) reset();
+  document.body.classList.toggle('active', active);
+  $('link').textContent = {WAITING:'Chờ PX4',CONNECTED:'Đã kết nối',LOST:'Mất kết nối xe'}[s.link];
+  $('take').hidden = s.role !== 'free';
+  $('take').disabled = false;
+  $('arm').textContent = s.armed ? 'Khóa' : 'Mở khóa';
+  $('arm').disabled = !driver || s.link !== 'CONNECTED' || s.stopping || s.arming || pending;
+  $('brake').disabled = !active;
+  $('estop').disabled = !driver;
+  $('status').textContent = s.emergency ? 'DỪNG KHẨN' : s.stopping ? 'Đang khóa xe' :
+    s.role === 'viewer' ? 'Chỉ xem' : !driver ? 'Bấm Lái để bắt đầu' :
+    s.arming ? 'Đang mở khóa' : active ? 'Đang lái' : s.armed === false ? 'Xe đã khóa' : 'Chờ xác nhận';
+  $('speed').textContent = s.speed == null ? '—' : s.speed.toFixed(2);
+  const log = s.log.join('\n');
+  if ($('log').textContent !== log) {
+    $('log').textContent = log;
+    $('log').parentElement.scrollTop = $('log').parentElement.scrollHeight;
+  }
+}
+$('take').onclick = () => send({type:'take'});
+$('arm').onclick = () => state.armed ? stop('disarm') : send({type:'arm'});
+$('brake').onclick = () => stop('zero');
+$('estop').onclick = () => stop('estop');
+window.addEventListener('blur', () => stop('zero','blur'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop('away'); });
+window.addEventListener('pagehide', () => { stop('away'); ws.close(); });
+function connect() {
+  ws = new WebSocket('ws://' + location.host + '/ws');
+  ws.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'state') render(msg);
+    if (msg.type === 'echo') {
+      lastRtt = Math.round(performance.now()-msg.t);
+      $('rtt').textContent = 'RTT ' + lastRtt + ' ms';
+    }
+  };
+  ws.onclose = () => {
+    reset();
+    state = null;
+    lastRtt = undefined;
+    for (const button of document.querySelectorAll('button')) button.disabled = true;
+    $('link').textContent = 'Mất kết nối';
+    $('status').textContent = 'Đang kết nối lại…';
+    $('speed').textContent = '—';
+    $('rtt').textContent = 'RTT —';
+    setTimeout(connect,1000);
+  };
+}
+connect();
+setInterval(() => {
+  if (!state || document.hidden || ws.bufferedAmount) return;
+  const t = performance.now();
+  if (state.role === 'driver')
+    send({type:'drive',epoch:state.epoch,throttle:gas.read(),steer:steer.read(),t,rtt:lastRtt});
+  else send({type:'ping',t});
+},50);
+</script>
+</html>
