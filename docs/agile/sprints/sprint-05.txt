@@ -24,12 +24,13 @@ SPRINT BACKLOG
 --------------
 Mã      | Story | Giờ tối đa | Phụ thuộc        | Trạng thái | Phiếu trong docs/agile/spikes/
 SPIKE-1 | US-07 | 2,5        | Duyệt phác thảo  | DONE       | spike-1-web-lan.txt
-SPIKE-2 | US-07 | 2          | SPIKE-1          | TODO       | spike-2-nhieu-xe.txt
+SPIKE-2 | US-07 | 2          | SPIKE-1          | DONE       | spike-2-nhieu-xe.txt
 SPIKE-3 | US-09 | 1          | SPIKE-2          | TODO       | spike-3-mysql.txt
 SPIKE-4 | US-08 | 1,5        | Độc lập          | TODO       | spike-4-ban-do.txt
 SPIKE-5 | US-08 | 2          | SPIKE-2          | TODO       | spike-5-camera.txt
 Tổng thời gian tối đa cho năm spike là 9 giờ công. SPIKE-4 có thể làm song song với SPIKE-1. Sau SPIKE-2 có thể tách SPIKE-3 và SPIKE-5.
 SPIKE-2 khảo sát khả năng mở rộng. SPIKE-4 chuẩn bị cảnh thử cho camera. Hai nội dung này chưa phải AC khách hàng đã duyệt.
+Điều chỉnh SPIKE-2: tạo xe theo yêu cầu. Khi người lái rời xe hoặc mất kết nối, khóa và hủy xe thay vì chuyển quyền cho người khác.
 Ảnh bản đồ từ trên xuống và tự chạy theo lộ trình để xem xét ở giai đoạn sau.
 
 NỘI DUNG CẦN XÁC NHẬN

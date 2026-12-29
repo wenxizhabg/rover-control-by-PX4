@@ -35,8 +35,25 @@ body:not(.active) .pad{opacity:.45}
 footer{overflow:auto;border-top:1px solid #314553;font-size:.9em}
 #log{white-space:pre-line;user-select:text}
 @media(max-width:500px){main{grid-template-columns:24% 40% 33%}button{padding:0 8px}}
+[hidden],body.choosing>header,body.choosing>main,body.choosing>footer{display:none}
+body.choosing{display:block;overflow:auto}
+#lobby{width:min(92%,480px);margin:4vh auto}
+#lobby input{display:block;width:100%;border:1px solid #547085;border-radius:9px;padding:12px;
+ background:#182c3d;color:white;font-size:16px;margin:8px 0 14px}
+#roster div{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ background:#132330;border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+#roster button,#exit{background:#b8cbd8}
+#create{width:100%}
+#error{color:#ffaf99}
 </style>
-<header><strong>Xe 1</strong><span id="link">Đang kết nối…</span><span id="rtt">RTT —</span>
+<div id="lobby" hidden>
+<h1>Điều khiển rover</h1>
+<label>Tên của bạn<input id="name" autocomplete="off" maxlength="32" required></label>
+<button id="create">+ Tạo xe mới</button>
+<p id="error" role="alert"></p>
+<h2>Xe trên sân</h2><div id="roster"></div>
+</div>
+<header><strong id="vehicle">Xe 1</strong><button id="exit" hidden>Rời xe</button><span id="link">Đang kết nối…</span><span id="rtt">RTT —</span>
 <button id="take" disabled>Lái</button><button id="arm" disabled>Mở khóa</button></header>
 <main>
 <section><b id="gasLabel">GA 0%</b><div class="pad" id="gas"><div class="track"><i></i></div></div></section>
@@ -92,7 +109,42 @@ function stop(type, by) {
     send({type,by});
   }
 }
+let rosterKey = '';
+function lobby(msg) {
+  reset();
+  state = null;
+  document.body.classList.add('choosing');
+  $('lobby').hidden = false;
+  $('create').disabled = msg.pending;
+  $('create').textContent = msg.pending ? 'Đang tạo xe…' : '+ Tạo xe mới';
+  const key = JSON.stringify(msg);
+  if (key === rosterKey) return;
+  rosterKey = key;
+  $('roster').replaceChildren();
+  if (!msg.vehicles.length) $('roster').textContent = 'Chưa có xe nào trên sân.';
+  for (const v of msg.vehicles) {
+    const row = document.createElement('div'), button = document.createElement('button');
+    row.textContent = v.name + ' · ' + v.driver + ' đang lái';
+    button.textContent = 'Xem';
+    button.disabled = msg.pending;
+    button.onclick = () => enter('join',v.id);
+    row.append(button);
+    $('roster').append(row);
+  }
+}
+function enter(type,vehicle) {
+  const name = $('name').value.trim();
+  $('error').textContent = name ? '' : 'Nhập tên của bạn.';
+  if (name) send({type,vehicle,name});
+}
+$('create').onclick = () => enter('create');
+$('exit').onclick = () => { reset(); send({type:'exit'}); };
 function render(s) {
+  document.body.classList.remove('choosing');
+  $('lobby').hidden = true;
+  $('vehicle').textContent = s.vehicle;
+  $('exit').hidden = !s.id;
+  $('exit').disabled = false;
   if (s.epoch !== state?.epoch || s.role !== state?.role) {
     reset();
     pending = false;
@@ -128,8 +180,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
 window.addEventListener('pagehide', () => { stop('away'); ws.close(); });
 function connect() {
   ws = new WebSocket('ws://' + location.host + '/ws');
+  ws.onopen = () => { $('error').textContent = ''; };
   ws.onmessage = e => {
     const msg = JSON.parse(e.data);
+    if (msg.type === 'lobby') lobby(msg);
+    if (msg.type === 'error') $('error').textContent = msg.text;
     if (msg.type === 'state') render(msg);
     if (msg.type === 'echo') {
       lastRtt = Math.round(performance.now()-msg.t);
@@ -139,6 +194,8 @@ function connect() {
   ws.onclose = () => {
     reset();
     state = null;
+    rosterKey = '';
+    $('error').textContent = 'Mất kết nối. Đang nối lại…';
     lastRtt = undefined;
     for (const button of document.querySelectorAll('button')) button.disabled = true;
     $('link').textContent = 'Mất kết nối';

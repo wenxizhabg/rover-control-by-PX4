@@ -1,31 +1,55 @@
 SPIKE 2 – Nhiều người và nhiều xe
 =================================
 Story      : US-07
-Câu hỏi    : Mỗi xe có thể giữ một người lái riêng và nhả quyền an toàn khi người đó mất mạng không?
+Câu hỏi    : Có thể tạo và hủy từng xe trong cùng Gazebo mà không gián đoạn xe khác không?
 Giới hạn   : 2 giờ
 Phụ thuộc  : SPIKE-1
-Trạng thái : TODO
+Trạng thái : DONE
 Phụ trách  : Vũ Duy Dương
 Người kiểm : Cả nhóm
-Nhánh      : s05/spike-2-nhieu-xe
+Nhánh      : main
 
 KIỂM TRA TỰ ĐỘNG
 ----------------
 Viết test trước khi triển khai phần thử tương ứng.
-Giả lập hai Model và ba kết nối. Từ chối lệnh của người xem. Giữ quyền khi xe còn chạy hoặc chưa báo khóa, kể cả khi đã gửi lệnh khóa.
+Giả lập hai xe và ba kết nối. Kiểm tra quyền lái, mất kết nối, lệnh cũ và nhả tài nguyên.
+Chuyển tab chỉ khóa xe. Người xem rời đi không được hủy xe.
 
 THỬ TAY TRÊN MÔ PHỎNG
 ----------------------
-- Mở hai xe trong một Gazebo. A và B lái hai xe khác nhau, C xem xe A và thử xin lái khi A còn giữ quyền.
-- Ngắt mạng A. Kiểm tra xe B hoạt động độc lập. Ghi thứ tự xe A dừng, xác nhận khóa, C nhận quyền và A kết nối lại.
+- A và B lần lượt tạo xe. C xem xe A, thử rời trang rồi vào xem lại.
+- Chuyển tab của A, kiểm tra xe khóa và còn trên sân. Mở khóa lại rồi ngắt Wi-Fi của A.
+- Kiểm tra xe A bị hủy, C trở về danh sách và B vẫn lái được. Thử tạo xe khác rồi bấm Rời xe.
 
 CĂN CỨ KẾT LUẬN
 ---------------
-Không lẫn lệnh giữa hai xe. C chỉ nhận được quyền sau khi xe A đã khóa và đứng yên. Lệnh cũ của A không làm xe chạy lại.
+Chỉ người tạo được lái. Mất lệnh quá 0,4 s phải yêu cầu khóa xe.
+Rời xe hoặc mất WebSocket phải dừng và khóa xe trước khi xóa mô hình, kết thúc PX4 và giải phóng cổng.
 
 KẾT QUẢ THỬ NGHIỆM
 ------------------
-Ngày, thời lượng, commit và cấu hình:
-Kết quả pytest và minh chứng thử tay:
-Số đo, giới hạn và vấn đề còn mở:
-Kết luận và đề xuất cho US-07:
+- pytest tests spikes/web -q đạt 78 test. Có kiểm tra người xem không được dừng khẩn, không hủy xe khi rời trang
+  và người tạo ngắt kết nối trong lúc PX4 đang khởi động.
+- Chrome headless với WebSocket giả: nhập tên, chọn Xem và Tạo xe mới ở hai kích thước màn hình ngang.
+- PX4 SITL và Gazebo không giao diện, ba kết nối WebSocket trên cùng máy. A và B tạo hai xe Ackermann, C xem xe A.
+  Khi cả hai xe chạy ở ga 35%, đóng kết nối A. C trở về danh sách còn Xe 2. Máy chủ báo đã hủy Xe 1.
+  Xe 2 vẫn mở khóa, ga 35%, tốc độ GPS tại lần đọc sau đó là 1,03 m/s. B rời xe, máy chủ báo đã hủy Xe 2.
+- Khi thử trên điện thoại và máy tính, người lái xác nhận tạo và điều khiển hai xe độc lập, người khác có thể xem.
+  Khi tắt Wi-Fi trên điện thoại, hệ thống hủy xe tương ứng. Xe còn lại vẫn hoạt động.
+- Hệ thống cho phép tối đa bốn xe. Nhóm đã thử với hai xe. Các vị trí xuất phát cố định cách nhau 4 m.
+  Người lái cần kiểm tra vị trí xuất phát còn trống trước khi tạo xe.
+  Nếu thiếu xác nhận khóa hoặc mẫu GPS mới cho thấy tốc độ không quá 0,1 m/s, hệ thống tiếp tục chờ trước khi hủy.
+
+KẾT LUẬN VÀ ĐỀ XUẤT CHO US-07
+------------------------------
+Trong thử nghiệm với hai xe, nhóm có thể tạo và hủy từng xe trên web mà không cần khởi động lại Gazebo.
+Đề xuất cho người dùng chọn tạo xe để lái hoặc xem xe của người khác. Khi người lái rời xe hoặc mất kết nối,
+hệ thống dừng xe, chờ xác nhận xe đã khóa và đứng yên rồi hủy xe. Người xem rời trang không ảnh hưởng đến xe.
+
+CÁCH CHẠY
+---------
+Tắt phiên PX4, Gazebo và máy chủ web của lần thử trước. Từ thư mục dự án, dùng mạng LAN tin cậy:
+    source venv/bin/activate
+    spikes/web/sim.sh
+Mở địa chỉ Terminal in ra trên các thiết bị. Nhập tên rồi chọn Tạo xe mới hoặc Xem.
+Dùng HEADLESS=1 spikes/web/sim.sh để chạy không giao diện. Ctrl+C để kết thúc phiên thử.

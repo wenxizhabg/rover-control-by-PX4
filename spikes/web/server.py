@@ -5,6 +5,8 @@ Chạy ở thư mục gốc repo:  python spikes/web/server.py [ackermann | r1]
 
 import asyncio
 import os
+import signal
+import tempfile
 import pathlib
 import socket
 import sys
@@ -16,7 +18,7 @@ sys .path .insert (0, str (HERE .parent .parent))  # để import được packa
 
 from aiohttp import web
 
-from controller import VehicleController
+from controller import FleetController, VehicleController
 from model import VehicleModel, GpsSpeed
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .drivers .mavlink import MavlinkVehicleLink
@@ -38,6 +40,59 @@ class WebVehicleLink (MavlinkVehicleLink):
             speed = gps .vel / 100 if gps .fix_type >= 3 and gps .vel != 65535 else None
             events .append (GpsSpeed (speed))
         return events
+
+
+class GazeboFleet:
+    """Chỉ quản lý các tiến trình do phiên thử này tạo ra."""
+
+    def __init__ (self):
+        self .build = pathlib .Path (os .environ ["PX4_DIR"]) / "build/px4_sitl_default"
+        self .processes = {}
+
+    async def spawn (self, slot):
+        link = WebVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
+        env = dict (os .environ, PX4_SIM_MODEL = "gz_rover_ackermann", PX4_SYS_AUTOSTART = "51000",
+                    PX4_GZ_STANDALONE = "1", PX4_GZ_NO_FOLLOW = "1", PX4_GZ_MODEL_POSE = f"0,{slot * 4},0.2")
+        try:
+            with tempfile .NamedTemporaryFile (prefix = f"rover-{slot}-", suffix = ".log", delete = False) as log:
+                print (f"Xe {slot + 1}: {log .name}", flush = True)
+                proc = await asyncio .create_subprocess_exec (
+                    "./bin/px4", "-i", str (slot), "-d", cwd = self .build, env = env,
+                    stdout = log, stderr = asyncio .subprocess .STDOUT, start_new_session = True)
+            self .processes [slot] = proc
+            model = VehicleModel (f"Xe {slot + 1}", link, PROFILES ["ackermann"])
+            for _ in range (300):
+                if proc .returncode is not None:
+                    raise RuntimeError ("PX4 đã thoát")
+                model .tick (time .monotonic ())
+                if model .snapshot () ["armed"] is not None:
+                    return model
+                await asyncio .sleep (0.1)
+            raise TimeoutError ("Thiếu HEARTBEAT từ PX4")
+        except Exception:
+            link .close ()
+            if slot in self .processes:
+                await self .remove (slot)
+            raise
+
+    async def remove (self, slot):
+        proc = self .processes [slot]
+        if proc .returncode is None:
+            os .killpg (proc .pid, signal .SIGTERM)
+            try:
+                await asyncio .wait_for (proc .wait (), 3)
+            except asyncio .TimeoutError:
+                os .killpg (proc .pid, signal .SIGKILL)
+                await proc .wait ()
+        result = await asyncio .create_subprocess_exec (
+            "gz", "service", "-s", "/world/rover/remove", "--reqtype", "gz.msgs.Entity",
+            "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req",
+            f'name: "rover_ackermann_{slot}", type: MODEL', stdout = asyncio .subprocess .PIPE)
+        output, _ = await result .communicate ()
+        if result .returncode or b"data: true" not in output:
+            raise RuntimeError ("Gazebo chưa xác nhận xóa xe")
+        del self .processes [slot]
+        print (f"Đã hủy xe {slot + 1}", flush = True)
 
 
 def lan_address () -> str:
@@ -65,9 +120,13 @@ async def _view_loop (controller: VehicleController) -> None:
         await asyncio .sleep (1 / 15)
 
 
-def make_app (model: VehicleModel) -> web .Application:
+def make_app (model = None, *, backend = None) -> web .Application:
     """Ghép Model, Controller, View thành ứng dụng web."""
-    controller = VehicleController (model, time .monotonic)
+    if backend is None:
+        controller = VehicleController (model, time .monotonic)
+    else:
+        controller = FleetController (backend, time .monotonic)
+        model = controller
     app = web .Application ()
 
     async def index (_request):
@@ -82,7 +141,10 @@ def make_app (model: VehicleModel) -> web .Application:
         for task in tasks:
             task .cancel ()
         await asyncio .gather (*tasks, return_exceptions = True)
-        model .close ()
+        if backend is None:
+            model .close ()
+        else:
+            await controller .cleanup ()
 
     app .router .add_get ("/", index)
     app .router .add_get ("/ws", controller .serve)
@@ -103,12 +165,18 @@ def _stop_on_error (task: asyncio .Task) -> None:
 
 def main () -> int:
     name = sys .argv [1] if len (sys .argv) > 1 else DEFAULT_PROFILE
-    if name not in PROFILES:
+    if name == "--fleet":
+        if not os .environ .get ("GZ_PARTITION", "") .endswith ("_spike2"):
+            print ("Dùng spikes/web/sim.sh để tạo sân riêng.")
+            return 2
+        app = make_app (backend = GazeboFleet ())
+    elif name not in PROFILES:
         print (f"Hồ sơ xe phải là một trong: {', '.join (PROFILES)}")
         return 2
-    model = VehicleModel ("Xe 1", WebVehicleLink (), PROFILES [name])
+    else:
+        app = make_app (VehicleModel ("Xe 1", WebVehicleLink (), PROFILES [name]))
     print (f"Mở trên điện thoại (chung Wi-Fi): http://{lan_address ()}:{PORT}", flush = True)
-    web .run_app (make_app (model), host = "0.0.0.0", port = PORT, print = None, shutdown_timeout = 1.0)
+    web .run_app (app, host = "0.0.0.0", port = PORT, print = None, shutdown_timeout = 1.0)
     return 0
 
 

@@ -46,6 +46,10 @@ class VehicleModel:
     def note (self, text):
         self .events .append (time .strftime ("%H:%M:%S ") + text)
 
+    @property
+    def leaving (self):
+        return self ._leaving
+
     def can_drive (self):
         return (self .driver is not None and self ._state == LinkState .CONNECTED
                 and self ._arm .armed is True and not self ._locking

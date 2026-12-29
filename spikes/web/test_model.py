@@ -163,3 +163,100 @@ def test_brake_resets_both_axes_and_rejects_late_drive ():
     assert link .sent_drive [-1] == (0, 0) and model .can_drive ()
     drive (model, driver, 0.51)
     assert not model .can_drive () and link .sent_arm [-1] is False
+
+
+def test_fleet_lifecycle ():
+    from controller import Client, FleetController
+    import json
+
+    class Fleet:
+        def __init__ (self):
+            self .links = {}
+
+        async def spawn (self, slot):
+            link = FakeVehicleLink ()
+            self .links [slot] = link
+            link .push (Heartbeat (INFO, False))
+            return VehicleModel (f"Xe {slot + 1}", link, PROFILES ["ackermann"])
+
+        async def remove (self, slot):
+            self .links .pop (slot)
+
+    async def check ():
+        fleet = Fleet ()
+        c = FleetController (fleet, lambda: 0)
+        a, b, viewer = [Client (None, "test") for _ in range (3)]
+        c .clients .update ((a, b, viewer))
+
+        async def send (user, action, **fields):
+            await c ._handle (user, json .dumps (dict (type = action, **fields)))
+            await asyncio .sleep (0)
+
+        await send (a, "create", name = "A")
+        await send (b, "create", name = "B")
+        c .tick (0)
+        assert a .model is not b .model and len (fleet .links) == 2
+        await send (viewer, "join", vehicle = a .vehicle, name = "C")
+        assert viewer .model is a .model
+        await send (viewer, "estop")
+        await send (viewer, "release")
+        assert viewer .model is None and not fleet .links [0] .sent_arm
+        await send (viewer, "join", vehicle = a .vehicle, name = "C")
+        await send (a, "arm")
+        await send (b, "arm")
+        for link in fleet .links .values ():
+            link .push (Heartbeat (INFO, True))
+        c .tick (0)
+        drive (b .model, b, 0)
+        await send (a, "away")
+        assert fleet .links [0] .sent_arm [-1] is False
+        assert a .model is not None and b .model .throttle == 0.8
+        c ._release (a)
+        c .tick (0.1)
+        assert set (fleet .links) == {0, 1}
+        fleet .links [0] .push (Heartbeat (INFO, False))
+        c .tick (0.2)
+        assert 0 in fleet .links
+        fleet .links [0] .push (GpsSpeed (0))
+        c .tick (0.3)
+        await asyncio .sleep (0)
+        assert set (fleet .links) == {1} and viewer .model is None
+        assert b .model .throttle == 0.8 and b .model .driver is b
+    asyncio .run (check ())
+
+
+def test_disconnect_during_spawn_does_not_leave_orphan ():
+    from controller import Client, FleetController
+
+    class SlowFleet:
+        def __init__ (self):
+            self .pending = asyncio .Event ()
+            self .removed = []
+
+        async def spawn (self, slot):
+            await self .pending .wait ()
+            return VehicleModel ("Xe 1", FakeVehicleLink (), PROFILES ["ackermann"])
+
+        async def remove (self, slot):
+            self .removed .append (slot)
+
+    async def check ():
+        fleet = SlowFleet ()
+        c = FleetController (fleet, lambda: 0)
+        client = Client (None, "test")
+        c .clients .add (client)
+        for _ in range (2):
+            await c .dispatch (client, {"type": "create", "name": "A"})
+        assert len (c .slots) == 1
+        c .clients .remove (client)
+        c ._release (client)
+        fleet .pending .set ()
+        await asyncio .sleep (0)
+        assert client .model is None
+        model = c .slots [0]
+        model ._link .push (Heartbeat (INFO, False))
+        model ._link .push (GpsSpeed (0))
+        c .tick (1)
+        await asyncio .sleep (0)
+        assert not c .slots and fleet .removed == [0]
+    asyncio .run (check ())
