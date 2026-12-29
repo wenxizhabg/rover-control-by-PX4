@@ -62,7 +62,7 @@ SPRINT BACKLOG
 --------------
 Mã            | Người làm | Công việc                                | Phụ thuộc                     | Trạng thái | Commit
 --------------+-----------+------------------------------------------+-------------------------------+------------+-------
-US-07a/T1     | Hoàng     | Kiểu dữ liệu và interface HAL            | –                             | TODO       | –
+US-07a/T1     | Hoàng     | Kiểu dữ liệu và interface HAL            | –                             | DONE       | –
 US-07a/T2     | Hoàng     | Model và điều khiển an toàn              | US-07a/T1                     | TODO       | –
 US-07a/T3     | Hoàng     | Máy chủ và Controller điều khiển         | US-07a/T2                     | TODO       | –
 US-07a/T4     | Phương    | View hai cần và bàn phím                 | US-07a/T1                     | TODO       | –

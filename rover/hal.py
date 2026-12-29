@@ -1,4 +1,4 @@
-"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver (VehicleLink, Screen, Clock). Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, pygame hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
+"""Tầng 3 – trừu tượng: các interface giữa tầng ứng dụng và driver. Giống HAL trên STM32: RoverApp gọi các hàm ở đây mà không biết bên dưới là MAVLink, pygame hay đồng hồ thật; test truyền vào bản giả lập. File này chỉ có chữ ký hàm, không có xử lý."""
 
 # Cho phép ghi kiểu ở dạng chuỗi được đánh giá muộn (ví dụ list [VehicleEvent]) mà không cần đúng thứ tự khai báo.
 from __future__ import annotations
@@ -13,7 +13,7 @@ class VehicleLink (Protocol):
     """Kênh nói chuyện với xe. Hiện thực thật: MavlinkVehicleLink (US-02/T2, US-03a/T2, US-03b/T2); giả lập trong test: FakeVehicleLink."""
 
     def poll (self) -> list [VehicleEvent]:
-        """Đọc mọi gói đang chờ, không chờ gói mới; chỉ trả gói của xe (bỏ HEARTBEAT autopilot = INVALID như QGroundControl): Heartbeat, ArmAck, LocalPosition, Attitude; không có gói nào thì trả danh sách rỗng."""
+        """Đọc mọi gói đang chờ, không chờ gói mới; chỉ trả gói của xe (bỏ HEARTBEAT autopilot = INVALID như QGroundControl): Heartbeat, ArmAck, LocalPosition, Attitude, GpsSpeed; không có gói nào thì trả danh sách rỗng."""
         ...
 
     @property
@@ -59,4 +59,59 @@ class Clock (Protocol):
 
     def now (self) -> float:
         """Thời điểm hiện tại tính bằng giây, chỉ tăng (không lùi khi đổi giờ hệ thống)."""
+        ...
+
+
+class Fleet (Protocol):
+    """Máy chủ quản lý liên kết xe riêng để thay được môi trường mô phỏng."""
+
+    async def spawn (self, slot: int) -> None:
+        """Tạo xe tại vị trí đã cấp, báo lỗi nếu không tạo được."""
+        ...
+
+    async def remove (self, slot: int) -> None:
+        """Chỉ hoàn tất khi môi trường đã xác nhận hủy xe."""
+        ...
+
+
+class CameraSource (Protocol):
+    """Nguồn ảnh riêng của một xe, độc lập với vòng điều khiển."""
+
+    async def start (self) -> None:
+        ...
+
+    async def stop (self) -> None:
+        ...
+
+    async def next_frame (self, after: float) -> tuple [float, bytes]:
+        """Trả thời điểm đơn điệu (giây) và JPEG mới nhất có thời điểm lớn hơn after."""
+        ...
+
+
+class DriveHistory (Protocol):
+    """Nhận dữ liệu của một xe tại thời điểm gọi, không chờ cơ sở dữ liệu."""
+
+    def session_started (self, operator: str) -> None:
+        ...
+
+    def session_ended (self, reason: str) -> None:
+        ...
+
+    def event (self, text: str) -> None:
+        ...
+
+    def track (self, x: float, y: float, heading: float, speed: float | None) -> None:
+        """Vị trí Bắc và Đông (m), hướng theo chiều kim đồng hồ từ Bắc (độ), tốc độ GPS (m/s)."""
+        ...
+
+
+class HistoryReader (Protocol):
+    """Đọc phiên lái ngoài vòng điều khiển. Lỗi kho dữ liệu phải phân biệt với kết quả rỗng."""
+
+    async def sessions (self) -> list [dict]:
+        """Các phiên đã kết thúc, mới nhất trước."""
+        ...
+
+    async def session (self, session_id: int) -> dict | None:
+        """Chi tiết phiên và sự kiện theo thời gian, None nếu không tìm thấy phiên."""
         ...

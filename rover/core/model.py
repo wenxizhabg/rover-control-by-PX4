@@ -91,5 +91,12 @@ class Attitude:
     yawspeed: float  # tốc độ quay hướng (rad/s)
 
 
+@dataclass (frozen = True)
+class GpsSpeed:
+    """Tốc độ mặt đất (m/s). None khi GPS không có số đo hợp lệ, khác với xe đứng yên."""
+
+    speed: float | None
+
+
 # Kiểu của mỗi phần tử mà VehicleLink .poll () trả về.
-VehicleEvent = Heartbeat | ArmAck | LocalPosition | Attitude
+VehicleEvent = Heartbeat | ArmAck | LocalPosition | Attitude | GpsSpeed
