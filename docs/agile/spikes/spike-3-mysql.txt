@@ -4,10 +4,10 @@ Story      : US-09
 Câu hỏi    : Có thể ghi lịch sử bằng MySQL mà vòng lặp lái không phải đợi cơ sở dữ liệu không?
 Giới hạn   : 1 giờ
 Phụ thuộc  : SPIKE-2
-Trạng thái : TODO
+Trạng thái : DONE
 Phụ trách  : Vũ Duy Dương
 Người kiểm : Cả nhóm
-Nhánh      : s05/spike-3-mysql
+Nhánh      : main
 
 KIỂM TRA TỰ ĐỘNG
 ----------------
@@ -25,7 +25,24 @@ CĂN CỨ KẾT LUẬN
 
 KẾT QUẢ THỬ NGHIỆM
 ------------------
-Ngày, thời lượng, commit và cấu hình:
-Kết quả pytest và minh chứng thử tay:
-Số đo, giới hạn và vấn đề còn mở:
-Kết luận và đề xuất cho US-09:
+- pytest tests spikes/web -q đạt 80 test. Khi hàng đợi đầy, máy chủ đếm số dòng bị bỏ và báo trên nhật ký.
+- Xe giả, MySQL riêng qua socket cục bộ. Khi kết nối bình thường và khi dùng đường dẫn socket không tồn tại,
+  mỗi lượt đều gửi 60 lệnh trong 2 giây. Phanh đưa ga và lái về 0. Khi khôi phục kết nối, máy chủ ghi bù dữ liệu.
+  Đọc lại được hai phiên riêng của An và Bình, mỗi phiên có sự kiện phanh.
+- PX4 SITL và Gazebo không giao diện, hai xe Ackermann chạy ở ga 35%. A lái Xe 1, B lái Xe 2, C chỉ xem.
+  Sau khi tắt ứng dụng, truy vấn MySQL cho thấy A và B có nhật ký riêng từ nhận quyền đến nhả quyền.
+  C không có phiên lái. Cả bốn phiên từ hai phép thử đều có thời điểm kết thúc.
+
+KẾT LUẬN CHO US-09
+------------------
+Có thể ghi MySQL trên luồng riêng trong khi xe tiếp tục nhận lệnh. Đề xuất tính một phiên từ khi nhận quyền
+đến lúc nhả quyền sau khi xe đã khóa và đứng yên. Hàng đợi nằm trong RAM nên dữ liệu chưa ghi có thể mất
+khi tắt máy chủ trong lúc MySQL còn lỗi. Chưa đo nhịp lệnh khi ngắt MySQL trên Gazebo.
+
+CÁCH THỬ LẠI
+------------
+Dùng cơ sở dữ liệu thử riêng đã tạo, mặc định rover_spike3. Đặt ROVER_DB_USER, ROVER_DB_PASSWORD,
+ROVER_DB_NAME và nếu cần ROVER_DB_HOST, ROVER_DB_PORT hoặc ROVER_DB_SOCKET trong môi trường máy chủ.
+Trong venv, chạy pip install -r spikes/web/requirements.txt nếu thiếu thư viện.
+Nạp spikes/web/schema.sql bằng tài khoản MySQL có quyền tạo bảng trong cơ sở dữ liệu thử.
+Chạy spikes/web/sim.sh, tạo xe, lái rồi rời xe. Chạy spikes/web/xem-lich-su.sql trên cùng cơ sở dữ liệu.

@@ -19,6 +19,7 @@ sys .path .insert (0, str (HERE .parent .parent))  # để import được packa
 from aiohttp import web
 
 from controller import FleetController, VehicleController
+from history import HistoryWriter, VehicleHistory, settings
 from model import VehicleModel, GpsSpeed
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .drivers .mavlink import MavlinkVehicleLink
@@ -48,6 +49,7 @@ class GazeboFleet:
     def __init__ (self):
         self .build = pathlib .Path (os .environ ["PX4_DIR"]) / "build/px4_sitl_default"
         self .processes = {}
+        self .writer = HistoryWriter (settings ())
 
     async def spawn (self, slot):
         link = WebVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
@@ -61,6 +63,7 @@ class GazeboFleet:
                     stdout = log, stderr = asyncio .subprocess .STDOUT, start_new_session = True)
             self .processes [slot] = proc
             model = VehicleModel (f"Xe {slot + 1}", link, PROFILES ["ackermann"])
+            model .history = VehicleHistory (self .writer, model .name, "ackermann")
             for _ in range (300):
                 if proc .returncode is not None:
                     raise RuntimeError ("PX4 đã thoát")
@@ -145,6 +148,8 @@ def make_app (model = None, *, backend = None) -> web .Application:
             model .close ()
         else:
             await controller .cleanup ()
+            if isinstance (backend, GazeboFleet):
+                await asyncio .to_thread (backend .writer .close)
 
     app .router .add_get ("/", index)
     app .router .add_get ("/ws", controller .serve)

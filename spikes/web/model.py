@@ -42,8 +42,11 @@ class VehicleModel:
         self .emergency = False
         self .throttle = self .steer = 0.0
         self .events = deque (maxlen = 8)
+        self .history = None
 
     def note (self, text):
+        if self .history is not None:
+            self .history .event (text)
         self .events .append (time .strftime ("%H:%M:%S ") + text)
 
     @property
@@ -78,6 +81,8 @@ class VehicleModel:
         action = data .get ("type")
         if action == "take" and self .driver is None:
             self .driver = who
+            if self .history is not None:
+                self .history .session_started (who .name)
             self ._last = now
             self ._zero ()
             self .note ("Đã nhận quyền lái")
@@ -164,6 +169,8 @@ class VehicleModel:
             self .driver = None
             self ._leaving = False
             self .note ("Đã nhả quyền lái")
+            if self .history is not None:
+                self .history .session_ended ("Đã khóa và đứng yên")
         self ._send ()
 
     def _send (self):
@@ -171,10 +178,13 @@ class VehicleModel:
             self ._link .send_drive (self .throttle, self .steer * self ._profile .max_steer)
 
     def snapshot (self):
+        log = list (self .events)
+        if self .history is not None and self .history .dropped:
+            log .append (f"Máy chủ đã bỏ {self .history .dropped} dòng lịch sử")
         return dict (vehicle = self .name, link = self ._state .name, armed = self ._arm .armed,
                      emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,
                      throttle = self .throttle, steer = self .steer, speed = self ._speed,
-                     stopping = self ._locking or self ._leaving, arming = self ._arming, log = list (self .events))
+                     stopping = self ._locking or self ._leaving, arming = self ._arming, log = log)
 
     def close (self):
         self ._zero ()
