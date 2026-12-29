@@ -20,10 +20,10 @@ Task      | Người   | Mô tả ngắn                                  | Ph�
 US-10/T1  | Hoàng   | Gộp nút Mở khóa / Khóa, menu                | –            | DONE       | 45e8a25
 US-11/T1  | Hoàng   | Camera lên nóc, khớp xoay trong mô phỏng    | –            | DONE       | f49b27e
 US-11/T2  | Hoàng   | Lệnh xoay camera ở máy chủ, giới hạn góc    | US-11/T1     | DONE       | 70e93ce
-US-11/T3  | Hoàng   | Vuốt, kéo chuột để xoay, nút về nhìn thẳng  | US-10/T1, T2 | DONE       |
-US-12/T0  | Hoàng   | Spike lộ trình tự chạy, tối đa 2 giờ        | –            | DONE       |
-US-10/T2  | cả nhóm | Kiểm thử chấp nhận US-10                    | US-10/T1     | DONE       |
-US-11/T4  | cả nhóm | Kiểm thử chấp nhận US-11                    | US-11/T3     | TODO       |
+US-11/T3  | Hoàng   | Vuốt, kéo chuột để xoay, nút về nhìn thẳng  | US-10/T1, T2 | DONE       | 6deeb02
+US-12/T0  | Hoàng   | Spike lộ trình tự chạy, tối đa 2 giờ        | –            | DONE       | 3670d98
+US-10/T2  | cả nhóm | Kiểm thử chấp nhận US-10                    | US-10/T1     | DONE       | 7caca1a
+US-11/T4  | cả nhóm | Kiểm thử chấp nhận US-11                    | US-11/T3     | DONE       |
 
 CÁCH LÀM (giữ như Sprint 06)
 ----------------------------
@@ -36,6 +36,12 @@ DAILY SCRUM
 
 SPRINT REVIEW
 -------------
+Kết quả kiểm thử chấp nhận
+- US-10 (3 điểm) đạt AC1–AC5 và hồi quy US-07 AC2–AC5 theo docs/acceptance/US-10-acceptance.txt.
+- US-11 (5 điểm) đạt AC1–AC6 theo docs/acceptance/US-11-acceptance.txt. Sân yard có bốn mốc màu để kiểm tra hướng camera.
+- Tổng cộng 8/8 điểm. Kiểm thử tự động đạt 112/112 test.
+- US-12/T0 đã đo ba lượt chạy trên Gazebo. Độ lệch lớn nhất trên đoạn thẳng là 0,061 m và ở góc cua là 0,629 m.
+  Xem docs/agile/spikes/spike-6-lo-trinh.txt. Tiêu chí sai lệch và điểm của US-12 chờ nhóm thống nhất.
 
 SPRINT RETROSPECTIVE
 --------------------

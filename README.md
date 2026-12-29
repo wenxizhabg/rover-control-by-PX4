@@ -21,12 +21,12 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 6 – app web thay cho app cửa sổ của Sprint 4. US-07, US-08, US-09 đã đạt kiểm thử chấp nhận với xe mô phỏng:
+Sprint 7 – US-10 và US-11 đã đạt kiểm thử chấp nhận với xe mô phỏng. Trang lái gộp nút khóa/mở khóa và đưa các thao tác ít dùng vào Menu.
 - Lái bằng hai cần gạt hoặc bằng phím, nhiều người dùng, mỗi xe một người lái, người khác chỉ xem.
-- Xem camera trên xe, vận tốc, độ nghiêng, hướng xe.
+- Xoay camera trên nóc xe, xem vận tốc, độ nghiêng, hướng xe.
 - Lưu các lần lái vào MySQL, phát lại đường chạy cùng nhật ký.
 
-Việc tiếp theo (US-10, US-11, US-12): [docs/agile/product-backlog.txt](docs/agile/product-backlog.txt).
+Nhóm đã [thử nghiệm bám lộ trình trong Gazebo](docs/agile/spikes/spike-6-lo-trinh.txt). US-12 chờ chốt tiêu chí và ước lượng trong [product backlog](docs/agile/product-backlog.txt).
 
 ## Tổng quan hệ thống
 ![Tổng quan hệ thống](docs/diagrams/system-overview/system-overview.svg)
@@ -165,8 +165,11 @@ Có 2 xe giả, không có camera.
 ### Terminal 1: mô phỏng
 
     sim/sim.sh                    # 2 xe ackermann (lái như ô tô)
+    MAP=yard sim/sim.sh           # sân 36 × 36 m có biển chỉ hướng, dùng để thử camera
     MAP=city sim/sim.sh           # chạy trong thành phố; lần đầu tải mẫu nhà, cây 2-4 phút, cần Internet
     sim/sim.sh 1 gz_r1_rover      # 1 xe vi sai Aion R1, quay tại chỗ được
+
+Trong sân `yard`, hai xe xuất phát hướng Đông (E xanh dương). Bên trái là Bắc (N đỏ), bên phải là Nam (S cam), phía sau là Tây (W xanh lá). Vạch trắng ngang đánh dấu điểm xuất phát. Tường màu bao quanh sân có va chạm.
 
 Chờ dòng `Ctrl+C để tắt tất cả.` rồi mới bật máy chủ. Các biến khác (tắt camera, không mở cửa sổ Gazebo) ghi ở đầu file `sim/sim.sh`.
 

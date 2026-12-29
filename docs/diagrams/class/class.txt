@@ -2,7 +2,7 @@ SƠ ĐỒ LỚP – KIẾN TRÚC MVC KẾT HỢP 4 TẦNG VÀ ĐỊNH NGHĨA API
 =========================================================
 File nguồn : docs/diagrams/class/class.mmd (Mermaid classDiagram)
 File ảnh   : docs/diagrams/class/class.svg (Hình 5.2; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 6, khớp code commit 31ef031. Phủ US-01 .. US-05, US-07, US-08, US-09.
+Phiên bản  : Sprint 7, camera tại commit 6deeb02. Phủ US-01 .. US-05, US-07 .. US-11.
              Lịch sử: Sprint 2 (hợp đồng API đầu tiên), Sprint 3 (4 tầng), Sprint 4 (cửa sổ pygame), Sprint 6 (app web, MVC, MySQL, camera).
 Sơ đồ liên quan: một vòng lặp VehicleModel .tick () ở docs/diagrams/activity-main-loop/.
 
@@ -74,7 +74,8 @@ Hai đường đi thẳng từ tầng 1 xuống, không qua VehicleModel:
                   session_ended (reason: str)
                   event (text: str)                          một dòng nhật ký
                   track (x, y, heading: float, speed: float | None)   một điểm đường chạy
-    CameraSource  fps: int
+    CameraSource  fps: int, pan: float, tilt: float
+                  set_look (pan: float, tilt: float) -> bool  góc ngang và góc ngẩng/cúi (độ)
                   set_fps (fps: int) -> bool                 False nếu không phải 5, 10, 15, 30
                   async start (), async stop ()
                   async next_frame (after: float) -> (thời điểm vẽ xong, ảnh JPEG)
@@ -101,7 +102,7 @@ Hai đường đi thẳng từ tầng 1 xuống, không qua VehicleModel:
 4.5 rover/web/ – Controller
     FleetController (models, clock, cameras)   serve (request): WebSocket /ws; serve_camera (request): /camera?vehicle=N;
                                                broadcast (): gửi lobby, state cho mọi trang; shutdown (): khóa mọi xe
-    VehicleCamera (name, source: CameraSource) serve (request); set_fps (fps); stop (); gửi hình kế khi trang báo đã hiện xong hình trước
+    VehicleCamera (name, source: CameraSource) serve (request); set_fps (fps); set_look (pan, tilt); stop (); gửi hình kế khi trang báo đã hiện xong hình trước
     history_api   add_history_routes (app, reader): GET /history, /api/sessions, /api/sessions/{id}
     server.py     make_app (models, cameras, reader); python -m rover.web.server [hồ_sơ ...] [--demo] [--no-db] [--port] [--first]
 
@@ -120,7 +121,7 @@ ArmControl, send_arm                     US-03a AC1–AC4
 VehicleModel .command, .drive_keys       US-07 AC2, AC3
 VehicleModel .emergency_stop             US-07 AC4
 VehicleModel .tick, .leave, .take        US-07 AC5, AC6
-VehicleCamera, GazeboCamera              US-08 AC1–AC3
+VehicleCamera, GazeboCamera              US-08 AC1–AC3, US-11 AC1–AC6
 WebVehicleLink, VehicleModel .snapshot   US-08 AC4–AC6
 VehicleHistory, HistoryWriter            US-09 AC4
 HistoryReader, history_api               US-09 AC1–AC3, AC5

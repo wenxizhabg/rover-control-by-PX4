@@ -34,5 +34,6 @@
 <path d="M1070 92L1075.0 103.0L1065.0 103.0Z" fill="#333" stroke="#333"/>
 <path d="M955 228L670 228L670 92" fill="none" stroke="#333" stroke-width="1.3"/>
 <path d="M670 92L675.0 103.0L665.0 103.0Z" fill="#333" stroke="#333"/>
-<text x="812" y="218" font-size="17" text-anchor="middle" fill="#222">hình camera</text>
+<text x="812" y="218" font-size="17" text-anchor="middle" fill="#222">hình và lệnh xoay camera</text>
+<path d="M955 228L944 233L944 223Z" fill="#333" stroke="#333"/>
 </svg>

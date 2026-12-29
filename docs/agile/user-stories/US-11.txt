@@ -51,13 +51,13 @@ T2  Máy chủ: thêm lệnh xoay vào CameraSource, driver Gazebo và tin WebSo
     Trạng thái  : DONE (70e93ce, 112 passed)
 T3  Trang lái: vuốt, kéo chuột để xoay, nút về nhìn thẳng. Làm sau US-10/T1 vì cùng sửa trang lái
     Kiểm tay    : AC2, AC3, AC5
-    Trạng thái  : DONE
+    Trạng thái  : DONE (6deeb02)
 T4  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-11-acceptance.txt
     Người làm   : cả nhóm
-    Trạng thái  : TODO
+    Trạng thái  : DONE (AC1–AC6 đạt)
 
 4. CĂN CỨ
 ---------
-- Camera hiện gắn cứng ở đầu xe trong sim/sim.sh, không xoay được.
-- Gazebo có sẵn plugin điều khiển góc khớp (joint-position-controller), dự kiến dùng cho T1. Chưa thử.
+- Trước Sprint 07, camera gắn cứng ở đầu xe trong sim/sim.sh, không xoay được.
+- Gazebo dùng joint-position-controller cho hai khớp revolute. Khớp ngang không giới hạn góc, khớp dọc giới hạn ±30°.
 - Lệnh xoay đi chung đường với lệnh lái nên lỗi của camera không được lọt ra ngoài, giống lệnh đổi số hình mỗi giây (US-08).

@@ -2,7 +2,7 @@ SƠ ĐỒ USE CASE – CHÚ THÍCH
 =========================
 File nguồn : docs/diagrams/use-case/use-case.mmd
 File ảnh   : docs/diagrams/use-case/use-case.svg (Hình 4.1; cùng nội dung với file nguồn, bố cục xếp tay, xem docs/diagrams/README.txt)
-Phiên bản  : Sprint 6, khớp code commit 31ef031. UC1 đến UC4 giữ số cũ; UC5, UC6, UC7 là mới.
+Phiên bản  : Sprint 7, camera tại commit 6deeb02. UC1 đến UC4 giữ số cũ; UC5, UC6, UC7 là mới.
 
 1. SƠ ĐỒ NÀY NÓI GÌ
 -------------------
@@ -33,7 +33,7 @@ Use case:
 - UC4 Dừng khẩn cấp: bấm DỪNG KHẨN hoặc phím X; ga về 0, xe bị khóa, muốn chạy lại phải bấm Mở khóa.
 - UC5 Nhận / nhả quyền lái: xe đang trống thì bấm Lái để nhận. Người lái nhả quyền, rời xe hoặc rớt mạng thì xe tự khóa;
   xe đứng yên rồi người khác mới nhận được. UC5 nối với PX4 vì phải đợi xe báo đã khóa.
-- UC6 Xem camera: xem hình từ xe; chỉ người lái đổi được số hình mỗi giây.
+- UC6 Xem và xoay camera: xem hình từ xe; chỉ người lái được xoay camera, đưa về nhìn thẳng và đổi số hình mỗi giây.
 - UC7 Xem lại lịch sử lái: chọn một lần lái, xem nhật ký và phát lại đường chạy. Không cần chọn xe trước.
 
 Thứ tự dùng thường gặp: UC1 chọn xe -> UC5 bấm Lái -> UC2 mở khóa -> UC3 lái -> UC4 dừng khẩn -> UC7 xem lại.
@@ -61,5 +61,5 @@ UC2 | US-03a, US-07                   | rover/core/vehicle_model.py request_arm;
 UC3 | US-07 AC2, AC3                  | rover/core/vehicle_model.py command, drive_keys, MAX_REVERSE
 UC4 | US-07 AC4                       | rover/core/vehicle_model.py emergency_stop
 UC5 | US-07 AC5, AC6                  | rover/core/vehicle_model.py take, leave, _update_seat
-UC6 | US-08 AC1–AC3                   | rover/web/camera.py VehicleCamera; rover/web/controller.py nhánh camera_fps
+UC6 | US-08 AC1–AC3, US-11 AC1–AC6    | rover/web/camera.py VehicleCamera; rover/web/controller.py nhánh camera_fps và camera_look
 UC7 | US-09 AC1–AC5                   | rover/web/history_api.py; rover/web/static/history.js

@@ -6,11 +6,11 @@ Không ghi Đạt khi chưa chạy thử thật.
 
 THÔNG TIN LẦN KIỂM
 ------------------
-Ngày giờ kiểm      :
-Người kiểm         :
-Máy / hệ điều hành :
-Điện thoại         :
-Phiên bản code     :
+Ngày giờ kiểm      : 2026-12-30
+Người kiểm         : Vũ Duy Dương
+Máy / hệ điều hành : Ubuntu 26.04.1 LTS (máy dự án)
+Điện thoại         : Truy cập trang lái bằng trình duyệt web trên điện thoại
+Phiên bản code     : 3670d98 (camera 6deeb02), kèm sân thử yard
 
 CHUẨN BỊ
 --------
@@ -22,8 +22,9 @@ CHUẨN BỊ
 3. Dọn mô phỏng cũ (Terminal A):
        pkill -9 -f "gz sim"; pkill -9 -f px4
 4. Bật mô phỏng có camera (Terminal A), chờ dòng "Ctrl+C để tắt tất cả.":
-       MAP=rover sim/sim.sh
+       MAP=yard sim/sim.sh
 5. Bật máy chủ cho hai xe (Terminal B):
+       if [ -x venv/camera/bin/python ]; then export ROVER_CAMERA_PYTHON="$PWD/venv/camera/bin/python"; fi
        python -m rover.web.server ackermann ackermann --no-db
    Terminal B in địa chỉ dạng http://<IP máy>:8000.
 6. Máy tính mở http://localhost:8000. Điện thoại chung Wi-Fi mở http://<IP máy>:8000, cầm ngang.
@@ -34,52 +35,52 @@ TỪNG TIÊU CHÍ
 
 AC1 – Camera trên nóc
 Bước: chọn Xe 1, xem hình khi chưa xoay; bấm Lái, Mở khóa và cho xe chạy đều. Ghi thêm fps và RTF của Gazebo.
-    [ ] Hình nhìn từ nóc xe về phía trước
-    [ ] Thân xe không che quá 1/4 hình
-    [ ] Hình không rung khi xe chạy đều
+    [v] Hình nhìn từ nóc xe về phía trước
+    [v] Thân xe không che quá 1/4 hình
+    [v] Hình không rung khi xe chạy đều
     [v] Đã đo lại số hình/giây và Real Time Factor với 2 xe (ghi vào cột ghi chú AC1)
 
 AC2 – Xoay camera
 Bước: người lái kéo chuột ngang/dọc trên hình (máy tính) và vuốt ngang/dọc trên hình (điện thoại). Mở trang thứ hai xem cùng Xe 1.
-    [ ] Kéo/vuốt ngang trên máy tính và điện thoại: camera xoay ngang đủ một vòng quanh xe
-    [ ] Kéo/vuốt dọc: camera ngẩng và cúi, dừng ở ±30 độ (không quay lộn ngược)
-    [ ] Chiều xoay khớp với thao tác tay và đúng trục (ngẩng lên khi vuốt/kéo tương ứng)
-    [ ] Trang thứ hai (người đang xem) thấy cùng hình xoay theo
+    [v] Kéo/vuốt ngang trên máy tính và điện thoại: camera xoay ngang đủ một vòng quanh xe
+    [v] Kéo/vuốt dọc: camera ngẩng và cúi, dừng ở ±30 độ (không quay lộn ngược)
+    [v] Chiều xoay khớp với thao tác tay và đúng trục (ngẩng lên khi vuốt/kéo tương ứng)
+    [v] Trang thứ hai (người đang xem) thấy cùng hình xoay theo
 
 AC3 – Về nhìn thẳng
 Bước: khi camera đang nhìn thẳng, kiểm tra nút về nhìn thẳng; sau đó xoay camera sang bên rồi bấm nút đó.
-    [ ] Lúc camera đang nhìn thẳng: không hiện nút về nhìn thẳng
-    [ ] Lúc camera đang lệch: hiện nút về nhìn thẳng
-    [ ] Bấm nút về nhìn thẳng: camera quay về phía trước và nút ẩn đi
+    [v] Lúc camera đang nhìn thẳng: không hiện nút về nhìn thẳng
+    [v] Lúc camera đang lệch: hiện nút về nhìn thẳng
+    [v] Bấm nút về nhìn thẳng: camera quay về phía trước và nút ẩn đi
 
 AC4 – Chỉ người lái xoay được
 Bước: mở trang thứ hai vào xem Xe 1 đang có người lái, vuốt/kéo chuột trên hình camera.
-    [ ] Camera không xoay khi người xem vuốt hoặc kéo chuột
+    [v] Camera không xoay khi người xem vuốt hoặc kéo chuột
 
 AC5 – Vừa lái vừa xoay
 Bước: trên điện thoại cầm ngang, một ngón giữ cần ga/lái cho xe chạy, ngón khác vuốt hình camera; đang xoay thì bấm DỪNG KHẨN.
-    [ ] Xe chạy đúng theo cần, không khựng
-    [ ] Camera xoay không làm lệch hướng lái của xe
-    [ ] Đang xoay camera mà bấm DỪNG KHẨN: xe dừng và khóa ngay
+    [v] Xe chạy đúng theo cần, không khựng
+    [v] Camera xoay không làm lệch hướng lái của xe
+    [v] Đang xoay camera mà bấm DỪNG KHẨN: xe dừng và khóa ngay
 
 AC6 – Camera hỏng vẫn lái được
 Bước: dừng mô phỏng cũ, bật lại không có camera:
        pkill -9 -f "gz sim"; pkill -9 -f px4
-       CAMERAS=0 MAP=rover sim/sim.sh
+       CAMERAS=0 MAP=yard sim/sim.sh
       Vào Xe 1, bấm Lái, Mở khóa, kéo cần lái và vuốt trên màn hình, rồi bấm DỪNG KHẨN.
-    [ ] Trang báo "không có hình camera"
-    [ ] Vuốt trên màn hình không làm lỗi hay treo trang
-    [ ] Vẫn lái và dừng khẩn bình thường
+    [v] Trang báo "không có hình camera"
+    [v] Vuốt trên màn hình không làm lỗi hay treo trang
+    [v] Vẫn lái và dừng khẩn bình thường
 
 BẢNG KẾT QUẢ
 ------------
 Phần | Kết quả (Đạt / Không đạt) | Ghi chú
 -----+---------------------------+--------
-AC1  |                           | ~18 fps; RTT 8 ms, p95 13 ms (iPhone); RTF Gazebo 73.48% (2 xe, liberty)
-AC2  |                           |
-AC3  |                           |
-AC4  |                           |
-AC5  |                           |
-AC6  |                           |
+AC1  | Đạt                       | Số đo từ T1: ~18 fps; RTT 8 ms, p95 13 ms (iPhone); RTF Gazebo 73.48% (2 xe, liberty)
+AC2  | Đạt                       |
+AC3  | Đạt                       |
+AC4  | Đạt                       |
+AC5  | Đạt                       |
+AC6  | Đạt                       |
 
-Kết luận US-11:
+Kết luận US-11: Vũ Duy Dương xác nhận đạt toàn bộ AC1–AC6.

@@ -46,7 +46,7 @@ flowchart LR
     web <-->|"HTTP, WebSocket<br/>cổng 8000"| server
     server <-->|"MAVLink 2<br/>UDP 14540, 14541…"| px4
     server <-->|"ghi, đọc"| db
-    gz -->|"hình camera"| server
+    gz <-->|"hình và lệnh xoay camera"| server
     px4 <--> gz
 
     classDef ours fill:#cfe2ff,stroke:#000,stroke-width:1px,color:#000
