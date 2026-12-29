@@ -1,0 +1,348 @@
+<?xml version="1.0"?>
+<!-- Sân 60 m, trục X hướng Đông, Y hướng Bắc. Các kích thước tính theo mét. -->
+<sdf version="1.9">
+  <world name="yard">
+    <physics name="rover_physics" type="ode">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971057728974</latitude_deg>
+      <longitude_deg>8.546163739800146</longitude_deg>
+      <elevation>0</elevation>
+    </spherical_coordinates>
+    <scene>
+      <grid>false</grid>
+      <ambient>0.55 0.55 0.55 1</ambient>
+      <background>0.56 0.78 0.94 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0 0 30 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <direction>-0.3 0.4 -0.85</direction>
+      <diffuse>0.88 0.86 0.8 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+    </light>
+    <model name="practice_area">
+      <static>true</static>
+      <link name="ground">
+        <collision name="solid"><pose>0 0 -0.1 0 0 0</pose><geometry><box><size>60 60 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>0 0 -0.1 0 0 0</pose><geometry><box><size>60 60 0.2</size></box></geometry>
+          <material><ambient>.23 .27 .31 1</ambient><diffuse>.23 .27 .31 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="north">
+        <collision name="solid"><pose>0 30 0.55 0 0 0</pose><geometry><box><size>60 0.2 1.1</size></box></geometry></collision>
+        <visual name="paint"><pose>0 30 0.55 0 0 0</pose><geometry><box><size>60 0.2 1.1</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="north-1">
+        <collision name="solid"><pose>-24 30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>-24 30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="north1">
+        <collision name="solid"><pose>24 30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>24 30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="south">
+        <collision name="solid"><pose>0 -30 0.55 0 0 0</pose><geometry><box><size>60 0.2 1.1</size></box></geometry></collision>
+        <visual name="paint"><pose>0 -30 0.55 0 0 0</pose><geometry><box><size>60 0.2 1.1</size></box></geometry>
+          <material><ambient>1 .33 .015 1</ambient><diffuse>1 .33 .015 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="south-1">
+        <collision name="solid"><pose>-24 -30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>-24 -30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>1 .33 .015 1</ambient><diffuse>1 .33 .015 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="south1">
+        <collision name="solid"><pose>24 -30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>24 -30 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>1 .33 .015 1</ambient><diffuse>1 .33 .015 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="east">
+        <collision name="solid"><pose>30 0 0.55 0 0 0</pose><geometry><box><size>0.2 60 1.1</size></box></geometry></collision>
+        <visual name="paint"><pose>30 0 0.55 0 0 0</pose><geometry><box><size>0.2 60 1.1</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="east-1">
+        <collision name="solid"><pose>30 -24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>30 -24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="east1">
+        <collision name="solid"><pose>30 24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>30 24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="west">
+        <collision name="solid"><pose>-30 0 0.55 0 0 0</pose><geometry><box><size>0.2 60 1.1</size></box></geometry></collision>
+        <visual name="paint"><pose>-30 0 0.55 0 0 0</pose><geometry><box><size>0.2 60 1.1</size></box></geometry>
+          <material><ambient>.02 .67 .35 1</ambient><diffuse>.02 .67 .35 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="west-1">
+        <collision name="solid"><pose>-30 -24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>-30 -24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>.02 .67 .35 1</ambient><diffuse>.02 .67 .35 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="west1">
+        <collision name="solid"><pose>-30 24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry></collision>
+        <visual name="paint"><pose>-30 24 1.5 0 0 0</pose><geometry><box><size>0.55 0.55 3</size></box></geometry>
+          <material><ambient>.02 .67 .35 1</ambient><diffuse>.02 .67 .35 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="up">
+        <collision name="solid"><pose>7.0132164 0 0.3008772 0 -0.1325515 0</pose><geometry><box><size>6.053098 3 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>7.0132164 0 0.3008772 0 -0.1325515 0</pose><geometry><box><size>6.053098 3 0.2</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="top">
+        <collision name="solid"><pose>12 0 0.7 0 0 0</pose><geometry><box><size>4 3 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>12 0 0.7 0 0 0</pose><geometry><box><size>4 3 0.2</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="down">
+        <collision name="solid"><pose>16.9867836 0 0.3008772 0 0.1325515 0</pose><geometry><box><size>6.053098 3 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>16.9867836 0 0.3008772 0 0.1325515 0</pose><geometry><box><size>6.053098 3 0.2</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bank">
+        <collision name="solid"><pose>-14 0.0119145 0.2607123 0.1194289 0 0</pose><geometry><box><size>19 6.043046 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>-14 0.0119145 0.2607123 0.1194289 0 0</pose><geometry><box><size>19 6.043046 0.2</size></box></geometry>
+          <material><ambient>.02 .67 .35 1</ambient><diffuse>.02 .67 .35 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bank_return">
+        <collision name="solid"><pose>-14 5.9880855 0.2607123 -0.1194289 0 0</pose><geometry><box><size>19 6.043046 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>-14 5.9880855 0.2607123 -0.1194289 0 0</pose><geometry><box><size>19 6.043046 0.2</size></box></geometry>
+          <material><ambient>.02 .67 .35 1</ambient><diffuse>.02 .67 .35 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bridge_up">
+        <collision name="solid"><pose>-9.9822847 -16 0.8015817 0 -0.1780929 0</pose><geometry><box><size>10.160709 4 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>-9.9822847 -16 0.8015817 0 -0.1780929 0</pose><geometry><box><size>10.160709 4 0.2</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bridge">
+        <collision name="solid"><pose>0 -16 1.7 0 0 0</pose><geometry><box><size>10 4 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>0 -16 1.7 0 0 0</pose><geometry><box><size>10 4 0.2</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="bridge_down">
+        <collision name="solid"><pose>9.9822847 -16 0.8015817 0 0.1780929 0</pose><geometry><box><size>10.160709 4 0.2</size></box></geometry></collision>
+        <visual name="paint"><pose>9.9822847 -16 0.8015817 0 0.1780929 0</pose><geometry><box><size>10.160709 4 0.2</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pier-1_-1">
+        <collision name="solid"><pose>-4.6 -17.75 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry></collision>
+        <visual name="paint"><pose>-4.6 -17.75 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pier-1_1">
+        <collision name="solid"><pose>-4.6 -14.25 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry></collision>
+        <visual name="paint"><pose>-4.6 -14.25 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pier1_-1">
+        <collision name="solid"><pose>4.6 -17.75 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry></collision>
+        <visual name="paint"><pose>4.6 -17.75 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="pier1_1">
+        <collision name="solid"><pose>4.6 -14.25 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry></collision>
+        <visual name="paint"><pose>4.6 -14.25 0.8 0 0 0</pose><geometry><box><size>0.5 0.5 1.6</size></box></geometry>
+          <material><ambient>.04 .38 .87 1</ambient><diffuse>.04 .38 .87 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post0">
+        <collision name="solid"><pose>-21 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>-21 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post1">
+        <collision name="solid"><pose>-14 21 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>-14 21 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post2">
+        <collision name="solid"><pose>-7 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>-7 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post3">
+        <collision name="solid"><pose>0 21 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>0 21 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post4">
+        <collision name="solid"><pose>7 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>7 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post5">
+        <collision name="solid"><pose>14 21 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>14 21 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="post6">
+        <collision name="solid"><pose>21 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry></collision>
+        <visual name="paint"><pose>21 19 0.85 0 0 0</pose><geometry><box><size>0.65 0.65 1.7</size></box></geometry>
+          <material><ambient>.9 .11 .06 1</ambient><diffuse>.9 .11 .06 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="start0">
+        <visual name="paint"><pose>-1 0 0.003 0 0 0</pose><geometry><box><size>0.14 3 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow0_-1">
+        <visual name="paint"><pose>2 -0.23 0.003 0 0 0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow0_1">
+        <visual name="paint"><pose>2 0.23 0.003 0 0 -0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="start1">
+        <visual name="paint"><pose>-1 4 0.003 0 0 0</pose><geometry><box><size>0.14 3 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow1_-1">
+        <visual name="paint"><pose>2 3.77 0.003 0 0 0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow1_1">
+        <visual name="paint"><pose>2 4.23 0.003 0 0 -0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="start2">
+        <visual name="paint"><pose>-1 8 0.003 0 0 0</pose><geometry><box><size>0.14 3 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow2_-1">
+        <visual name="paint"><pose>2 7.77 0.003 0 0 0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow2_1">
+        <visual name="paint"><pose>2 8.23 0.003 0 0 -0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="start3">
+        <visual name="paint"><pose>-1 12 0.003 0 0 0</pose><geometry><box><size>0.14 3 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow3_-1">
+        <visual name="paint"><pose>2 11.77 0.003 0 0 0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="arrow3_1">
+        <visual name="paint"><pose>2 12.23 0.003 0 0 -0.55</pose><geometry><box><size>1 0.1 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line0">
+        <visual name="paint"><pose>2 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line1">
+        <visual name="paint"><pose>4.7 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line2">
+        <visual name="paint"><pose>7.4 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line3">
+        <visual name="paint"><pose>10.1 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line4">
+        <visual name="paint"><pose>12.8 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line5">
+        <visual name="paint"><pose>15.5 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line6">
+        <visual name="paint"><pose>18.2 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line7">
+        <visual name="paint"><pose>20.9 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line8">
+        <visual name="paint"><pose>23.6 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="line9">
+        <visual name="paint"><pose>26.3 6 0.003 0 0 0</pose><geometry><box><size>1.45 0.12 0.006</size></box></geometry>
+          <material><ambient>1 .68 .03 1</ambient><diffuse>1 .68 .03 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="lane0">
+        <visual name="paint"><pose>13 2 0.003 0 0 0</pose><geometry><box><size>27 0.12 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+      <link name="lane1">
+        <visual name="paint"><pose>13 14 0.003 0 0 0</pose><geometry><box><size>27 0.12 0.006</size></box></geometry>
+          <material><ambient>.95 .97 1 1</ambient><diffuse>.95 .97 1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

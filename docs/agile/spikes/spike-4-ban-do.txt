@@ -1,13 +1,13 @@
-SPIKE 4 – Cảnh thành phố trong Gazebo
+SPIKE 4 – Sân thử và cảnh thành phố trong Gazebo
 =====================================
 Story      : US-08
-Câu hỏi    : Cảnh thành phố có đủ mốc để đối chiếu hình camera và chạy được hai xe trên máy thử không?
+Câu hỏi    : Sân nào chạy được hai xe và có đủ mốc để kiểm tra camera, độ nghiêng ngang và dọc?
 Giới hạn   : 1,5 giờ
 Phụ thuộc  : Độc lập
-Trạng thái : TODO
+Trạng thái : DONE
 Phụ trách  : Đinh Trần Thảo Phương
 Người kiểm : Cả nhóm
-Nhánh      : s05/spike-4-ban-do
+Nhánh      : main
 
 KIỂM TRA TỰ ĐỘNG
 ----------------
@@ -16,8 +16,8 @@ Kiểm tra cấu trúc XML của SDF, tên world và các đường dẫn tài n
 
 THỬ TAY TRÊN MÔ PHỎNG
 ----------------------
-- Dự kiến đối chiếu sân trống với cảnh city chuyển từ small_city.world. Giữ nguồn và giấy phép GPL-3.0. Không sửa bản cài PX4.
-- Nếu thử thêm Liberty, dùng tài nguyên có sẵn trên máy, ghi riêng kết quả và không đưa mô hình vào Git.
+- Dùng Yard 60 × 60 m làm mặc định. City là tùy chọn, giữ nguồn và giấy phép GPL-3.0 của bản đồ chuyển từ small_city.world.
+- Nạp sân trống rover.sdf qua biến MAP để kiểm tra đường dẫn SDF tùy chỉnh.
 - Kiểm tra vị trí xuất phát, va chạm, chọn mốc dễ nhận biết. Đo hệ số thời gian thực (RTF) cùng thời lượng với hai xe, tắt camera.
 
 CĂN CỨ KẾT LUẬN
@@ -26,7 +26,25 @@ Ghi cảnh nạp được, mốc nhận diện và RTF từng cảnh. Nếu khô
 
 KẾT QUẢ THỬ NGHIỆM
 ------------------
-Ngày, thời lượng, commit và cấu hình:
-Kết quả pytest và minh chứng thử tay:
-Số đo, giới hạn và vấn đề còn mở:
-Kết luận và đề xuất cho US-08:
+Hai xe Ackermann, ga 35%, Gazebo không giao diện, tắt camera. Lấy trung bình RTF từ topic stats trong 6 giây.
+- Sân rover: 59 mẫu, RTF 99,99%. Sau khi hủy xe A, xe B vẫn chạy ở 1,03 m/s.
+- City: lần đầu xe B ở y = 4 m chậm còn 0,04 m/s. Sau khi đổi sang y = -2 m, đo 60 mẫu,
+  RTF 98,26%. Cuối khoảng đo, hai xe chạy ở 1,08 và 1,05 m/s. Hủy A xong, B vẫn chạy ở 1,06 m/s.
+  Cả hai sân đều hủy được xe B sau khi rời trang. Các lượt đo này không kết nối MySQL.
+- Yard: 60 mẫu, RTF 99,99%. Xe 1 chạy thẳng về Đông, lên cao 0,8 m rồi xuống dốc.
+  Độ lớn góc pitch đo từ tư thế trong Gazebo khoảng 7,6° ở cả hai chiều. Sau khi hủy xe 1, xe 2 vẫn chạy ở 1,02 m/s.
+- Lượt riêng đặt xe 1 lên mặt nghiêng ngang và xe 2 lên đường dẫn cầu bằng dịch vụ set_pose của Gazebo.
+  Xe 1 có góc roll ổn định khoảng 6,84°. Xe 2 leo tới độ cao 1,79 m ở đầu mặt cầu.
+- pytest tests spikes/web -q đạt 86 test. Gazebo xác nhận yard.sdf hợp lệ.
+- Cần quan sát đài phun nước, cây và dãy cửa hàng, kiểm tra va chạm khi mở giao diện Gazebo.
+  Gazebo báo thiếu ảnh wheels3.png của mẫu hatchback. Chưa đo RTF khi bật giao diện hoặc camera.
+
+CÁCH CHẠY
+---------
+Kích hoạt venv ở thư mục dự án. Yard dùng hình học trực tiếp trong SDF. Lần đầu mở City cần Internet nếu chưa có tài nguyên Gazebo Fuel.
+    spikes/web/sim.sh
+    MAP=spikes/web/worlds/city.sdf spikes/web/sim.sh
+    MAP="$HOME/PX4-Autopilot/Tools/simulation/gz/worlds/rover.sdf" spikes/web/sim.sh
+Chỉ dùng SDF tin cậy, có một world và vị trí xuất phát trống. Đường dẫn tương đối tính từ thư mục gọi lệnh.
+Trên Yard, tường Bắc đỏ, Đông xanh dương, Nam cam, Tây xanh lá. Dốc vàng ở phía Đông,
+mặt nghiêng xanh lá ở phía Tây, cầu xanh dương ở phía Nam và các cột ở phía Bắc.

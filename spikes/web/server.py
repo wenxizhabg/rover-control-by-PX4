@@ -53,8 +53,12 @@ class GazeboFleet:
 
     async def spawn (self, slot):
         link = WebVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
+        # Trên City, hai hàng sát tim đường tránh dãy cửa hàng phía bắc.
+        x, y = (0, slot * 4)
+        if os .environ ["PX4_GZ_WORLD"] == "city":
+            x, y = -4 * (slot // 2), (slot % 2) * -2
         env = dict (os .environ, PX4_SIM_MODEL = "gz_rover_ackermann", PX4_SYS_AUTOSTART = "51000",
-                    PX4_GZ_STANDALONE = "1", PX4_GZ_NO_FOLLOW = "1", PX4_GZ_MODEL_POSE = f"0,{slot * 4},0.2")
+                    PX4_GZ_STANDALONE = "1", PX4_GZ_NO_FOLLOW = "1", PX4_GZ_MODEL_POSE = f"{x},{y},0.2")
         try:
             with tempfile .NamedTemporaryFile (prefix = f"rover-{slot}-", suffix = ".log", delete = False) as log:
                 print (f"Xe {slot + 1}: {log .name}", flush = True)
@@ -88,7 +92,7 @@ class GazeboFleet:
                 os .killpg (proc .pid, signal .SIGKILL)
                 await proc .wait ()
         result = await asyncio .create_subprocess_exec (
-            "gz", "service", "-s", "/world/rover/remove", "--reqtype", "gz.msgs.Entity",
+            "gz", "service", "-s", f"/world/{os .environ ['PX4_GZ_WORLD']}/remove", "--reqtype", "gz.msgs.Entity",
             "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req",
             f'name: "rover_ackermann_{slot}", type: MODEL', stdout = asyncio .subprocess .PIPE)
         output, _ = await result .communicate ()
