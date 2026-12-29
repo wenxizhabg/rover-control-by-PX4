@@ -26,7 +26,7 @@
 </div>
 
 <div id="stage">
-  <img id="cam" alt="" hidden>
+  <img id="cam" alt="" draggable="false" hidden>
   <div id="nocam" hidden>không có hình camera</div>
   <div id="status">
     <div><b id="vehicle"></b> <span id="link">đang kết nối…</span></div>
@@ -36,6 +36,7 @@
   <div id="buttons">
     <div id="controls">
       <button id="take">Lái</button><button id="unlock">Mở khóa</button><button id="more" aria-expanded="false" aria-controls="menu">Menu</button>
+      <button id="forwardView" hidden>Nhìn thẳng</button>
       <div id="menu" hidden>
         <button id="release">Nhả lái</button><button id="exit">Đổi xe</button><button id="full">Toàn màn hình</button>
         <select id="fps" aria-label="Số hình camera mỗi giây"><option value="5">5 hình/s</option><option value="10">10 hình/s</option><option value="15">15 hình/s</option><option value="30">30 hình/s</option></select>

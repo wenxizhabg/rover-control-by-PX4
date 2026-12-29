@@ -182,6 +182,8 @@ Tên phải khớp với xe trong Gazebo: cùng một mức lái, xe ackermann h
 
 Thêm `--no-db` để không lưu lịch sử. MySQL chưa chạy thì vẫn lái được, chỉ không xem được lịch sử.
 
+Tiến trình camera dùng `/usr/bin/python3` và cần nhập được `gz.transport13`, `gz.msgs10` và `PIL.Image`. Nếu các thư viện này nằm trong môi trường Python khác, đặt `ROVER_CAMERA_PYTHON` trỏ tới file thực thi Python của môi trường đó trước khi bật máy chủ.
+
 ### Mở trang
 - Trên máy đang chạy: `http://localhost:8000`
 - Điện thoại chung Wi-Fi: địa chỉ máy chủ in ra, dạng `http://<IP máy>:8000`, cầm ngang để lái. Trên iPhone muốn toàn màn hình thì thêm trang vào màn hình chính rồi mở từ biểu tượng.
@@ -191,6 +193,8 @@ App chưa có mật khẩu, nên chỉ dùng trong mạng nội bộ, không m�
 
 ## Cách lái
 Nhập tên, chọn xe, bấm **Lái** rồi **Mở khóa**.
+
+Khi có hình, người lái vuốt hoặc kéo chuột trên hình để nhìn quanh xe, kéo lên để ngẩng và kéo xuống để cúi (tối đa 30°). Có thể giữ cần bằng một ngón và vuốt bằng ngón khác. Bấm **Nhìn thẳng** để đưa camera về phía trước. Mọi người xem cùng xe thấy cùng góc nhìn.
 
 | Thao tác | Cần gạt, nút | Phím (máy tính) |
 |---|---|---|

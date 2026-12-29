@@ -55,7 +55,8 @@ spawn_with_camera() {
     <pose relative_to="base_link">0 0 0.55 0 0 0</pose>
     <inertial><mass>0.01</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
   </link>
-  <joint name="camera_pan_joint" type="continuous">
+  <!-- Gazebo Harmonic thay continuous bằng khớp cố định. Revolute không đặt giới hạn góc cho phép quay nhiều vòng. -->
+  <joint name="camera_pan_joint" type="revolute">
     <parent>base_link</parent><child>camera_pan_link</child>
     <axis><xyz>0 0 1</xyz><dynamics><damping>0.05</damping></dynamics></axis>
   </joint>

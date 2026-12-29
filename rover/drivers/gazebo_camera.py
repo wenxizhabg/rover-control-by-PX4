@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+import os
 import pathlib
 import struct
 
@@ -17,6 +18,7 @@ class GazeboCamera:
     def __init__ (self, name: str, topic: str, fps: int = 15) -> None:
         self .fps = fps
         self .pan = 0.0
+        self ._joint_pan = 0.0
         self .tilt = 0.0
         self ._name = name
         self ._topic = topic
@@ -41,11 +43,17 @@ class GazeboCamera:
         if not math .isfinite (pan) or not math .isfinite (tilt):
             return False
         wrapped = ((float (pan) + 180.0) % 360.0) - 180.0
+        # Trang thấy góc trong một vòng. Khớp cần góc liên tục để từ 179° tới -179° chỉ quay thêm 2°.
+        self ._joint_pan += math .remainder (wrapped - self .pan, 360.0)
         self .pan = 180.0 if wrapped == -180.0 else wrapped
         self .tilt = max (-MAX_TILT_DEG, min (MAX_TILT_DEG, float (tilt)))
         if self ._process is not None and self ._process .returncode is None:
-            self ._process .stdin .write (f"look {self .pan:.2f} {self .tilt:.2f}\n" .encode ())
+            self ._write_look ()
         return True
+
+    def _write_look (self) -> None:
+        """Gửi góc đích của hai khớp cho tiến trình đọc camera."""
+        self ._process .stdin .write (f"look {self ._joint_pan:.2f} {self .tilt:.2f}\n" .encode ())
 
     async def start (self) -> None:
         if self ._task is None:
@@ -68,11 +76,12 @@ class GazeboCamera:
             process = None
             try:
                 process = await asyncio .create_subprocess_exec (
-                    "/usr/bin/python3", str (READER), self ._topic, str (self .fps), stdin = asyncio .subprocess .PIPE, stdout = asyncio .subprocess .PIPE
+                    os .environ .get ("ROVER_CAMERA_PYTHON", "/usr/bin/python3"), str (READER), self ._topic, str (self .fps),
+                    stdin = asyncio .subprocess .PIPE, stdout = asyncio .subprocess .PIPE
                 )
                 self ._process = process
-                if self .pan != 0.0 or self .tilt != 0.0:
-                    process .stdin .write (f"look {self .pan:.2f} {self .tilt:.2f}\n" .encode ())
+                if self ._joint_pan != 0.0 or self .tilt != 0.0:
+                    self ._write_look ()
                 while True:
                     size, at = HEADER .unpack (await process .stdout .readexactly (HEADER .size))
                     frame = (at, await process .stdout .readexactly (size))

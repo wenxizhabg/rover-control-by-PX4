@@ -200,3 +200,12 @@ def test_gazebo_camera_writes_look_command ():
     source ._process = FakeProcess ()
     assert source .set_look (45, -15) is True
     assert source ._process .stdin .lines == [b"look 45.00 -15.00\n"]
+
+    # US-11 AC2, AC3: đi qua phía sau xe rồi về nhìn thẳng theo đường ngắn.
+    for angle in (179, -179, -90, 0):
+        source .set_look (angle, 0)
+    assert source ._process .stdin .lines [1:] == [
+        b"look 179.00 0.00\n", b"look 181.00 0.00\n",
+        b"look 270.00 0.00\n", b"look 360.00 0.00\n",
+    ]
+    assert source .pan == 0

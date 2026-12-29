@@ -51,7 +51,7 @@ T2  Máy chủ: thêm lệnh xoay vào CameraSource, driver Gazebo và tin WebSo
     Trạng thái  : DONE (70e93ce, 112 passed)
 T3  Trang lái: vuốt, kéo chuột để xoay, nút về nhìn thẳng. Làm sau US-10/T1 vì cùng sửa trang lái
     Kiểm tay    : AC2, AC3, AC5
-    Trạng thái  : TODO
+    Trạng thái  : DONE
 T4  Kiểm thử chấp nhận, ghi vào docs/acceptance/US-11-acceptance.txt
     Người làm   : cả nhóm
     Trạng thái  : TODO

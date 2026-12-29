@@ -20,7 +20,7 @@ Task      | Người   | Mô tả ngắn                                  | Ph�
 US-10/T1  | Hoàng   | Gộp nút Mở khóa / Khóa, menu                | –            | DONE       | 45e8a25
 US-11/T1  | Hoàng   | Camera lên nóc, khớp xoay trong mô phỏng    | –            | DONE       | f49b27e
 US-11/T2  | Hoàng   | Lệnh xoay camera ở máy chủ, giới hạn góc    | US-11/T1     | DONE       | 70e93ce
-US-11/T3  | Hoàng   | Vuốt, kéo chuột để xoay, nút về nhìn thẳng  | US-10/T1, T2 | TODO       |
+US-11/T3  | Hoàng   | Vuốt, kéo chuột để xoay, nút về nhìn thẳng  | US-10/T1, T2 | DONE       |
 US-12/T0  | Hoàng   | Spike lộ trình tự chạy, tối đa 2 giờ        | –            | TODO       |
 US-10/T2  | cả nhóm | Kiểm thử chấp nhận US-10                    | US-10/T1     | DONE       |
 US-11/T4  | cả nhóm | Kiểm thử chấp nhận US-11                    | US-11/T3     | TODO       |

@@ -62,7 +62,7 @@ function connect() {
       else joined = null;
       return;
     }
-    if (m.type === 'lobby') { state = null; showMenu(false); drawLobby(m.vehicles); return; }
+    if (m.type === 'lobby') { state = null; syncCamera(); showMenu(false); drawLobby(m.vehicles); return; }
     if (m.type === 'echo') {
       lastRtt = performance.now() - m.t; rtts.push(lastRtt); if (rtts.length > 200) rtts.shift();
       return;
@@ -122,6 +122,7 @@ function drawMotion(speed, roll, pitch, heading) {
 
 function draw() {
   const s = state;
+  updateCameraControls();
   for (const l of [thr, str]) l.el.classList.toggle('off', !(s && s.role === 'driver' && s.can_drive));
   if (!s) {
     showMenu(false);
@@ -152,6 +153,42 @@ function draw() {
 
 // Camera đi bằng WebSocket riêng. Hiện xong một hình mới báo để nhận hình tiếp, nên mạng chậm thì ít hình hơn chứ không trễ dồn.
 let cam = null, camFor = null, camTimes = [];
+let cameraDrag = null;
+const canRotate = () => isDriver() && state.id === camFor && state.camera_pan != null && !$('cam').hidden;
+
+function updateCameraControls() {
+  const enabled = canRotate();
+  if (!enabled) cameraDrag = null;
+  $('cam').classList.toggle('rotatable', enabled);
+  $('forwardView').hidden = !enabled || (state.camera_pan === 0 && state.camera_tilt === 0);
+}
+
+// Chỉ bắt ngón chạm vào hình. Ngón giữ cần lái và các nút vẫn nhận sự kiện riêng.
+$('cam').onpointerdown = e => {
+  if (!canRotate() || cameraDrag || e.button !== 0) return;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  cameraDrag = { pointer: e.pointerId, x: e.clientX, y: e.clientY, pan: state.camera_pan, tilt: state.camera_tilt };
+};
+$('cam').onpointermove = e => {
+  const drag = cameraDrag;
+  if (!drag || drag.pointer !== e.pointerId || !canRotate()) return;
+  // Kéo sang trái tăng pan, kéo lên tăng tilt. Cộng từng bước để đảo chiều ngay khi chạm giới hạn.
+  drag.pan += (drag.x - e.clientX) * 180 / e.currentTarget.clientWidth;
+  drag.tilt = Math.max(-30, Math.min(30, drag.tilt + (drag.y - e.clientY) / 5));
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  send({ type: 'camera_look', pan: drag.pan, tilt: drag.tilt });
+};
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  $('cam').addEventListener(event, e => {
+    if (cameraDrag?.pointer === e.pointerId) cameraDrag = null;
+  });
+}
+$('forwardView').onclick = () => {
+  cameraDrag = null;
+  if (canRotate()) send({ type: 'camera_look', pan: 0, tilt: 0 });
+};
+
 function syncCamera() {
   const want = state && !document.hidden ? state.id : null;
   if (want !== camFor) {
@@ -162,6 +199,7 @@ function syncCamera() {
   const now = performance.now();
   camTimes = camTimes.filter(t => now - t < 2000);
   $('cam').hidden = !camTimes.length;    // hình đứng quá 2 giây thì ẩn, để không lái theo hình cũ
+  updateCameraControls();
   $('camtext').textContent = camTimes.length ? `camera ${(camTimes.length / 2).toFixed(0)} hình/s` : '';
   $('nocam').hidden = want === null || camTimes.length > 0;
 }
