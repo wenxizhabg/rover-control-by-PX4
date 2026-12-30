@@ -71,7 +71,7 @@ footer strong { color: #b7d6ec; font-size: .86em }
   #estop { padding-inline: 8px }
 }
 @media (max-width: 560px) {
-  #drive { grid-template-columns: var(--gas) auto 1fr 45% }
+  #drive { grid-template-columns: var(--gas) 58px minmax(0, 1fr) minmax(100px, 34%) }
   .info { flex-basis: 100% }
 }
 
@@ -86,12 +86,35 @@ footer strong { color: #b7d6ec; font-size: .86em }
 #camera.rotatable { touch-action: none; cursor: grab }
 #camera.rotatable:active { cursor: grabbing }
 #drive > :is(header, .lever, #brake, #gauges) { z-index: 2 }
-#map-panel { position: absolute; inset: 0; z-index: 1; background: #111c2c;
-  display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center;
-  padding: clamp(52px, 18dvh, 145px) var(--gap) clamp(68px, 22dvh, 110px); gap: 4px }
-.map-controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px }
-.map-controls button { min-height: 34px; padding-inline: 8px }
-#route-map { height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain; touch-action: manipulation }
+#drive.map-open { height: 100%; background: #111c2c;
+  grid-template-rows: auto minmax(0, 1fr) auto }
+#drive.map-open :is(#gauges, #camera, #camera-status, #camera-forward),
+#drive.map-open + #journal { display: none }
+#drive.map-open #gas { grid-row: 2 / 4 }
+#drive.map-open :is(#brake, #steer) { grid-row: 3 }
+#map-panel { grid-column: 2 / -1; grid-row: 2; min-width: 0; align-self: stretch;
+  display: grid; grid-template: "image tools" minmax(0, 1fr) / minmax(0, 1fr) clamp(108px, 16vw, 180px);
+  gap: var(--gap) }
+.map-controls { grid-area: tools; display: flex; flex-direction: column; justify-content: safe center;
+  min-height: 0; overflow: auto; gap: 5px }
+.map-controls button { min-height: 44px; padding-inline: 6px }
+#map-status { min-height: 1.35em; overflow-wrap: anywhere }
+.map-viewport { grid-area: image; container-type: size; display: grid; place-items: center; min-width: 0 }
+#route-map { display: block; width: min(100cqw, 100cqh); height: auto; aspect-ratio: 1; touch-action: manipulation }
+@media (max-height: 420px) and (orientation: landscape) {
+  #drive.map-open :is(#brake, #steer) { height: 44px }
+  #drive.map-open #steer .track { top: 64% }
+  #drive.map-open #steer .track i { width: 24px; height: 24px }
+  #map-panel { grid-template-columns: minmax(0, 1fr) 158px }
+  .map-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: safe center }
+  #map-status { grid-column: 1 / -1 }
+  .map-controls button { font-size: 12px }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  #map-panel { grid-template: "image" minmax(0, 1fr) "tools" auto / minmax(0, 1fr) }
+  .map-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #map-status { grid-column: 1 / -1 }
+}
 #camera-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; text-align: center }
 #gauges { grid-column: 3; grid-row: 2; justify-self: center; max-width: 100%;
   text-align: center; pointer-events: none; color: var(--dial-text);
@@ -125,6 +148,11 @@ footer strong { color: #b7d6ec; font-size: .86em }
   #gauges figure { width: 140px; font-size: 15px }
   #speed { min-width: 130px }
   #speed b { font-size: 64px }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  #speed { min-width: 40px }
+  #speed b { font-size: 24px }
+  #gauges figcaption span { min-width: 0 }
 }
 
 #entry .history-link { justify-self: start; color: var(--cyan); padding-block: 4px }

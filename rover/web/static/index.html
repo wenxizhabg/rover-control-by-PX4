@@ -45,8 +45,12 @@
         <span id="map-status" role="status"></span>
         <button id="route-undo" type="button" disabled>Bỏ điểm cuối</button>
         <button id="route-clear" type="button" disabled>Xóa lộ trình</button>
+        <button id="route-start" type="button" disabled>Bắt đầu</button>
+        <button id="route-cancel" type="button" disabled>Hủy tự hành</button>
       </div>
-      <canvas id="route-map" width="700" height="700" aria-label="Ảnh sân và lộ trình" hidden></canvas>
+      <div class="map-viewport">
+        <canvas id="route-map" width="700" height="700" aria-label="Ảnh sân và lộ trình" hidden></canvas>
+      </div>
     </section>
     <div id="gas" class="lever">
       <b>GA</b>

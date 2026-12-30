@@ -7,7 +7,10 @@ function closeRouteMap() {
   mapRequest += 1;
   routeMap = null;
   $('map-panel').hidden = true;
+  $('drive').classList.remove('map-open');
   $('map-toggle').setAttribute('aria-expanded', 'false');
+  $('map-toggle').textContent = 'Bản đồ';
+  updateCameraControls();
 }
 
 $('map-toggle').onclick = async () => {
@@ -17,7 +20,10 @@ $('map-toggle').onclick = async () => {
   }
   const request = ++mapRequest;
   $('map-panel').hidden = false;
+  $('drive').classList.add('map-open');
   $('map-toggle').setAttribute('aria-expanded', 'true');
+  $('map-toggle').textContent = 'Đóng bản đồ';
+  updateCameraControls();
   $('map-status').textContent = 'Đang chụp ảnh toàn sân…';
   drawRouteMap();
   try {
@@ -42,13 +48,29 @@ function mapMatches() {
   return state && routeMap && routeMap.world === state.map_world;
 }
 
+function followingRoute() {
+  return Number.isInteger(state?.route_target);
+}
+
+function canPrepareRoute() {
+  return mapMatches() && state.role === 'driver' && !pending &&
+    !followingRoute() && state.map_position && Number.isFinite(state.heading) && state.route?.length;
+}
+
 function drawRouteMap() {
   if ($('map-panel').hidden) return;
   const canvas = $('route-map');
   const ready = mapMatches();
   canvas.hidden = !ready;
-  const editable = ready && state.role === 'driver' && state.route?.length;
+  const following = followingRoute();
+  const editable = ready && state.role === 'driver' && !pending && !following && state.route?.length;
   $('route-undo').disabled = $('route-clear').disabled = !editable;
+  const prepared = canPrepareRoute();
+  const start = $('route-start');
+  start.disabled = !prepared || (!state.can_drive && !state.can_arm);
+  start.textContent = prepared && state.arming ? 'Đang mở khóa…' :
+    prepared && state.can_arm ? 'Mở khóa xe' : 'Bắt đầu';
+  $('route-cancel').disabled = state?.role !== 'driver' || !following || pending;
   if (!ready) {
     if (routeMap) $('map-status').textContent = state?.map_world ? 'Ảnh không khớp sân.' : 'Thiếu quy đổi của sân.';
     return;
@@ -67,14 +89,17 @@ function drawRouteMap() {
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 25px system-ui';
   points.forEach(([x,y], i) => {
-    ctx.fillStyle = '#101a2b';
+    const current = i === state.route_target;
+    ctx.fillStyle = current ? '#42e2ef' : '#101a2b';
     ctx.beginPath();
     ctx.arc(x,y,19,0,2 * Math.PI);
     ctx.fill();
-    ctx.fillStyle = '#ffe299';
+    ctx.fillStyle = current ? '#101a2b' : '#ffe299';
     ctx.fillText(i + 1,x,y);
   });
-  $('map-status').textContent = state.map_position ? routeMap.world : 'Đang chờ vị trí xe.';
+  const progress = following ? `Điểm ${state.route_target + 1}/${points.length}` :
+    state.route_status || (state.map_position ? routeMap.world : 'Đang chờ vị trí xe.');
+  if ($('map-status').textContent !== progress) $('map-status').textContent = progress;
   if (!state.map_position || !Number.isFinite(state.heading)) return;
   ctx.save();
   ctx.translate(...pixel(state.map_position));
@@ -92,7 +117,7 @@ function drawRouteMap() {
 }
 
 function editRoute(action, point) {
-  if (!mapMatches() || state.role !== 'driver' || pending) return;
+  if (!mapMatches() || state.role !== 'driver' || pending || followingRoute()) return;
   send({type:'route_edit', epoch:state.epoch, action, point});
 }
 
@@ -107,3 +132,11 @@ $('route-map').onclick = e => {
 };
 $('route-undo').onclick = () => editRoute('undo');
 $('route-clear').onclick = () => editRoute('clear');
+$('route-start').onclick = () => {
+  if (!canPrepareRoute()) return;
+  if (state.can_drive) send({type:'route_start', epoch:state.epoch});
+  else if (state.can_arm) send({type:'arm'});
+};
+$('route-cancel').onclick = () => {
+  if (state?.role === 'driver' && !pending && followingRoute()) send({type:'route_cancel', epoch:state.epoch});
+};

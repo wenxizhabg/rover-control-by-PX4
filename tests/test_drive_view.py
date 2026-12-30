@@ -72,7 +72,8 @@ try {
   const frame = el('drive').getBoundingClientRect();
   check(Math.abs(frame.height/innerHeight - 0.8) < .02 &&
     document.documentElement.scrollWidth <= innerWidth &&
-    document.documentElement.scrollHeight <= innerHeight, 'AC2 layout');
+    document.documentElement.scrollHeight <= innerHeight, 'AC2 layout ' +
+    [frame.height,innerWidth,innerHeight,document.documentElement.scrollWidth,document.documentElement.scrollHeight]);
   const rect = id => el(id).getBoundingClientRect();
   el('fullscreen').click();
   check(document.fullscreenElement && el('fullscreen').textContent === 'Thoát toàn màn hình',
@@ -161,6 +162,12 @@ try {
     check(el('horizon-card').getAttribute('transform') === 'rotate(12) translate(0 -7.2)',
       'opposite attitude direction');
   }
+  for (const [heading, label] of [[359,'359° Bắc'], [359.75,'0° Bắc'], [0,'0° Bắc'], [1,'1° Bắc']]) {
+    incoming({...state,role:'viewer',epoch:7,id:2,heading});
+    check(el('heading').textContent === label &&
+      el('compass-card').getAttribute('transform') === 'rotate(' + (-heading) + ')',
+      'compass crosses north with matching numeric and geographic heading');
+  }
   incoming({...state,role:'viewer',epoch:7,id:2,speed:null});
   check(el('speed').textContent.includes('—') && el('horizon').classList.contains('unknown'), 'stale telemetry');
   check(el('compass').classList.contains('unknown') && el('heading').textContent === '—' &&
@@ -171,7 +178,8 @@ try {
   check(el('camera-forward').hidden, 'viewer has no camera control');
   incoming(aimState);
   const center = rect('camera').width / 2;
-  check(document.elementFromPoint(center, rect('camera').top + 100) === el('camera'),
+  const openCameraY = Math.max(rect('camera').top + 100, el('drive').querySelector('header').getBoundingClientRect().bottom + 8);
+  check(document.elementFromPoint(center, openCameraY) === el('camera'),
     'camera receives pointer events');
   cameraPoint('pointerdown','mouse',1,center,200);
   cameraPoint('pointermove','mouse',1,0,0);
@@ -204,6 +212,22 @@ try {
   incoming(mapState);
   await el('map-toggle').onclick();
   check(!el('map-panel').hidden && !el('route-map').hidden, 'show current world map');
+  check(!rect('gauges').width && !rect('journal').height, 'map uses space from gauges and journal');
+  check(rect('route-map').height >= innerHeight * .42 &&
+    Math.abs(rect('route-map').width - rect('route-map').height) < 1,
+    'large map stays square (' + rect('route-map').width + '×' + rect('route-map').height + ')');
+  check(rect('route-map').bottom <= rect('brake').top &&
+    rect('brake').bottom <= innerHeight && rect('estop').bottom <= innerHeight,
+    'map leaves safety controls accessible');
+  check(rect('route-start').height >= 44, 'map controls support touch');
+  const mapContext = el('route-map').getContext('2d');
+  let markerAngle;
+  const originalRotate = mapContext.rotate.bind(mapContext);
+  mapContext.rotate = angle => { markerAngle = angle; originalRotate(angle); };
+  for (const heading of [0, 90, 180, 270, 359, 0]) {
+    incoming({...mapState,heading});
+    check(Math.abs(markerAngle - heading * Math.PI / 180) < 1e-9, 'map marker follows yaw including north crossing');
+  }
   const mapRect = rect('route-map');
   const mapClick = (x,y) => el('route-map').dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y}));
   mapClick(mapRect.left + mapRect.width / 2, mapRect.top + mapRect.height / 2);
@@ -217,11 +241,39 @@ try {
   check(last().action === 'undo', 'remove last waypoint');
   el('route-clear').click();
   check(last().action === 'clear', 'clear waypoint list');
+  incoming({...mapState,heading:null,route:[[0,0],[2,2]]});
+  check(el('route-start').disabled, 'missing heading blocks start');
+  incoming({...mapState,heading:90,route:[[0,0],[2,2]],route_target:null});
+  check(!el('route-start').disabled, 'ready route can start');
+  el('route-start').click();
+  check(last().type === 'route_start' && last().epoch === mapState.epoch, 'start sends current epoch');
+  incoming({...mapState,heading:90,route:[[0,0],[2,2]],route_target:1,route_status:'Đang tự hành.'});
+  check(el('map-status').textContent.includes('2/2') && el('route-start').disabled &&
+    el('route-undo').disabled && !el('route-cancel').disabled, 'route progress and controls');
+  el('route-cancel').click();
+  check(last().type === 'route_cancel', 'cancel active route');
+  incoming({...mapState,route_target:null,route_status:'Người lái đã hủy lộ trình.'});
+  check(el('map-status').textContent.includes('đã hủy'), 'show stop reason');
   incoming({...mapState,role:'viewer'});
   mapClick(mapRect.left + 10, mapRect.top + 10);
-  check(last().action === 'clear', 'viewer cannot edit route');
+  check(last().type === 'route_cancel' && el('route-start').disabled, 'viewer cannot edit or start route');
+  const nextRun = {...mapState,epoch:8,armed:false,can_drive:false,route:[[2,2]],route_target:null};
+  incoming({...nextRun,stopping:true,can_arm:false});
+  check(el('route-start').disabled && el('arm').disabled, 'wait for fresh GPS before offering rearm');
+  incoming({...nextRun,can_arm:true,route_status:'Đã tới đích và xe đã đứng yên.'});
+  check(!el('route-start').disabled && el('route-start').textContent === 'Mở khóa xe', 'offer to rearm on map');
+  el('route-start').click();
+  check(last().type === 'arm', 'rearm is an explicit action');
+  incoming({...nextRun,epoch:9,can_arm:false,arming:true});
+  check(el('route-start').disabled && last().type === 'arm', 'wait for actual arm heartbeat');
+  incoming({...nextRun,epoch:10,armed:true,can_drive:true});
+  check(!el('route-start').disabled && el('route-start').textContent === 'Bắt đầu', 'ready for second route');
+  el('route-start').click();
+  check(last().type === 'route_start' && last().epoch === 10, 'second route uses new epoch and explicit start');
   incoming({...mapState,role:'viewer',map_world:'city'});
   check(el('route-map').hidden && el('map-status').textContent.includes('sân'), 'hide map from wrong world');
+  await el('map-toggle').onclick();
+  check(el('map-panel').hidden && rect('gauges').width && rect('journal').height, 'closing map restores drive view');
   el('exit').click();
   check(last().type === 'exit', 'leave viewer');
   const vehicles = [{id:8,name:'Xe 1',driver:'<b>An</b>'},{id:9,name:'Xe 2',driver:'Bình'}];
@@ -243,7 +295,7 @@ try {
 
 
 @pytest.mark.skipif (not CHROME, reason = "Cần Chrome hoặc Chromium để thử View")
-@pytest.mark.parametrize ("size", ["667,320", "844,390", "1366,768"])
+@pytest.mark.parametrize ("size", ["500,780", "667,320", "844,390", "1366,768"])
 def test_drive_view (tmp_path, size):
     page = (STATIC / "index.html") .read_text ()
     page = page .replace ('<link rel="stylesheet" href="/static/drive.css">',

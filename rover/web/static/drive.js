@@ -171,7 +171,7 @@ const cameraCanvas = $('camera');
 
 function canRotateCamera() {
   return state?.role === 'driver' && state.id === cameraVehicle && !state.stopping &&
-    !pending && !document.hidden && Number.isFinite(state.camera_pan) &&
+    !pending && !document.hidden && !$('drive').classList.contains('map-open') && Number.isFinite(state.camera_pan) &&
     Number.isFinite(state.camera_tilt) && !cameraCanvas.hidden;
 }
 
@@ -320,8 +320,8 @@ function render(s) {
   $('role').textContent = driver ? 'Người lái' : 'Chỉ xem · ' + s.driver;
   $('status').textContent = s.emergency ? 'Dừng khẩn' : s.stopping ? 'Đang khóa' :
     s.armed == null ? 'Chờ xác nhận' : s.armed ? 'Đã mở khóa' : 'Đã khóa';
-  $('arm').textContent = s.armed ? 'Khóa' : 'Mở khóa';
-  $('arm').disabled = !driver || s.link !== 'CONNECTED' || s.stopping || pending;
+  $('arm').textContent = s.armed ? 'Khóa' : s.arming ? 'Đang mở khóa…' : 'Mở khóa';
+  $('arm').disabled = !driver || s.link !== 'CONNECTED' || s.stopping || s.arming || pending;
   $('brake').disabled = !active();
   $('estop').disabled = !driver;
   const log = s.log.join('\n');
