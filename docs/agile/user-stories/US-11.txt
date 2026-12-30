@@ -1,0 +1,40 @@
+USER STORY US-11 – Chọn lộ trình trên bản đồ và cho xe tự chạy theo
+===================================================================
+Nguồn      : Sprint Review 06, phản hồi 3.
+Trạng thái : DANG_LAM
+Người làm  : Vũ Duy Dương (T1), Trương Nhật Hoàng (T2, T4, T6), Đinh Trần Thảo Phương (T3, T5)
+Điểm       : 13
+Sprint     : S7
+
+1. STORY
+--------
+Là người lái, tôi muốn chọn các điểm trên bản đồ để xe tự động di chuyển theo lộ trình đã thiết lập.
+
+Tự hành bám điểm trên đường trống. Phạm vi không gồm tự tránh vật cản.
+
+2. TIÊU CHÍ CHẤP NHẬN
+----------------------
+Phiếu kiểm thử: docs/acceptance/US-11-acceptance.txt
+AC1. Mở bản đồ trên Yard rồi đổi sang một sân SDF khác. Ngay khi mở thấy ảnh từ trên xuống bao trọn khu vực chạy của đúng sân, không cần kéo để tìm các biên. Có thể nhận ra các mốc địa hình. Kiểm tra Yard và City. Mỗi lần nạp sân chỉ chụp một ảnh để dùng lại. Với SDF khác, dùng phạm vi cấu hình khi không xác định được biên tự động.
+AC2. Đặt hai xe ở hai vị trí xuất phát khác nhau. Chọn từng xe, đối chiếu vị trí và hướng với Gazebo. Di chuyển xe rồi đổi kích thước màn hình, dấu xe vẫn bám đúng mốc. Đối chiếu mốc ảnh, Gazebo và PX4 cho từng xe. Chốt ngưỡng nghiệm thu sau khảo sát T1–T2.
+AC3. Chọn ba điểm trên ảnh bằng chuột hoặc chạm. Các điểm được đánh số và nối theo thứ tự. Bỏ điểm cuối chỉ xóa đoạn cuối. Xóa hết làm trống đường.
+AC4. Chọn và sửa đường không phát lệnh chạy. Bấm ngoài ảnh không thêm điểm. Người xem không gửi được đường điều khiển xe.
+AC5. Thử thiếu ảnh, sai sân và thiếu thông tin quy đổi. Trang báo nguyên nhân, không dùng ảnh sân cũ và chặn bắt đầu tự hành.
+AC6. Thử bắt đầu với người xem, xe khóa, đường trống, điểm ngoài sân hoặc thiếu vị trí. Model từ chối từng trường hợp. Chỉ người lái có xe mở khóa, vị trí và đường hợp lệ mới được bắt đầu.
+AC7. Chọn ba điểm tạo một khúc rẽ trên đoạn trống của Yard. Xe chỉ chạy sau khi bấm bắt đầu. Tiến độ chuyển lần lượt từng điểm khi xe vào bán kính 1,3 m ở điểm trung gian và 0,5 m ở điểm cuối. Ghi sai số tại từng điểm.
+AC8. Đến điểm cuối, xe kết thúc tự hành, ga và lái về 0. Mẫu GPS mới xác nhận tốc độ không quá 0,1 m/s. Xe không tự lặp lại đường.
+AC9. Thử riêng phanh, hủy và dừng khẩn giữa đường. Mỗi thao tác ngắt tự hành, đưa ga và lái về 0. Dừng khẩn khóa xe. Chỉ lái lại khi đủ điều kiện an toàn. Thao tác lái thủ công chủ động hủy tự hành. Gói ga và lái trung tính định kỳ không hủy.
+AC10. Thử riêng mất lệnh người lái quá 0,4 giây, chuyển tab, mất mạng và mất vị trí. Xe ngừng tự hành và dừng. Mất lệnh, chuyển tab hoặc mất mạng phải khóa xe.
+AC11. Sau sự cố, gửi lệnh mang epoch cũ rồi phục hồi kết nối. Xe không tự chạy lại. Muốn chạy tiếp cần lệnh bắt đầu mới từ người lái hợp lệ.
+AC12. Khi xe còn ngoài bán kính đến điểm và quá 5 giây không tiến gần điểm đang bám thêm hơn 0,1 m so với khoảng cách tốt nhất đã ghi, xe hủy tự hành, đưa ga và lái về 0, khóa xe và báo lý do. Xe chỉ tự hành lại sau lệnh bắt đầu mới hợp lệ.
+
+3. TASK – YÊU CẦU TEST
+----------------------
+Mã       | Người làm | Trạng thái | Tiêu chí | Phụ thuộc          | Công việc và cách kiểm tra
+---------+-----------+------------+----------+--------------------+-----------------------------------------------------------------------
+US-11/T1 | Dương     | TODO       | AC1, AC5 | –                  | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City
+US-11/T2 | Hoàng     | TODO       | AC2, AC5 | US-11/T1           | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe
+US-11/T3 | Phương    | TODO       | AC1–5    | US-11/T2           | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình
+US-11/T4 | Hoàng     | TODO       | AC6–12   | US-11/T2           | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt
+US-11/T5 | Phương    | TODO       | AC6–12   | US-11/T3, US-11/T4 | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng
+US-11/T6 | Hoàng     | TODO       | AC6–12   | US-11/T5           | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối

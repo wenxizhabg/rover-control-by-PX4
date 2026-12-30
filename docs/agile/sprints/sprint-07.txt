@@ -1,0 +1,59 @@
+SPRINT 07
+=========
+Thời gian kế hoạch: 31/12/2026–03/01/2027.
+Mục tiêu: Người lái quan sát quanh xe, chọn đường trên ảnh toàn sân để xe
+tự chạy và xem lại hành trình thực tế của phiên.
+Story chọn: US-10 (5), US-11 (13), US-12 (5), tổng 23 điểm.
+S07/FIX-01 và S07/IMP-01 được theo dõi trực tiếp trong Sprint Backlog.
+Không chọn: US-06 giữ trong Product Backlog.
+
+PHÂN CÔNG
+---------
+Hoàng: Điều khiển camera, quy đổi tọa độ, Model, Controller và kiểm thử tự hành.
+Dương: Lọc vận tốc, ảnh toàn sân, dữ liệu phiên và lịch sử MySQL.
+Phương: Phác thảo giao diện, chỉ báo, thao tác camera, bản đồ và tự hành.
+
+SPRINT BACKLOG
+----------------------
+Mã             | Người làm | Công việc                                                                   | Phụ thuộc           | Trạng thái
+---------------+-----------+-----------------------------------------------------------------------------+---------------------+-----------
+S07/FIX-01     | Dương     | Lọc nhiễu GPS ở View và lịch sử, giữ GPS gốc cho an toàn                    | –                   | TODO
+S07/IMP-01     | Phương    | Phác thảo giao diện, cải thiện la bàn và chân trời giả sau khi duyệt        | –                   | TODO
+US-10/T1       | Hoàng     | Nối điều khiển camera theo xe và kiểm quyền                                 | –                   | TODO
+US-10/T2       | Phương    | Thêm kéo chuột, cảm ứng và đặt lại góc nhìn                                 | US-10/T1            | TODO
+US-11/T1       | Dương     | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City               | –                   | TODO
+US-11/T2       | Hoàng     | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe                   | US-11/T1            | TODO
+US-11/T3       | Phương    | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình                         | US-11/T2            | TODO
+US-11/T4       | Hoàng     | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt      | US-11/T2            | TODO
+US-11/T5       | Phương    | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng                  | US-11/T3, US-11/T4  | TODO
+US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối           | US-11/T5            | TODO
+US-12/T1       | Dương     | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ | US-11/T2            | TODO
+US-12/T2       | Dương     | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL                | US-12/T1, US-11/T3  | TODO
+S07/INTEGRATE  | Cả nhóm   | Thử hai xe, đổi sân và xem lại phiên                                        | Các task triển khai | TODO
+S07/DOC        | Cả nhóm   | Cập nhật hướng dẫn, use case và sơ đồ                                       | S07/INTEGRATE       | TODO
+S07/ACCEPTANCE | Cả nhóm   | Hồi quy Sprint 6, kiểm FIX, IMP và nghiệm thu ba US                         | S07/DOC             | TODO
+
+TỔ CHỨC THỰC HIỆN VÀ KIỂM THỬ
+------------------------------
+- Phương trình phác thảo màn hình lái, thao tác camera, bản đồ và lịch sử trước
+  và được duyệt trước khi viết View. Hoàng thống nhất interface với nhóm.
+  Dương chuẩn bị hai sân, hai xe và dữ liệu phiên. Khi hoàn thành, chuyển Task
+  trực tiếp từ TODO sang DONE. Ghi môi trường lúc nghiệm thu.
+- S07/FIX-01: Tham khảo bộ lọc vận tốc Sprint 8. Dùng GPS, lọc dưới 0,1 m/s
+  thành 0 cho hiển thị và mẫu lịch sử. View hiển thị một chữ số thập phân.
+  Dữ liệu thiếu hiển thị dấu —, lịch sử giữ giá trị thiếu. Quy tắc an toàn
+  dùng GPS gốc. Test dữ liệu thiếu, dưới, đúng và trên ngưỡng, kiểm cả mẫu
+  ghi MySQL và GPS gốc dùng để xác nhận dừng. Không dùng LOCAL_POSITION_NED.
+- S07/IMP-01: Tận dụng la bàn dạng mặt đồng hồ xoay và chân trời giả dạng
+  đồng hồ hàng không phân màu trời, đất của Sprint 8, bỏ số roll, pitch.
+  Kiểm bốn hướng, nghiêng hai phía, lên xuống dốc và dữ liệu thiếu. Thử trên
+  máy tính và điện thoại ngang để bảo đảm chỉ báo không che nút an toàn.
+  Sau khi ghép US-10, kiểm la bàn vẫn theo đầu xe khi camera xoay.
+- US-11/T1–T2: Chụp và thử quy đổi trên Yard và City. Dùng mốc ở tâm và
+  các phía của sân, kiểm hai gốc xe, ghi sai số thực tế rồi chốt ngưỡng
+  nghiệm thu trước khi dùng quy đổi để chọn điểm và thử tự hành.
+- View gửi thao tác qua Controller. Model chịu trách nhiệm quyền lái,
+  epoch và an toàn. Dùng test xe giả trước khi thử tự hành trên Gazebo.
+  Đối chiếu ảnh của phiên sau khi đổi sân và thử đọc phiên Sprint 6.
+- S07/ACCEPTANCE: Hồi quy Sprint 6 và ghi kết quả theo từng tiêu chí.
+  Cả nhóm đối chiếu Definition of Done trước khi chuyển story sang XONG.

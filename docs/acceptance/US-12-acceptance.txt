@@ -1,0 +1,38 @@
+KIỂM THỬ CHẤP NHẬN – US-12
+================================
+Tiêu chí gốc: docs/agile/user-stories/US-12.txt
+Ngày kiểm          :
+Người kiểm         :
+Máy / hệ điều hành :
+Trình duyệt        :
+Phiên bản code     :
+Sân và xe          :
+Kết quả pytest     :
+
+CHUẨN BỊ
+--------
+Chạy pytest tests spikes/web -q. Dùng PX4 SITL và Gazebo với xe Ackermann.
+Chuẩn bị hai phiên MySQL trên sân thử, một phiên cũ và một phiên thiếu mẫu.
+
+CÁCH KIỂM VÀ KẾT QUẢ MONG ĐỢI
+------------------------------
+AC1  [ ] Kết thúc phiên trên Yard, đổi sân rồi mở lại phiên từ lịch sử. Ảnh và vị trí xuất phát khớp sân lúc lái.
+
+AC2  [ ] Lái hai xe từ hai gốc khác nhau. Mở lần lượt hai phiên. Mỗi đường chỉ chứa mẫu của đúng phiên theo thời gian, thể hiện điểm đầu và cuối.
+
+AC3  [ ] Hủy tự hành giữa đường rồi lái lệch khỏi đường đã chọn. Lịch sử thể hiện đoạn thực sự đã đi và không nối tới các điểm chưa đi qua. Phiên chỉ hiển thị hành trình thực tế.
+
+AC4  [ ] Mở phiên cũ thiếu ảnh, thiếu gốc hoặc không có mẫu. Vẫn đọc được thông tin phiên, thấy lý do không vẽ được đường và không thấy đường của phiên trước.
+
+AC5  [ ] Ngắt MySQL khi mở lịch sử. Trang báo không đọc được dữ liệu. Xe ở phiên đang chạy vẫn nhận lệnh lái và phanh.
+
+BẢNG KẾT QUẢ
+------------
+Tiêu chí | Đạt / Không đạt | Minh chứng hoặc mã lỗi
+---------+-----------------+-----------------------
+AC1      |                 |
+AC2      |                 |
+AC3      |                 |
+AC4      |                 |
+AC5      |                 |
+Kết luận US-12:

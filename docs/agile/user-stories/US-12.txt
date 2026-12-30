@@ -1,0 +1,27 @@
+USER STORY US-12 – Xem lại hành trình đã đi
+===========================================
+Nguồn      : Sprint Review 06, phản hồi 3.
+Trạng thái : DANG_LAM
+Người làm  : Vũ Duy Dương (T1–T2)
+Điểm       : 5
+Sprint     : S7
+
+1. STORY
+--------
+Là người lái, tôi muốn xem đường thực tế của từng phiên trên đúng bản đồ để đối chiếu với cách mình đã lái.
+
+2. TIÊU CHÍ CHẤP NHẬN
+----------------------
+Phiếu kiểm thử: docs/acceptance/US-12-acceptance.txt
+AC1. Kết thúc phiên trên Yard, đổi sân rồi mở lại phiên từ lịch sử. Ảnh và vị trí xuất phát khớp sân lúc lái.
+AC2. Lái hai xe từ hai gốc khác nhau. Mở lần lượt hai phiên. Mỗi đường chỉ chứa mẫu của đúng phiên theo thời gian, thể hiện điểm đầu và cuối.
+AC3. Hủy tự hành giữa đường rồi lái lệch khỏi đường đã chọn. Lịch sử thể hiện đoạn thực sự đã đi và không nối tới các điểm chưa đi qua. Phiên chỉ hiển thị hành trình thực tế.
+AC4. Mở phiên cũ thiếu ảnh, thiếu gốc hoặc không có mẫu. Vẫn đọc được thông tin phiên, thấy lý do không vẽ được đường và không thấy đường của phiên trước.
+AC5. Ngắt MySQL khi mở lịch sử. Trang báo không đọc được dữ liệu. Xe ở phiên đang chạy vẫn nhận lệnh lái và phanh.
+
+3. TASK – YÊU CẦU TEST
+----------------------
+Mã       | Người làm | Trạng thái | Tiêu chí | Phụ thuộc          | Công việc và cách kiểm tra
+---------+-----------+------------+----------+--------------------+----------------------------------------------------------------------------
+US-12/T1 | Dương     | TODO       | AC1–5    | US-11/T2           | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ
+US-12/T2 | Dương     | TODO       | AC1–5    | US-12/T1, US-11/T3 | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL

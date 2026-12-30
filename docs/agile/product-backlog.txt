@@ -8,19 +8,22 @@ Quy tắc:
 - Trạng thái: MOI (mới) | SAN_SANG (đã làm rõ, chờ sprint) | DANG_LAM (trong sprint) | XONG (đạt kiểm thử chấp nhận)
 - Điểm: story point, ước lượng tương đối, lấy US-01 = 5 điểm làm mốc so sánh.
 
-Ưu tiên | Mã     | Story (tóm tắt)                                    | Điểm | Sprint | Trạng thái | File chi tiết
---------+--------+----------------------------------------------------+------+--------+------------+--------------
-1       | US-01  | Bật mô phỏng Gazebo và kết nối đến xe              |  5   |  S1    | XONG       | US-01.txt
-2       | US-04  | Khung app điều khiển bằng bàn phím                 |  5   |  S2    | XONG       | US-04.txt
-3       | US-02  | Thấy tình trạng kết nối với xe liên tục            |  3   |  S2    | XONG       | US-02.txt
-4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
-5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
-6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-07a | Điều khiển rover qua trình duyệt web               |  8   |  S6    | XONG       | US-07a.txt
-8       | US-07b | Quản lý nhiều người và nhiều xe                    |  5   |  S6    | XONG       | US-07b.txt
-9       | US-08  | Quan sát hình ảnh và thông số xe                   |  5   |  S6    | XONG       | US-08.txt
-10      | US-09  | Lưu và xem lại lịch sử lái xe                      |  8   |  S6    | XONG       | US-09.txt
-11      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
+Ưu tiên | Mã     | Story (tóm tắt)                                  | Điểm | Sprint | Trạng thái | File chi tiết
+--------+--------+--------------------------------------------------+------+--------+------------+--------------
+1       | US-01  | Bật mô phỏng Gazebo và kết nối đến xe            | 5    | S1     | XONG       | US-01.txt
+2       | US-04  | Khung app điều khiển bằng bàn phím               | 5    | S2     | XONG       | US-04.txt
+3       | US-02  | Thấy tình trạng kết nối với xe liên tục          | 3    | S2     | XONG       | US-02.txt
+4       | US-03a | Mở khóa / khóa xe bằng phím                      | 3    | S2     | XONG       | US-03a.txt
+5       | US-03b | Lái xe tiến, lùi, quay bằng phím                 | 10   | S3     | XONG       | US-03b.txt
+6       | US-05  | Lái xe như trong game, xem số liệu thô của xe    | 8    | S4     | XONG       | US-05.txt
+7       | US-07a | Điều khiển rover qua trình duyệt web             | 8    | S6     | XONG       | US-07a.txt
+8       | US-07b | Quản lý nhiều người và nhiều xe                  | 5    | S6     | XONG       | US-07b.txt
+9       | US-08  | Quan sát hình ảnh và thông số xe                 | 5    | S6     | XONG       | US-08.txt
+10      | US-09  | Lưu và xem lại lịch sử lái xe                    | 8    | S6     | XONG       | US-09.txt
+11      | US-10  | Điều chỉnh góc nhìn camera                       | 5    | S7     | DANG_LAM   | US-10.txt
+12      | US-11  | Chọn lộ trình trên bản đồ và cho xe tự chạy theo | 13   | S7     | DANG_LAM   | US-11.txt
+13      | US-12  | Xem lại hành trình đã đi                         | 5    | S7     | DANG_LAM   | US-12.txt
+14      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền      | –    | –      | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
 -------------------------------
