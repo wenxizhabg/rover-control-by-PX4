@@ -150,3 +150,80 @@ def test_failed_control_loop ():
             assert ws .closed
 
     asyncio .run (run ())
+
+
+def test_fleet_lifecycle ():
+    """US-07b/T2 – giữ vị trí tới khi khóa và có GPS mới."""
+    from rover .core .model import GpsSpeed
+
+    async def run ():
+        links = []
+        removed = []
+
+        class Fleet:
+            async def spawn (self, slot):
+                links [slot] .push (Heartbeat (INFO, False))
+
+            async def remove (self, slot):
+                removed .append (slot)
+
+        def factory (slot):
+            link = FakeVehicleLink ()
+            links .append (link)
+            return VehicleModel (f"Xe {slot + 1}", link, PROFILES ["ackermann"])
+
+        async with TestClient (TestServer (make_app (fleet = Fleet (), factory = factory))) as client:
+            first = await client .ws_connect ("/ws")
+            second = await client .ws_connect ("/ws")
+            for ws in (first, second):
+                await ws .send_json (dict (type = "create", name = "An"))
+            a = await receive (first, "state", role = "driver")
+            b = await receive (second, "state", role = "driver")
+            assert a ["id"] != b ["id"]
+            await first .close ()
+            await asyncio .sleep (0.1)
+            assert not removed
+            links [0] .push (Heartbeat (INFO, False))
+            links [0] .push (GpsSpeed (0))
+            await asyncio .sleep (0.15)
+            assert removed == [0]
+            await receive (second, "state", id = b ["id"])
+
+    asyncio .run (run ())
+
+
+def test_disconnect_during_spawn ():
+    """US-07b/T2 – rời khi đang tạo không giữ xe hoặc dùng lại id."""
+    async def run ():
+        started = asyncio .Event ()
+        ready = asyncio .Event ()
+        removed = asyncio .Event ()
+        links = []
+
+        class Fleet:
+            async def spawn (self, slot):
+                started .set ()
+                await ready .wait ()
+                links [-1] .push (Heartbeat (INFO, False))
+
+            async def remove (self, slot):
+                removed .set ()
+
+        def factory (slot):
+            link = FakeVehicleLink ()
+            links .append (link)
+            return VehicleModel ("Xe 1", link, PROFILES ["ackermann"])
+
+        async with TestClient (TestServer (make_app (fleet = Fleet (), factory = factory))) as client:
+            ws = await client .ws_connect ("/ws")
+            await ws .send_json (dict (type = "create", name = "An"))
+            await asyncio .wait_for (started .wait (), 1)
+            await ws .close ()
+            ready .set ()
+            await asyncio .wait_for (removed .wait (), 1)
+            assert links [0] .closed
+            next_ws = await client .ws_connect ("/ws")
+            await next_ws .send_json (dict (type = "create", name = "An"))
+            assert (await receive (next_ws, "state")) ["id"] == 2
+
+    asyncio .run (run ())

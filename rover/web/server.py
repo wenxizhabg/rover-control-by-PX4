@@ -3,15 +3,18 @@
 import argparse
 import asyncio
 import logging
+import os
 from pathlib import Path
 import time
 
 from aiohttp import web
 
+from rover .core .model import GpsSpeed
+from rover .drivers .gazebo_fleet import GazeboFleet
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .core .vehicle_model import VehicleModel
 from rover .drivers .mavlink import MavlinkVehicleLink
-from rover .web .controller import VehicleController
+from rover .web .controller import FleetController, VehicleController
 
 STATIC = Path (__file__) .with_name ("static")
 TICK_S = 1 / 30
@@ -25,9 +28,9 @@ async def _control_loop (model: VehicleModel) -> None:
         await asyncio .sleep (max (0.0, TICK_S - (time .monotonic () - start)))
 
 
-def make_app (model: VehicleModel) -> web .Application:
+def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None) -> web .Application:
     app = web .Application ()
-    controller = VehicleController (model)
+    controller = VehicleController (model) if fleet is None else FleetController (fleet, factory)
 
     async def index (_request):
         page = STATIC / "index.html"
@@ -37,7 +40,7 @@ def make_app (model: VehicleModel) -> web .Application:
 
     async def control_vehicle ():
         try:
-            await _control_loop (model)
+            await _control_loop (model if fleet is None else controller)
         except Exception:
             logging .exception ("Vòng điều khiển đã dừng, đóng các kết nối lái")
             await controller .shutdown ()
@@ -49,7 +52,10 @@ def make_app (model: VehicleModel) -> web .Application:
         finally:
             control .cancel ()
             await asyncio .gather (control, return_exceptions = True)
-            model .close ()
+            if fleet is None:
+                model .close ()
+            else:
+                await controller .cleanup ()
 
     async def shutdown (_app):
         await controller .shutdown ()
@@ -63,12 +69,34 @@ def make_app (model: VehicleModel) -> web .Application:
     return app
 
 
+class FleetVehicleLink (MavlinkVehicleLink):
+    """GPS cung cấp xác nhận xe đứng yên cho luồng hủy xe."""
+
+    _last_gps = None
+
+    def poll (self):
+        events = super () .poll ()
+        gps = self .conn .messages .get ("GPS_RAW_INT")
+        if gps is not None and gps is not self ._last_gps:
+            self ._last_gps = gps
+            events .append (GpsSpeed (gps .vel / 100 if gps .fix_type >= 3 and gps .vel != 65535 else None))
+        return events
+
+
 def main () -> None:
     parser = argparse .ArgumentParser (description = "Điều khiển rover PX4 qua mạng nội bộ")
     parser .add_argument ("profile", nargs = "?", choices = PROFILES, default = DEFAULT_PROFILE)
     args = parser .parse_args ()
-    model = VehicleModel ("Xe 1", MavlinkVehicleLink (), PROFILES [args .profile])
-    web .run_app (make_app (model), host = "0.0.0.0", port = 8000, shutdown_timeout = 1.0)
+    profile = PROFILES [args .profile]
+    if os .environ .get ("GZ_PARTITION") and os .environ .get ("PX4_GZ_WORLD"):
+        def factory (slot):
+            link = FleetVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
+            return VehicleModel (f"Xe {slot + 1}", link, profile)
+
+        app = make_app (fleet = GazeboFleet (args .profile), factory = factory)
+    else:
+        app = make_app (VehicleModel ("Xe 1", MavlinkVehicleLink (), profile))
+    web .run_app (app, host = "0.0.0.0", port = 8000, shutdown_timeout = 1.0)
 
 
 if __name__ == "__main__":

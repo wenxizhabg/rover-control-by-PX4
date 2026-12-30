@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import time
 
 from aiohttp import WSMsgType, web
@@ -130,3 +131,128 @@ class VehicleController:
         for client in self .clients:
             self .release (client, "Máy chủ dừng")
         await asyncio .gather (*(c .ws .close () for c in self .clients), return_exceptions = True)
+
+
+class FleetController (VehicleController):
+    """Cấp vị trí riêng cho từng xe và giữ vị trí tới khi hủy xong."""
+
+    def __init__ (self, fleet, factory):
+        super () .__init__ (None)
+        self .fleet = fleet
+        self .factory = factory
+        self .slots = {}
+        self .pending = {}
+        self .jobs = set ()
+
+    def _start (self, work):
+        job = asyncio .create_task (work)
+        self .jobs .add (job)
+        job .add_done_callback (self .jobs .discard)
+
+    def release (self, client, reason):
+        self .pending .pop (client, None)
+        super () .release (client, reason)
+
+    async def dispatch (self, client, data):
+        kind = data ["type"]
+        if client .model is not None or kind not in ("create", "join"):
+            await super () .dispatch (client, data)
+            return
+        if client in self .pending:
+            return
+        name = data .get ("name")
+        if not isinstance (name, str) or not name .strip ():
+            await client .ws .send_json (dict (type = "error", text = "Nhập tên của bạn."))
+            return
+        if kind == "join":
+            for vehicle, model in self .slots .values ():
+                if (model is not None and not model .leaving and model .driver is not None
+                        and type (data .get ("vehicle")) is int and data ["vehicle"] == vehicle):
+                    client .model = model
+                    return
+        else:
+            slot = next ((i for i in range (4) if i not in self .slots), None)
+            if slot is not None:
+                self .vehicle_id += 1
+                vehicle = self .vehicle_id
+                self .slots [slot] = (vehicle, None)
+                self .pending [client] = vehicle
+                self ._start (self ._create (slot, vehicle, client, name .strip () [:32]))
+                return
+        await client .ws .send_json (dict (type = "error", text = "Xe không sẵn sàng hoặc sân đã đầy."))
+
+    async def _create (self, slot, vehicle, client, name):
+        model = None
+        spawned = False
+        try:
+            model = self .factory (slot)
+            await self .fleet .spawn (slot)
+            spawned = True
+            deadline = time .monotonic () + 30
+            while time .monotonic () < deadline:
+                if self .closing or self .pending .get (client) != vehicle:
+                    break
+                now = time .monotonic ()
+                model .tick (now)
+                if model .snapshot () ["armed"] is False:
+                    model .take (client, name, now)
+                    self .slots [slot] = (vehicle, model)
+                    client .model = model
+                    return
+                await asyncio .sleep (0.1)
+            else:
+                raise TimeoutError ("Chưa nhận HEARTBEAT xác nhận xe đã khóa")
+        except Exception:
+            if self .pending .get (client) == vehicle and not client .ws .closed:
+                try:
+                    await asyncio .wait_for (client .ws .send_json (
+                        dict (type = "error", text = "Không tạo được xe.")), 0.2)
+                except (ConnectionError, asyncio .TimeoutError):
+                    pass
+        finally:
+            if self .pending .get (client) == vehicle:
+                del self .pending [client]
+            if self .slots [slot] [1] is None:
+                if model is not None:
+                    model .close ()
+                if spawned:
+                    await self ._remove (slot)
+                else:
+                    del self .slots [slot]
+
+    async def _remove (self, slot):
+        try:
+            await self .fleet .remove (slot)
+        except Exception:
+            # Giữ chỗ nếu Gazebo chưa xác nhận hủy.
+            logging .exception ("Không hủy được xe ở vị trí %s", slot)
+        else:
+            del self .slots [slot]
+
+    def tick (self, now):
+        for slot, (vehicle, model) in list (self .slots .items ()):
+            if model is None:
+                continue
+            model .tick (now)
+            if model .driver is None:
+                model .close ()
+                self .slots [slot] = (vehicle, None)
+                self ._start (self ._remove (slot))
+
+    def message (self, client):
+        vehicles = []
+        for vehicle, model in self .slots .values ():
+            if model is None or model .leaving:
+                continue
+            if model is client .model:
+                role = "driver" if model .driver is client else "viewer"
+                return dict (type = "state", id = vehicle, role = role, **model .snapshot ())
+            vehicles .append (dict (id = vehicle, name = model .name, driver = model .driver_name))
+        return dict (type = "lobby", vehicles = vehicles, pending = client in self .pending)
+
+    async def cleanup (self):
+        await asyncio .gather (*self .jobs)
+        for slot, (_, model) in list (self .slots .items ()):
+            if model is not None:
+                model .close ()
+            await self ._remove (slot)
