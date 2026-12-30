@@ -164,3 +164,32 @@ def test_concurrent_requests (fleet, monkeypatch):
             await second
 
     asyncio .run (run ())
+
+
+def test_capture_map_once_per_world (fleet, monkeypatch):
+    create = AsyncMock (return_value = "data: true")
+    camera = Mock (start = AsyncMock (), stop = AsyncMock (),
+                   next_frame = AsyncMock (return_value = (1, b"jpeg")))
+    monkeypatch .setattr (fleet, "_gz", create)
+    monkeypatch .setattr ("rover.drivers.gazebo_fleet.GazeboCamera", Mock (return_value = camera))
+
+    async def run ():
+        first, second = await asyncio .gather (fleet .overview (), fleet .overview ())
+        assert first is second
+        assert first .world == "yard"
+        assert first .bounds == (-34, -34, 34, 34)
+        assert first .jpeg == b"jpeg"
+        assert create .await_count == 2
+        assert "/world/yard/create" in create .await_args_list [0] .args
+        assert "/world/yard/remove" in create .await_args_list [1] .args
+        camera .next_frame .assert_awaited_once_with (0)
+
+    asyncio .run (run ())
+
+
+def test_custom_map_bounds (fleet):
+    fleet ._world = "custom"
+    with pytest .raises (ValueError, match = "ROVER_MAP_BOUNDS"):
+        fleet ._overview_bounds ()
+    fleet ._env ["ROVER_MAP_BOUNDS"] = "-20,-10,40,10"
+    assert fleet ._overview_bounds () == (-20, -30, 40, 30)

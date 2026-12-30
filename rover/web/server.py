@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+from base64 import b64encode
 import logging
 import os
 from pathlib import Path
@@ -64,10 +65,25 @@ def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None
     async def shutdown (_app):
         await controller .shutdown ()
 
+    async def overview (_request):
+        headers = {"Cache-Control": "no-store"}
+        if fleet is None or not hasattr (fleet, "overview"):
+            return web .json_response ({"error": "Sân hiện tại không có ảnh toàn cảnh."}, status = 503, headers = headers)
+        try:
+            captured = await fleet .overview ()
+        except ValueError as error:
+            return web .json_response ({"error": str (error)}, status = 503, headers = headers)
+        except (RuntimeError, OSError, EOFError, TimeoutError):
+            return web .json_response ({"error": "Không chụp được ảnh sân Gazebo."}, status = 503, headers = headers)
+        return web .json_response (
+            {"world": captured .world, "bounds": captured .bounds,
+             "image": "data:image/jpeg;base64," + b64encode (captured .jpeg) .decode ("ascii")}, headers = headers)
+
     app .router .add_get ("/", index)
     if STATIC .is_dir ():
         app .router .add_static ("/static/", STATIC)
     app .router .add_get ("/ws", controller .serve)
+    app .router .add_get ("/api/map", overview)
     add_history_routes (app, reader, writer)
     if fleet is not None and hasattr (fleet, "camera"):
         add_camera_route (app, controller, fleet)

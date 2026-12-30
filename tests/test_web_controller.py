@@ -290,3 +290,24 @@ def test_camera_look_is_scoped_to_driver_and_vehicle ():
         assert first .camera .look == (0, 0)
 
     asyncio .run (run ())
+
+
+def test_world_overview_response ():
+    from unittest.mock import AsyncMock, Mock
+    from rover .drivers .gazebo_fleet import WorldOverview
+    from rover .drivers .gazebo_fleet import WorldOverview
+
+    async def run ():
+        overview = AsyncMock (side_effect = [WorldOverview ("yard", (-34, -34, 34, 34), b"jpeg"), EOFError ()])
+        fleet = Mock (overview = overview)
+        async with TestClient (TestServer (make_app (fleet = fleet, factory = Mock ()))) as client:
+            response = await client .get ("/api/map")
+            assert await response .json () == {
+                "world": "yard", "bounds": [-34, -34, 34, 34], "image": "data:image/jpeg;base64,anBlZw==",
+            }
+            assert response .headers ["Cache-Control"] == "no-store"
+            unavailable = await client .get ("/api/map")
+            assert unavailable .status == 503
+            assert "error" in await unavailable .json ()
+
+    asyncio .run (run ())

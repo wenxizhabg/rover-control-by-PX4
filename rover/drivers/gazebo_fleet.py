@@ -8,9 +8,18 @@ import signal
 import tempfile
 import sys
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from math import isfinite, pi, tan
 from pathlib import Path
 
 from rover .drivers .gazebo_camera import GazeboCamera
+
+
+@dataclass (frozen = True)
+class WorldOverview:
+    world: str
+    bounds: tuple [float, float, float, float]
+    jpeg: bytes
 
 
 def world_name (path: Path) -> str:
@@ -52,6 +61,65 @@ class GazeboFleet:
         self ._cameras = {}
         self ._camera_limit = int (self ._env .get ("CAMERAS", "2"))
         self ._locks = [asyncio .Lock () for _ in range (4)]
+        self ._overview_lock = asyncio .Lock ()
+        self ._overview = None
+
+    def _overview_bounds (self):
+        configured = self ._env .get ("ROVER_MAP_BOUNDS")
+        if configured is None:
+            # Yard có tường ở ±30 m; City gồm cả cụm công trình phía đông.
+            configured = {"yard": "-34,-34,34,34", "city": "-65,-135,195,125"} .get (self ._world, "")
+        try:
+            west, south, east, north = map (float, configured .split (","))
+            size = max (east - west, north - south)
+            if not all (map (isfinite, (west, south, east, north, size))) or east <= west or north <= south:
+                raise ValueError ()
+        except ValueError:
+            raise ValueError ("Cần ROVER_MAP_BOUNDS theo thứ tự tây,nam,đông,bắc (m)") from None
+        x, y = west + (east - west) / 2, south + (north - south) / 2
+        half = size / 2
+        return x - half, y - half, x + half, y + half
+
+    async def overview (self) -> WorldOverview:
+        async with self ._overview_lock:
+            if self ._overview is None:
+                self ._overview = await self ._capture_overview ()
+            return self ._overview
+
+    async def _capture_overview (self) -> WorldOverview:
+        west, south, east, north = bounds = self ._overview_bounds ()
+        fov = 0.55
+        height = (east - west) / (2 * tan (fov / 2))
+        name, topic = "rover_world_overview", "/rover/world_overview"
+        # Camera nhìn xuống với Bắc ở trên và Đông ở bên phải ảnh.
+        sdf = f"""<sdf version="1.9"><model name="{name}"><static>true</static>
+          <pose>{(west + east) / 2} {(south + north) / 2} {height} 0 {pi / 2} {pi / 2}</pose>
+          <link name="camera_link"><sensor name="overhead" type="camera">
+            <topic>{topic}</topic><always_on>1</always_on><update_rate>2</update_rate>
+            <camera><horizontal_fov>{fov}</horizontal_fov>
+              <image><width>1400</width><height>1400</height></image>
+              <clip><near>0.1</near><far>{height * 2}</far></clip>
+            </camera>
+          </sensor></link>
+        </model></sdf>"""
+        camera = GazeboCamera (topic, self ._env)
+        await camera .start ()
+        created = False
+        try:
+            output = await self ._gz (
+                "service", "-s", f"/world/{self ._world}/create", "--reqtype", "gz.msgs.EntityFactory",
+                "--reptype", "gz.msgs.Boolean", "--timeout", "5000", "--req", f"sdf: {json .dumps (sdf)}")
+            created = "data: true" in output
+            if not created:
+                raise RuntimeError ("Gazebo chưa nhận camera toàn sân")
+            _, jpeg = await asyncio .wait_for (camera .next_frame (0), 10)
+        finally:
+            await camera .stop ()
+            if created:
+                await self ._gz (
+                    "service", "-s", f"/world/{self ._world}/remove", "--reqtype", "gz.msgs.Entity",
+                    "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req", f'name: "{name}", type: MODEL')
+        return WorldOverview (self ._world, bounds, jpeg)
 
     def _lock (self, slot: int) -> asyncio .Lock:
         if type (slot) is not int or not 0 <= slot < len (self ._locks):
