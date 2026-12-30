@@ -5,18 +5,18 @@ AC gốc: docs/agile/user-stories/US-08.txt (mục 2). Phiếu này ghi cách ki
 
 THÔNG TIN LẦN KIỂM
 ------------------
-Ngày giờ kiểm      :
-Người kiểm         :
-Máy / hệ điều hành :
-Trình duyệt        :
-Phiên bản code     :
+Ngày kiểm          : 30/12/2026
+Người kiểm         : Trương Nhật Hoàng
+Máy / hệ điều hành : Laptop MSI chạy Ubuntu và điện thoại Android.
+Trình duyệt        : Chrome
+Phiên bản code     : 86056fb
 
 CHUẨN BỊ
 --------
 1. Ghi mã commit đang kiểm. Kích hoạt venv và chạy pytest tests spikes/web -q. Ghi kết quả thực tế bên dưới.
 2. Chạy bản web Sprint 06 với PX4 SITL, Gazebo trên Yard và xe Ackermann. Mở địa chỉ LAN do máy chủ in ra.
 3. Bật hai camera, tạo hai xe ở vị trí khác nhau. Mở thêm một trang xem trên điện thoại cùng Wi-Fi.
-Kết quả pytest     :
+Kết quả pytest     : 131 passed in 6.54s (chạy lại tại f9058a8)
 
 CÁCH KIỂM
 ---------
@@ -46,7 +46,7 @@ BẢNG KẾT QUẢ
 Tiêu chí | Đạt / Không đạt | Ghi chú, minh chứng hoặc mã lỗi
 ---------+-----------------+--------------------------------
 AC1      | Đạt             |
-AC2      | Đạt             |
+AC2      | Đạt             | FPS thực nhận: 30 hình/s. Thời lượng đo: 10 phút.
 AC3      | Đạt             |
 AC4      | Đạt             |
 AC5      | Đạt             |

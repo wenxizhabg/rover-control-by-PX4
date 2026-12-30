@@ -1,5 +1,6 @@
 SPRINT 06
 =========
+Thời gian    : 29–30/12/2026.
 Mục tiêu     : Người vận hành dùng trình duyệt trên máy tính hoặc điện thoại để điều khiển rover qua Wi-Fi,
                quan sát hình ảnh và trạng thái xe, lưu và xem lại lịch sử các lần lái.
 Story chọn   : US-07a (8 điểm), US-07b (5 điểm), US-08 (5 điểm), US-09 (8 điểm) – tổng 26 điểm.
@@ -93,3 +94,43 @@ TỔ CHỨC THỰC HIỆN VÀ KIỂM THỬ
 - S06/ACCEPTANCE: kiểm hồi quy kết nối, khóa, lái và dừng khẩn. Cả nhóm thử hai xe, người xem, mất Wi-Fi,
   mất nguồn ảnh và ngắt MySQL trên mô phỏng. Đối chiếu từng AC với phiếu kiểm thử chấp nhận của story.
   Chỉ chuyển story sang XONG sau khi đủ điều kiện trong Definition of Done.
+
+SPRINT REVIEW
+-------------
+Kiểm hồi quy kết nối, mở khóa, khóa xe, lái và dừng khẩn: Đạt.
+
+Kết quả kiểm thử chấp nhận:
+  US-07a: AC1–AC8 Đạt.
+  US-07b: AC1–AC6 Đạt.
+  US-08 : AC1–AC7 Đạt.
+  US-09 : AC1–AC7 Đạt.
+
+Story đạt: US-07a, US-07b, US-08, US-09 (26 điểm).
+Mục tiêu Sprint 6 đạt.
+
+Trình diễn: Điều khiển xe qua trình duyệt trên máy tính và điện thoại,
+nhiều người lái và xem xe, quan sát camera và thông số xe, xem lại lịch sử các lần lái.
+
+Phản hồi của khách hàng sau khi dùng thử Sprint 6:
+    1. La bàn và đường chân trời giả chưa trực quan, nhìn hơi khó khi đang lái.
+    2. Muốn xoay góc nhìn camera để quan sát xung quanh xe.
+    3. Muốn chọn lộ trình trên bản đồ để xe tự chạy theo và xem lại đường xe đã đi.
+
+SPRINT RETROSPECTIVE
+--------------------
+Điều làm tốt:
+- Tận dụng kết quả các Spike khi triển khai điều khiển, camera và lịch sử lái xe.
+- Thống nhất interface giữa Model, View và Controller trước khi chia việc.
+- Dùng kiểm thử tự động để phát hiện lỗi khi tích hợp các thành phần.
+
+Điều cần cải thiện:
+- La bàn và đường chân trời giả còn khó quan sát khi lái.
+- Nhóm chưa cập nhật trạng thái và mã commit trong Sprint Backlog kịp thời.
+- Các phiếu nghiệm thu còn thiếu thông tin về lần kiểm và môi trường thử.
+
+Hành động cho Sprint sau:
+- Phương: Trình phác thảo giao diện và lấy phản hồi trước khi triển khai.
+- Hoàng: Rà soát tính khả thi của các chức năng mới trước khi phân rã Task.
+- Dương: Chuẩn bị dữ liệu và môi trường kiểm thử.
+- Cả nhóm: Cập nhật Sprint Backlog khi hoàn thành từng Task và ghi thông tin
+  lần kiểm ngay trong quá trình nghiệm thu.

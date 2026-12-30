@@ -5,18 +5,18 @@ AC gốc: docs/agile/user-stories/US-07b.txt (mục 2). Phiếu này ghi cách k
 
 THÔNG TIN LẦN KIỂM
 ------------------
-Ngày giờ kiểm      :
-Người kiểm         :
-Máy / hệ điều hành :
-Trình duyệt        :
-Phiên bản code     :
+Ngày kiểm          : 30/12/2026
+Người kiểm         : Trương Nhật Hoàng
+Máy / hệ điều hành : Laptop MSI chạy Ubuntu và điện thoại Android.
+Trình duyệt        : Chrome
+Phiên bản code     : 86056fb
 
 CHUẨN BỊ
 --------
 1. Ghi mã commit đang kiểm. Kích hoạt venv và chạy pytest tests spikes/web -q. Ghi kết quả thực tế bên dưới.
 2. Chạy bản web Sprint 06 với PX4 SITL, Gazebo trên Yard và xe Ackermann. Mở địa chỉ LAN do máy chủ in ra.
 3. Mở ba phiên trình duyệt độc lập A, B, C. Chuẩn bị thêm hai phiên để kiểm giới hạn xe. Bắt đầu với sân trống.
-Kết quả pytest     :
+Kết quả pytest     : 131 passed in 6.54s (chạy lại tại f9058a8)
 
 CÁCH KIỂM
 ---------
