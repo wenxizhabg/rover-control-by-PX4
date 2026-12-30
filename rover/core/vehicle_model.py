@@ -1,9 +1,10 @@
 """Model của một xe web. Mỗi lần ngắt thao tác đều đổi epoch để loại lệnh cũ."""
 
 from collections import deque
+from math import degrees, isfinite
 import time
 
-from rover .core .model import ArmAck, GpsSpeed, Heartbeat, LinkState
+from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState
 from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
 from rover .hal import VehicleLink
 
@@ -29,6 +30,8 @@ class VehicleModel:
         self ._arming = False
         self ._lock_retry = None
         self ._last_seen = 0.0
+        self ._attitude = None
+        self ._attitude_at = 0.0
         self ._speed = None
         self ._gps_at = 0.0
         self ._left_at = 0.0
@@ -185,6 +188,10 @@ class VehicleModel:
                 self ._note (self ._arm .on_ack (event))
                 if not event .accepted:
                     self ._arming = False
+            elif isinstance (event, Attitude):
+                angles = (event .roll, event .pitch, event .yaw)
+                self ._attitude = tuple (map (degrees, angles)) if all (map (isfinite, angles)) else None
+                self ._attitude_at = now
             elif isinstance (event, GpsSpeed):
                 self ._speed = event .speed
                 self ._gps_at = now
@@ -198,6 +205,8 @@ class VehicleModel:
                 self ._note ("Đã kết nối xe")
         if now - self ._gps_at > 1 or state != LinkState .CONNECTED:
             self ._speed = None
+        if now - self ._attitude_at > 1 or state != LinkState .CONNECTED:
+            self ._attitude = None
         self ._expired (now)
         self ._retry_lock (now)
         if (self .leaving and self ._lock_retry is None and self ._arm .armed is False
@@ -213,7 +222,9 @@ class VehicleModel:
         self ._send ()
 
     def snapshot (self) -> dict:
-        return dict (vehicle = self .name, driver = self .driver_name, link = self ._state .name,
+        roll, pitch, yaw = self ._attitude or (None, None, None)
+        return dict (roll = roll, pitch = pitch, heading = None if yaw is None else yaw % 360,
+                     vehicle = self .name, driver = self .driver_name, link = self ._state .name,
                      armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
                      emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,
                      throttle = self .throttle, steer = self .steer, speed = self ._speed,

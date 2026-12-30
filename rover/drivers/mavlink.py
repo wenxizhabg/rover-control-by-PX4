@@ -10,7 +10,7 @@ from pymavlink import mavutil
 # Bộ định nghĩa MAVLink 2, tập message chung "common"; dùng để lấy các hằng số (ví dụ MAV_AUTOPILOT_INVALID) và bảng tra số -> tên.
 from pymavlink .dialects .v20 import common as mavlink
 
-from rover .core .model import ArmAck, Attitude, Heartbeat, LocalPosition, VehicleEvent, VehicleInfo
+from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LocalPosition, VehicleEvent, VehicleInfo
 
 # Địa chỉ mặc định: nghe (udpin) trên mọi địa chỉ của máy, cổng 14540, là cổng PX4 SITL gửi MAVLink cho ứng dụng (instance mode Onboard).
 DEFAULT_URL = "udpin:0.0.0.0:14540"
@@ -96,6 +96,9 @@ class MavlinkVehicleLink:
                     events .append (ArmAck (accepted = accepted, result = msg .result))
             elif msg_type == "LOCAL_POSITION_NED":
                 events .append (LocalPosition (x = msg .x, y = msg .y, z = msg .z, vx = msg .vx, vy = msg .vy, vz = msg .vz))
+            elif msg_type == "GPS_RAW_INT":
+                speed = msg .vel / 100 if msg .fix_type >= 3 and msg .vel != 65535 else None
+                events .append (GpsSpeed (speed))
             elif msg_type == "ATTITUDE":
                 events .append (Attitude (roll = msg .roll, pitch = msg .pitch, yaw = msg .yaw, yawspeed = msg .yawspeed))
 

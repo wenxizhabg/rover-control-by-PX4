@@ -232,3 +232,18 @@ def test_r1_input_switch ():
     for i in range (1, 4):
         m .tick (0.1 + i / 30)
     assert link .sent_drive [count:] == [(0, 0)] * 3
+
+
+def test_attitude_and_gps_expire (running):
+    """US-08/T1 – góc theo độ và dữ liệu hết hạn không giữ số cũ."""
+    from math import radians
+    from rover .core .model import Attitude
+
+    model, _, link = running
+    link .push (Attitude (radians (12), radians (-6), radians (-90), 0))
+    link .push (GpsSpeed (1.5))
+    model .tick (0.2)
+    state = model .snapshot ()
+    assert [state [key] for key in ("roll", "pitch", "heading", "speed")] == pytest .approx ([12, -6, 270, 1.5])
+    model .tick (1.21)
+    assert all (model .snapshot () [key] is None for key in ("roll", "pitch", "heading", "speed"))
