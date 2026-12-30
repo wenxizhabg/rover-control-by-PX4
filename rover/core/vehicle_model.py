@@ -2,9 +2,10 @@
 
 from collections import deque
 from dataclasses import dataclass
-from math import degrees, isfinite
+from math import atan2, degrees, hypot, isfinite, radians, remainder, tau
 import time
 
+from rover .core .activity import Activity
 from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
 from rover .hal import CameraAim, DriveHistory, VehicleLink
@@ -44,7 +45,13 @@ class VehicleModel:
         self .map_frame: MapFrame | None = None
         self ._position = None
         self ._position_at = 0.0
+        self .sim_heading: float | None = None
         self ._route = []
+        self ._route_target = None
+        self ._route_status = ""
+        self ._progress_at = 0.0
+        self ._best_distance = float ("inf")
+        self ._arrival_at = None
         self ._end_reason = ""
         self ._track_at = 0.0
         self ._link = link
@@ -70,6 +77,7 @@ class VehicleModel:
         self .emergency = False
         self .throttle = self .steer = 0.0
         self ._log = deque (maxlen = 8)
+        self ._activity = Activity ()
 
     def _note (self, text: str) -> None:
         if self .history is not None and self .driver is not None:
@@ -83,11 +91,17 @@ class VehicleModel:
         return (self ._is_driver (self .driver) and self ._state == LinkState .CONNECTED
                 and self ._arm .armed is True and self ._lock_retry is None and not self .emergency)
 
+    def can_arm (self) -> bool:
+        return (self ._is_driver (self .driver) and self ._state == LinkState .CONNECTED
+                and self ._arm .armed is False and not self ._arming
+                and self ._lock_retry is None and self ._arrival_at is None)
+
     def take (self, who, name: str, now: float) -> bool:
         if who is None or self .driver is not None:
             return False
         self .driver = who
         self .driver_name = name
+        self ._activity = Activity ()
         self ._track_at = now
         if self .history is not None:
             self .history .session_started (name)
@@ -107,7 +121,10 @@ class VehicleModel:
         if self ._state == LinkState .CONNECTED:
             self ._link .send_drive (self .throttle, self .steer * self ._profile .max_steer)
 
-    def _reset (self) -> None:
+    def _reset (self, reason = "Lộ trình đã dừng.") -> None:
+        if self ._route_target is not None:
+            self ._route_status = reason
+            self ._route_target = None
         self ._keys = None
         self ._keyboard .stop ()
         self .throttle = self .steer = 0.0
@@ -116,8 +133,9 @@ class VehicleModel:
 
     def zero (self, who, now: float, by_button: bool = True) -> None:
         if self ._is_driver (who):
-            self ._reset ()
-            self ._note ("Phanh" if by_button else "Mất tiêu điểm")
+            reason = "Phanh" if by_button else "Mất tiêu điểm"
+            self ._reset (reason)
+            self ._note (reason)
 
     def away (self, who, reason: str, now: float) -> None:
         if self ._is_driver (who):
@@ -129,7 +147,7 @@ class VehicleModel:
             self ._lock (f"{self .driver_name} bấm DỪNG KHẨN", now)
 
     def _lock (self, reason: str, now: float) -> None:
-        self ._reset ()
+        self ._reset (reason)
         self ._arming = False
         self ._lock_retry = now
         self ._note (reason)
@@ -148,7 +166,7 @@ class VehicleModel:
         if not arm:
             self ._lock ("Yêu cầu khóa", now)
             return
-        if self ._arming or self ._lock_retry is not None or self ._arm .armed is not False:
+        if not self .can_arm ():
             return
         send, message = self ._arm .request (True, self ._state)
         self ._note (message)
@@ -186,6 +204,10 @@ class VehicleModel:
             return False
         if not self ._accept (who, epoch, now):
             return False
+        if self ._route_target is not None:
+            if throttle or steer:
+                self ._reset ("Đã chuyển về lái thủ công.")
+            return True
         self ._keys = None
         self ._set_drive (max (-MAX_REVERSE, throttle), steer)
         return True
@@ -198,7 +220,8 @@ class VehicleModel:
 
     def edit_route (self, who, epoch, action, point) -> bool:
         frame = self .map_frame
-        if not self ._is_driver (who) or type (epoch) is not int or epoch != self .epoch or frame is None:
+        if (not self ._is_driver (who) or type (epoch) is not int or epoch != self .epoch
+                or frame is None or self ._route_target is not None):
             return False
         if action == "add":
             if (len (self ._route) >= 64 or not isinstance (point, list) or len (point) != 2
@@ -213,11 +236,82 @@ class VehicleModel:
             return False
         return True
 
+    def start_route (self, who, epoch, now: float, *, map_ready: bool) -> bool:
+        if not self ._is_driver (who) or type (epoch) is not int or epoch != self .epoch:
+            return False
+        if self ._route_target is not None:
+            return False
+        frame = self .map_frame
+        if self ._expired (now) or not self .can_drive ():
+            self ._route_status = "Xe chưa sẵn sàng tự hành."
+        elif not map_ready or frame is None:
+            self ._route_status = "Thiếu ảnh hoặc quy đổi của sân."
+        elif not self ._route or not all (frame .contains (*point) for point in self ._route):
+            self ._route_status = "Cần lộ trình hợp lệ trong sân."
+        elif (self ._position is None or self ._attitude is None
+              or now - self ._position_at > 1 or now - self ._attitude_at > 1):
+            self ._route_status = "Thiếu vị trí hoặc hướng xe."
+        else:
+            self ._reset ()
+            self ._arrival_at = None
+            self ._route_target = 0
+            self ._best_distance = float ("inf")
+            self ._progress_at = now
+            self ._route_status = "Đang tự hành."
+            self ._note (self ._route_status)
+            return True
+        return False
+
+    def cancel_route (self, who, epoch) -> bool:
+        if (not self ._is_driver (who) or type (epoch) is not int or epoch != self .epoch
+                or self ._route_target is None):
+            return False
+        self ._reset ("Người lái đã hủy lộ trình.")
+        self ._note (self ._route_status)
+        return True
+
+    def _follow_route (self, now: float) -> None:
+        frame = self .map_frame
+        if self ._position is None or self ._attitude is None or frame is None:
+            self ._lock ("Mất vị trí hoặc hướng xe, đã hủy lộ trình.", now)
+            return
+        north, east = self ._position
+        if not frame .contains (*frame .world_position (north, east)):
+            self ._lock ("Xe ra ngoài phạm vi sân, đã hủy lộ trình.", now)
+            return
+        while True:
+            dest_north, dest_east = frame .local_position (*self ._route [self ._route_target])
+            dn, de = dest_north - north, dest_east - east
+            distance = hypot (dn, de)
+            last = self ._route_target == len (self ._route) - 1
+            if distance > (0.5 if last else 1.3):
+                break
+            if last:
+                self ._arrival_at = now
+                self ._lock ("Đã tới đích, đang xác nhận xe đứng yên.", now)
+                return
+            self ._route_target += 1
+            self ._best_distance = float ("inf")
+        if distance < self ._best_distance - 0.1:
+            self ._best_distance = distance
+            self ._progress_at = now
+        if now - self ._progress_at > 5:
+            self ._lock ("Xe không tiến gần điểm bám, đã khóa và hủy lộ trình.", now)
+            return
+        error = remainder (atan2 (de, dn) - radians (self ._attitude [2]), tau)
+        self ._set_drive (0.35, max (-1.0, min (1.0, 2 * error)))
+
     def drive_keys (self, who, epoch, throttle_dir, steer_dir, brake, now: float) -> bool:
         if type (brake) is not bool or not all (type (v) is int and -1 <= v <= 1 for v in (throttle_dir, steer_dir)):
             return False
         if not self ._accept (who, epoch, now):
             return False
+        if self ._route_target is not None:
+            if brake:
+                self .zero (who, now)
+            elif throttle_dir or steer_dir:
+                self ._reset ("Đã chuyển về lái thủ công.")
+            return True
         if brake and (self ._keys is None or not self ._keys [2]):
             self .zero (who, now)
         if self ._keys is None:
@@ -289,11 +383,25 @@ class VehicleModel:
                 self .history .session_ended (self ._end_reason)
             self .driver = self .driver_name = None
             self .leaving = False
-        if self ._keys is not None and self .can_drive ():
+        if (self ._arrival_at is not None and self ._arm .armed is False and self ._gps_at > self ._arrival_at
+                and self ._speed is not None and 0 <= self ._speed <= 0.1):
+            self ._arrival_at = None
+            self ._route_status = "Đã tới đích và xe đã đứng yên."
+            self ._note (self ._route_status)
+        if self ._route_target is not None and self .can_drive ():
+            self ._follow_route (now)
+        elif self ._keys is not None and self .can_drive ():
             self ._keyboard .update (*self ._keys, now - self ._keys_at)
             self ._keys_at = now
             throttle, steer = self ._keyboard .setpoint ()
             self ._set_drive (throttle, steer / self ._profile .max_steer)
+        if self .driver is not None:
+            speed = self ._shown_speed ()
+            if speed is not None and (not isfinite (speed) or speed < 0):
+                speed = None
+            activity = self ._activity .update (self .throttle, self .steer, speed, self ._gps_at, now)
+            if activity is not None:
+                self ._note (activity)
         self ._send ()
 
     def _shown_speed (self) -> float | None:
@@ -303,18 +411,22 @@ class VehicleModel:
 
     def snapshot (self) -> dict:
         roll, pitch, yaw = self ._attitude or (None, None, None)
+        heading = self .sim_heading if self .sim_heading is not None else (None if yaw is None else yaw % 360)
         pan, tilt = self .camera .look if self .camera is not None else (None, None)
         frame = self .map_frame
         map_position = frame .world_position (*self ._position) if frame is not None and self ._position is not None else None
-        return dict (roll = roll, pitch = pitch, heading = None if yaw is None else yaw % 360,
+        return dict (roll = roll, pitch = pitch, heading = heading,
                      camera_pan = pan, camera_tilt = tilt,
                      map_world = frame .world if frame is not None else None, map_position = map_position,
                      route = list (self ._route),
+                     route_target = self ._route_target, route_status = self ._route_status,
                      vehicle = self .name, driver = self .driver_name, link = self ._state .name,
                      armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
-                     emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,
+                     emergency = self .emergency, can_drive = self .can_drive (), can_arm = self .can_arm (),
+                     arming = self ._arming, epoch = self .epoch,
                      throttle = self .throttle, steer = self .steer, speed = self ._shown_speed (),
-                     stopping = self ._lock_retry is not None or self .leaving, log = list (self ._log))
+                     stopping = self ._lock_retry is not None or self .leaving or self ._arrival_at is not None,
+                     log = list (self ._log))
 
     def close (self) -> None:
         self ._reset ()

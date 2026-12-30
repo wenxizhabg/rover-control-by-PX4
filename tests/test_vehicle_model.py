@@ -332,3 +332,169 @@ def test_edit_map_route_without_driving (running):
     assert model .edit_route (driver, epoch, "clear", None)
     assert model .snapshot () ["route"] == []
     assert (model .throttle, model .steer, model .epoch) == (0, 0, epoch)
+
+
+@pytest.fixture
+def mapped_car (running):
+    from rover .core .model import Attitude, LocalPosition
+    from rover .core .vehicle_model import MapFrame
+
+    model, driver, link = running
+    model .map_frame = MapFrame ("yard", (-34, -34, 34, 34), 0, 0)
+
+    def position (now, north = 0, east = 0):
+        link .push (Heartbeat (INFO, True))
+        link .push (Attitude (0, 0, 0, 0))
+        link .push (LocalPosition (north, east, 0, 0, 0, 0))
+        model .tick (now)
+
+    return model, driver, link, position
+
+
+def test_route_progress_and_fresh_gps_stop (mapped_car):
+    m, d, link, pos = mapped_car
+    e = m .epoch
+    assert not m .start_route (d, e, 0, map_ready = True)
+    assert m .edit_route (d, e, "add", [0, 3])
+    assert m .edit_route (d, e, "add", [2, 6])
+    assert not m .start_route (d, e, 0, map_ready = True)
+    pos (0.1)
+    assert not m .start_route (object (), e, 0.1, map_ready = True)
+    assert not m .start_route (d, e, 0.1, map_ready = False)
+    assert m .start_route (d, e, 0.1, map_ready = True)
+    assert m .command (d, m .epoch, 0, 0, 0.2)
+    pos (0.2, 2)
+    assert m .snapshot () ["route_target"] == 1
+    assert m .throttle > 0 and m .steer > 0
+    link .push (GpsSpeed (0))
+    pos (0.3, 5.7, 2)
+    assert m .snapshot () ["route_status"] == "Đã tới đích, đang xác nhận xe đứng yên."
+    assert m .throttle == m .steer == 0
+    assert link .sent_arm [-1] is False
+    link .push (Heartbeat (INFO, False))
+    m .tick (0.35)
+    assert m .snapshot () ["stopping"] and not m .snapshot () ["can_arm"]
+    m .request_arm (d, True, 0.36)
+    assert link .sent_arm [-1] is False
+    link .push (GpsSpeed (0.1))
+    m .tick (0.4)
+    assert m .snapshot () ["route_status"] == "Đã tới đích và xe đã đứng yên."
+    assert m .snapshot () ["can_arm"] and not m .snapshot () ["stopping"]
+    new_epoch = m .epoch
+    assert m .edit_route (d, new_epoch, "clear", None)
+    assert m .edit_route (d, new_epoch, "add", [2, 9])
+    assert not m .start_route (d, new_epoch, 0.41, map_ready = True)
+    m .request_arm (d, True, 0.42)
+    assert link .sent_arm [-1] is True and not m .snapshot () ["can_drive"]
+    pos (0.43, 5.7, 2)
+    assert m .snapshot () ["route_target"] is None
+    assert m .start_route (d, m .epoch, 0.44, map_ready = True)
+    pos (0.45, 5.7, 2)
+    assert m .snapshot () ["route_target"] == 0 and m .throttle > 0
+
+
+@pytest.mark.parametrize ("action", ["manual", "brake", "cancel", "estop", "away", "timeout", "position", "stuck"])
+def test_route_interruption_does_not_resume (mapped_car, action):
+    m, d, link, pos = mapped_car
+    pos (0.1)
+    assert m .edit_route (d, m .epoch, "add", [0, 12])
+    assert m .start_route (d, m .epoch, 0.1, map_ready = True)
+    e = m .epoch
+    pos (0.2)
+    if action == "manual":
+        m .command (d, e, 0.5, 0, 0.21)
+    elif action == "brake":
+        m .drive_keys (d, e, 0, 0, True, 0.21)
+    elif action == "cancel":
+        assert m .cancel_route (d, e)
+    elif action == "estop":
+        m .emergency_stop (d, 0.21)
+    elif action == "away":
+        m .away (d, "Trang bị ẩn", 0.21)
+    elif action == "timeout":
+        pos (0.6)
+    elif action in ("position", "stuck"):
+        for i in range (1, 28):
+            now = 0.2 + 0.2 * i
+            m .command (d, m .epoch, 0, 0, now)
+            if action == "stuck":
+                pos (now)
+            else:
+                link .push (Heartbeat (INFO, True))
+                m .tick (now)
+            if m .snapshot () ["route_target"] is None:
+                break
+    assert m .snapshot () ["route_target"] is None
+    assert m .snapshot () ["route_status"]
+    assert m .throttle == m .steer == 0
+    assert m .epoch != e
+    assert not m .command (d, e, 1, 0, 6)
+    if action in ("estop", "away", "timeout", "position", "stuck"):
+        assert link .sent_arm [-1] is False
+
+
+def test_activity_journal_waits_for_stable_gps_and_matches_history (running):
+    from unittest.mock import Mock
+
+    model, driver, link = running
+    model .history = Mock ()
+
+    def drive (now, throttle, steer, speed):
+        link .push (Heartbeat (INFO, True))
+        if speed is not False:
+            link .push (GpsSpeed (speed))
+        assert model .command (driver, model .epoch, throttle, steer, now)
+        model .tick (now)
+
+    for now, throttle in ((0.1, 0.6), (0.3, 0.59), (0.55, 0.61)):
+        drive (now, throttle, -0.3, 1.4)
+    model .history .event .assert_not_called ()
+    drive (0.61, 0.6, -0.3, 1.4)
+    drive (0.8, 0.61, -0.3, 1.3)
+    drive (1, 0, 0, 0)
+    drive (1.2, 0, 0, None)
+    drive (1.4, 0, 0, 0)
+    drive (1.7, 0, 0, 0)
+    model .history .event .assert_called_once_with ("chạy tới, ga 60%, rẽ trái, 1,4 m/s")
+    drive (1.91, 0, 0, 0)
+    for now in (2.1, 2.4, 2.61):
+        drive (now, -0.25, 0.3, None)
+    results = [call .args [0] for call in model .history .event .call_args_list]
+    assert results == [
+        "chạy tới, ga 60%, rẽ trái, 1,4 m/s",
+        "đã dừng, đứng yên",
+        "chạy lùi, ga 25%, rẽ phải, tốc độ chưa rõ",
+    ]
+    assert all (line .endswith (expected) for line, expected in zip (model .snapshot () ["log"] [-3:], results))
+
+
+def test_zero_speed_from_before_neutral_cannot_confirm_activity_stop (running):
+    model, driver, link = running
+    for now in (0.1, 0.35, 0.61):
+        link .push (Heartbeat (INFO, True))
+        link .push (GpsSpeed (0))
+        assert model .command (driver, model .epoch, 0.5, 0, now)
+        model .tick (now)
+    assert "chạy tới" in model .snapshot () ["log"] [-1]
+    for now in (0.7, 0.9, 1.1, 1.21):
+        link .push (Heartbeat (INFO, True))
+        assert model .command (driver, model .epoch, 0, 0, now)
+        model .tick (now)
+    assert not any ("đã dừng, đứng yên" in line for line in model .snapshot () ["log"])
+
+
+def test_simulated_heading_drives_display_but_keeps_px4_attitude (mapped_car):
+    from rover .core .model import Attitude
+
+    model, _, link, position = mapped_car
+    position (0.1)
+    link .push (Attitude (0, 0, -0.2, 0))
+    model .tick (0.2)
+    px4 = model .snapshot () ["heading"]
+    assert px4 == pytest .approx (348.54, abs = 0.01)
+    for heading in (359, 0, 1):
+        model .sim_heading = heading
+        assert model .snapshot () ["heading"] == heading
+        assert model ._attitude [2] == pytest .approx (-11.46, abs = 0.01)
+    model .sim_heading = None
+    assert model .snapshot () ["heading"] == px4

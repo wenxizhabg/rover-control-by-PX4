@@ -24,7 +24,7 @@ US-10/T2       | Phương    | Thêm kéo chuột, cảm ứng và đặt lại 
 US-11/T1       | Dương     | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City               | –                   | DONE
 US-11/T2       | Hoàng     | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe                   | US-11/T1            | DONE
 US-11/T3       | Phương    | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình                         | US-11/T2            | DONE
-US-11/T4       | Hoàng     | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt      | US-11/T2            | TODO
+US-11/T4       | Hoàng     | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt      | US-11/T2            | DONE
 US-11/T5       | Phương    | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng                  | US-11/T3, US-11/T4  | TODO
 US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối           | US-11/T5            | TODO
 US-12/T1       | Dương     | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ | US-11/T2            | TODO

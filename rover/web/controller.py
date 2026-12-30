@@ -109,8 +109,15 @@ class VehicleController:
             elif kind == "route_edit":
                 if not model .edit_route (client, data .get ("epoch"), data .get ("action"), data .get ("point")):
                     await client .ws .send_json (dict (type = "error", text = "Không cập nhật được lộ trình."))
+            elif kind == "route_start":
+                model .start_route (client, data .get ("epoch"), now, map_ready = self .map_ready ())
+            elif kind == "route_cancel":
+                model .cancel_route (client, data .get ("epoch"))
         if kind in ("ping", "drive", "keys"):
             await client .ws .send_json (dict (type = "echo", t = data .get ("t")))
+
+    def map_ready (self) -> bool:
+        return False
 
     def message (self, client: Client) -> dict:
         model = client .model
@@ -141,6 +148,10 @@ class VehicleController:
 
 class FleetController (VehicleController):
     """Cấp vị trí riêng cho từng xe và giữ vị trí tới khi hủy xong."""
+
+    def map_ready (self) -> bool:
+        ready = getattr (self .fleet, "overview_ready", None)
+        return ready is not None and ready () is True
 
     def __init__ (self, fleet, factory):
         super () .__init__ (None)

@@ -86,6 +86,9 @@ class GazeboFleet:
                 self ._overview = await self ._capture_overview ()
             return self ._overview
 
+    def overview_ready (self) -> bool:
+        return self ._overview is not None
+
     async def _capture_overview (self) -> WorldOverview:
         west, south, east, north = bounds = self ._overview_bounds ()
         fov = 0.55

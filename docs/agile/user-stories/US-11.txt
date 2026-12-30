@@ -35,6 +35,6 @@ Mã       | Người làm | Trạng thái | Tiêu chí | Phụ thuộc          
 US-11/T1 | Dương     | DONE       | AC1, AC5 | –                  | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City
 US-11/T2 | Hoàng     | DONE       | AC2, AC5 | US-11/T1           | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe
 US-11/T3 | Phương    | DONE       | AC1–5    | US-11/T2           | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình
-US-11/T4 | Hoàng     | TODO       | AC6–12   | US-11/T2           | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt
+US-11/T4 | Hoàng     | DONE       | AC6–12   | US-11/T2           | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt
 US-11/T5 | Phương    | TODO       | AC6–12   | US-11/T3, US-11/T4 | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng
 US-11/T6 | Hoàng     | TODO       | AC6–12   | US-11/T5           | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối
