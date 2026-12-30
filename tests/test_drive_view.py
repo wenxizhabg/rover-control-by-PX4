@@ -312,3 +312,87 @@ def test_drive_view (tmp_path, size):
                               "--dump-dom", path .as_uri ()], capture_output = True, text = True, timeout = 20)
     assert result .returncode == 0, result .stderr [-500:]
     assert 'data-result="ok"' in result .stdout, result .stdout .partition ("<body") [2] [:180]
+
+
+@pytest.mark.skipif (not CHROME, reason = "Cần Chrome hoặc Chromium để thử lịch sử")
+def test_history_draws_only_selected_recorded_samples (tmp_path):
+    mock = """
+const moves = [];
+const lines = [];
+const marks = [];
+CanvasRenderingContext2D.prototype.moveTo = (x,y) => moves.push([x,y]);
+CanvasRenderingContext2D.prototype.lineTo = (x,y) => lines.push([x,y]);
+CanvasRenderingContext2D.prototype.arc = (x,y) => marks.push([x,y]);
+window.Image = class {
+  constructor() {
+    const canvas = document.createElement('canvas');
+    canvas.decode = async () => {};
+    return canvas;
+  }
+};
+const row = {operator:'An',vehicle:'Xe 1',started_at:'2026-12-30 12:00:00',duration_s:6,events:[],
+  samples:[{at:'2026-12-30 12:00:01',x:1,y:2,heading:359,speed:0},
+           {at:'2026-12-30 12:00:04',x:3,y:4,heading:1,speed:1.2}],
+  route:[[99,99]],map:{world:'yard',west:-34,south:-34,east:34,north:34,
+    origin_east:0,origin_north:4,image:'data:image/jpeg;base64,anBlZw=='}};
+const payloads = {sessions:{sessions:[]},yard:row,city:{...row,
+  map:{...row.map,world:'city',origin_north:-2}},old:{...row,map:null},empty:{...row,samples:[]},
+  error:{error:'Không đọc được lịch sử.'}};
+window.fetch = async path => ({ok:!path.endsWith('error'),json:async () => payloads[path.split('/').at(-1)]});
+"""
+    checks = """
+(async () => {
+  try {
+    const check = (value, label) => { if (!value) throw Error(label); };
+    await openSession('yard');
+    check(moves.length === 1 && lines.length === 1 && marks.length === 2, 'recorded samples and two markers');
+    check(Math.hypot(lines[0][0]-moves[0][0],lines[0][1]-moves[0][1]) > 100, 'short path zooms by default');
+    detail.querySelector('.history-zoom').click();
+    check(Math.abs(moves[1][0] - 36/68*700) < 1 && Math.abs(moves[1][1] - 29/68*700) < 1,
+      'north and east origin');
+    const seek = detail.querySelector('input[type=range]');
+    seek.value = '2.5';
+    seek.dispatchEvent(new Event('input'));
+    check(detail.querySelector('output').textContent.includes('0,6 m/s'), 'seek interpolates recorded speed');
+    let frame;
+    window.requestAnimationFrame = callback => { frame = callback; return 1; };
+    const play = detail.querySelector('.history-controls button');
+    play.click();
+    frame(performance.now() + 250);
+    check(Number(seek.value) > 2.5 && play.textContent === 'Tạm dừng', 'play advances the seek position');
+    play.click();
+    check(play.textContent === 'Phát lại', 'pause preserves replay state');
+    await openSession('city');
+    detail.querySelector('.history-zoom').click();
+    check(moves.at(-1)[1] > moves[1][1] && detail.textContent.includes('city'), 'correct origin and selected world');
+    await openSession('old');
+    check(!detail.querySelector('canvas') && detail.textContent.includes('ảnh'), 'old session has no stale plot');
+    await openSession('empty');
+    check(!detail.querySelector('canvas') && detail.textContent.includes('mẫu'), 'empty session explains missing samples');
+    await openSession('error');
+    check(!detail.querySelector('canvas') && detail.textContent.includes('Không đọc được lịch sử'), 'database failure');
+    payloads.sessions = {sessions:[
+      {id:'yard',operator:'An',vehicle:'Xe 1',started_at:row.started_at},
+      {id:'old',operator:'An',vehicle:'Xe cũ',started_at:row.started_at}
+    ]};
+    await load();
+    check(list.value === 'yard' && detail.querySelector('.history-play')?.textContent === 'Phát lại',
+      'history opens newest session with a visible replay button');
+    list.value = 'old';
+    await list.onchange();
+    check(detail.textContent.includes('thiếu ảnh'), 'session selector explains unavailable replay');
+    document.body.dataset.result = 'ok';
+  } catch (error) { document.body.dataset.result = String(error); }
+})();
+"""
+    page = (STATIC / "history.html") .read_text ()
+    page = page .replace ('<script src="/static/history.js?v=2" defer></script>', "")
+    page = page .replace ("</body>", "<script>" + mock + "</script><script>"
+                          + (STATIC / "history.js") .read_text () + "</script><script>" + checks + "</script></body>")
+    path = tmp_path / "history.html"
+    path .write_text (page)
+    result = subprocess .run ([CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                              "--user-data-dir=" + str (tmp_path / "profile"), "--dump-dom", path .as_uri ()],
+                             capture_output = True, text = True, timeout = 20)
+    assert result .returncode == 0, result .stderr [-500:]
+    assert 'data-result="ok"' in result .stdout, result .stdout .partition ("<body") [2] [:180]

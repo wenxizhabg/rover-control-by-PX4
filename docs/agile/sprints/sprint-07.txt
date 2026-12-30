@@ -28,7 +28,7 @@ US-11/T4       | Hoàng     | Viết test xe giả, triển khai Model và Contr
 US-11/T5       | Phương    | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng                  | US-11/T3, US-11/T4  | DONE
 US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối           | US-11/T5            | DONE
 US-12/T1       | Dương     | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ | US-11/T2            | DONE
-US-12/T2       | Dương     | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL                | US-12/T1, US-11/T3  | TODO
+US-12/T2       | Dương     | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL                | US-12/T1, US-11/T3  | DONE
 S07/INTEGRATE  | Cả nhóm   | Thử hai xe, đổi sân và xem lại phiên                                        | Các task triển khai | TODO
 S07/DOC        | Cả nhóm   | Cập nhật hướng dẫn, use case và sơ đồ                                       | S07/INTEGRATE       | TODO
 S07/ACCEPTANCE | Cả nhóm   | Hồi quy Sprint 6, kiểm FIX, IMP và nghiệm thu ba US                         | S07/DOC             | TODO

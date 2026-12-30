@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lịch sử lái xe</title>
-  <link rel="stylesheet" href="/static/history.css">
-  <script src="/static/history.js" defer></script>
+  <title>Xem lại đường đi</title>
+  <link rel="stylesheet" href="/static/history.css?v=2">
+  <script src="/static/history.js?v=2" defer></script>
 </head>
 <body>
-  <header><a href="/">Điều khiển rover</a><h1>Lịch sử lái xe</h1></header>
+  <header><a href="/">Điều khiển rover</a><h1>Xem lại đường đi</h1></header>
   <p id="notice" role="status"></p>
   <main>
-    <nav aria-label="Danh sách phiên" id="sessions"></nav>
+    <label class="history-session">Phiên lái
+      <select id="sessions" disabled></select>
+    </label>
     <section aria-label="Chi tiết phiên" id="detail"></section>
   </main>
 </body>
