@@ -27,6 +27,6 @@ while True:
         fresh .wait_for (lambda: latest is not None)
         frame, latest = latest, None
     buffer = io .BytesIO ()
-    Picture .frombytes ("RGB", (frame .width, frame .height), frame .data) .save (buffer, "JPEG", quality = 70)
+    Picture .frombytes ("RGB", (frame .width, frame .height), frame .data) .save (buffer, "JPEG", quality = 88, subsampling = 0)
     sys .stdout .buffer .write (buffer .tell () .to_bytes (4, "little") + buffer .getvalue ())
     sys .stdout .buffer .flush ()

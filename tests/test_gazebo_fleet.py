@@ -49,6 +49,20 @@ def test_slots (fleet, monkeypatch):
     asyncio .run (run ())
 
 
+def test_camera_resolution (fleet, monkeypatch, tmp_path):
+    directory = tmp_path / "Tools/simulation/gz/models/rover_ackermann"
+    directory .mkdir (parents = True)
+    (directory / "model.sdf") .write_text ('<sdf><model><link name="base_link"/></model></sdf>')
+    fleet ._env ["PX4_DIR"] = str (tmp_path)
+    create = AsyncMock (return_value = "data: true")
+    monkeypatch .setattr (fleet, "_gz", create)
+    monkeypatch .setattr ("rover.drivers.gazebo_fleet.GazeboCamera", Mock (return_value = Mock (start = AsyncMock ())))
+
+    asyncio .run (fleet ._create_camera_model (0, 0, 0))
+
+    assert "<image><width>1600</width><height>900</height></image>" in create .await_args .args [-1]
+
+
 def test_start_failure (fleet, monkeypatch):
     """AC6 – lỗi mở PX4 không làm mất vị trí còn trống."""
     start = AsyncMock (side_effect = [OSError (), Mock (returncode = None)])

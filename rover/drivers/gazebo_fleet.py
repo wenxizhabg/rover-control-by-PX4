@@ -91,7 +91,7 @@ class GazeboFleet:
               <pose>0 0 0.55 0 0 0</pose>
               <topic>{topic}</topic><update_rate>30</update_rate><always_on>1</always_on>
               <camera><horizontal_fov>1.4</horizontal_fov>
-                <image><width>640</width><height>480</height></image>
+                <image><width>1600</width><height>900</height></image>
                 <clip><near>0.05</near><far>300</far></clip>
               </camera>
             </sensor>"""))

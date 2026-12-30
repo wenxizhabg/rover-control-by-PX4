@@ -145,6 +145,20 @@ $('entry').onsubmit = e => {
 };
 $('arm').onclick = () => state.armed ? stop('disarm') : send({type:'arm'});
 $('exit').onclick = () => { reset(); pending = true; send({type:'exit'}); };
+const fullscreen = $('fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+  fullscreen.title = '';
+});
+fullscreen.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.title = 'Trình duyệt không thể đổi chế độ toàn màn hình';
+  }
+};
 // Phanh ngay khi chạm, vẫn cho phép kích hoạt nút bằng bàn phím.
 for (const [id, type] of [['brake','zero'], ['estop','estop']]) {
   $(id).onpointerdown = e => { if (e.button === 0) stop(type); };
@@ -177,8 +191,11 @@ function showCamera(id) {
       const image = await createImageBitmap(event.data);
       try {
         if (socket !== cameraSocket || socket.readyState !== WebSocket.OPEN) return;
-        $('camera').getContext('2d').drawImage(image, 0, 0, 640, 480);
-        $('camera').hidden = false;
+        const canvas = $('camera');
+        if (canvas.width !== image.width) canvas.width = image.width;
+        if (canvas.height !== image.height) canvas.height = image.height;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        canvas.hidden = false;
         $('camera-status').hidden = true;
         clearTimeout(cameraTimer);
         cameraTimer = setTimeout(() => missingCamera('Không có hình'), 1500);
@@ -201,10 +218,14 @@ function showCamera(id) {
 function renderGauges(s) {
   $('speed').textContent = (Number.isFinite(s.speed)
     ? s.speed.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '—') + ' m/s';
-  $('heading').textContent = Number.isFinite(s.heading)
+  const hasHeading = Number.isFinite(s.heading);
+  $('compass').hidden = !hasHeading;
+  $('heading').textContent = hasHeading
     ? ['B','ĐB','Đ','ĐN','N','TN','T','TB'][Math.round(s.heading / 45) % 8] : '—';
+  if (hasHeading) $('compass-card').setAttribute('transform', 'rotate(' + (-s.heading) + ')');
   const horizon = $('horizon');
   horizon.hidden = !Number.isFinite(s.roll) || !Number.isFinite(s.pitch);
+  $('horizon-missing').hidden = !horizon.hidden;
   if (!horizon.hidden) {
     const shift = Math.max(-45, Math.min(45, s.pitch)) / 2;
     horizon.firstElementChild.style.transform = 'translateY(' + shift + '%) rotate(' + (-s.roll) + 'deg)';

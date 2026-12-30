@@ -35,6 +35,7 @@
       </div>
       <button id="arm" disabled>Mở khóa</button>
       <button id="exit">Rời xe</button>
+      <button id="fullscreen" type="button" hidden>Toàn màn hình</button>
       <button id="estop" disabled>DỪNG KHẨN</button>
     </header>
     <div id="gas" class="lever">
@@ -44,8 +45,22 @@
     <button id="brake" disabled>PHANH</button>
     <div id="gauges">
       <span id="speed">— m/s</span>
-      <span id="heading" aria-label="Hướng xe">—</span>
-      <div id="horizon" aria-label="Chân trời giả" hidden><i></i></div>
+      <div class="compass">
+        <svg id="compass" viewBox="-42 -42 84 84" aria-hidden="true" hidden>
+          <circle r="38"/>
+          <g id="compass-card">
+            <path d="M0 -38v7 M38 0h-7 M0 38v-7 M-38 0h7 M27 -27l-4 4 M27 27l-4 -4 M-27 27l4 -4 M-27 -27l4 4"/>
+            <text x="0" y="-21">B</text>
+            <text transform="rotate(90)" x="0" y="-21">Đ</text>
+            <text transform="rotate(180)" x="0" y="-21">N</text>
+            <text transform="rotate(270)" x="0" y="-21">T</text>
+          </g>
+          <path class="heading-mark" d="M-5 -41h10L0 -34Z M0 -13L8 11L0 6L-8 11Z"/>
+        </svg>
+        <span id="heading" aria-label="Hướng xe">—</span>
+      </div>
+      <div id="horizon" role="img" aria-label="Chân trời giả" hidden><i></i></div>
+      <span id="horizon-missing" role="img" aria-label="Thiếu dữ liệu chân trời giả">—</span>
     </div>
     <div id="steer" class="lever">
       <b>LÁI</b>

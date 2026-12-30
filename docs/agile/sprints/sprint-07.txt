@@ -18,7 +18,7 @@ SPRINT BACKLOG
 Mã             | Người làm | Công việc                                                                   | Phụ thuộc           | Trạng thái
 ---------------+-----------+-----------------------------------------------------------------------------+---------------------+-----------
 S07/FIX-01     | Dương     | Lọc nhiễu GPS ở View và lịch sử, giữ GPS gốc cho an toàn                    | –                   | DONE
-S07/IMP-01     | Phương    | Phác thảo giao diện, cải thiện la bàn và chân trời giả sau khi duyệt        | –                   | TODO
+S07/IMP-01     | Phương    | Phác thảo giao diện, cải thiện la bàn và chân trời giả sau khi duyệt        | –                   | DONE
 US-10/T1       | Hoàng     | Nối điều khiển camera theo xe và kiểm quyền                                 | –                   | TODO
 US-10/T2       | Phương    | Thêm kéo chuột, cảm ứng và đặt lại góc nhìn                                 | US-10/T1            | TODO
 US-11/T1       | Dương     | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City               | –                   | TODO

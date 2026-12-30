@@ -24,9 +24,23 @@ window.WebSocket = class {
 window.setInterval = (fn, ms) => { if (ms === 50) pulse = fn; };
 // Con trỏ tổng hợp không có mã phần cứng để Chrome giữ.
 Element.prototype.setPointerCapture = () => {};
+let fullscreenElement = null;
+Object.defineProperties(document, {
+  fullscreenEnabled: {value: true},
+  fullscreenElement: {get: () => fullscreenElement}
+});
+document.documentElement.requestFullscreen = async () => {
+  fullscreenElement = document.documentElement;
+  document.dispatchEvent(new Event('fullscreenchange'));
+};
+document.exitFullscreen = async () => {
+  fullscreenElement = null;
+  document.dispatchEvent(new Event('fullscreenchange'));
+};
 """
 
 CHECKS = """
+(async () => {
 try {
   const el = id => document.getElementById(id);
   const check = (ok, label) => { if (!ok) throw Error(label); };
@@ -60,6 +74,14 @@ try {
     document.documentElement.scrollWidth <= innerWidth &&
     document.documentElement.scrollHeight <= innerHeight, 'AC2 layout');
   const rect = id => el(id).getBoundingClientRect();
+  el('fullscreen').click();
+  check(document.fullscreenElement && el('fullscreen').textContent === 'Thoát toàn màn hình',
+    'enter fullscreen');
+  check(rect('fullscreen').right <= innerWidth && rect('estop').right <= innerWidth,
+    'fullscreen keeps safety controls visible');
+  el('fullscreen').click();
+  check(!document.fullscreenElement && el('fullscreen').textContent === 'Toàn màn hình',
+    'exit fullscreen');
   check(rect('gauges').left >= rect('brake').right && rect('gauges').right <= rect('steer').left,
     'gauges stay clear of controls');
   check(getComputedStyle(el('camera')).objectFit === 'cover', 'camera fills stage');
@@ -114,10 +136,31 @@ try {
   check(last().type === 'ping' && !rect('estop').width, 'AC5 viewer');
   incoming({...state,role:'viewer',epoch:7,id:2,roll:12,pitch:6,heading:90,speed:1.5});
   check(socket.url.endsWith('/camera?vehicle=2'), 'camera follows selected vehicle');
+  for (const [width, height] of [[1600, 900], [640, 480]]) {
+    window.createImageBitmap = async () => {
+      const source = document.createElement('canvas');
+      source.width = width;
+      source.height = height;
+      source.close = () => {};
+      return source;
+    };
+    await socket.onmessage({data: new Blob()});
+    check(el('camera').width === width && el('camera').height === height && !el('camera').hidden,
+      'camera preserves incoming frame size');
+  }
   check(el('speed').textContent.includes('1,5') && el('heading').textContent === 'Đ', 'telemetry');
   check(el('horizon').firstElementChild.style.transform === 'translateY(3%) rotate(-12deg)', 'attitude direction');
+  for (const [heading, label] of [[0,'B'], [90,'Đ'], [180,'N'], [270,'T']]) {
+    incoming({...state,role:'viewer',epoch:7,id:2,heading,roll:-12,pitch:-6});
+    check(el('heading').textContent === label &&
+      el('compass-card').getAttribute('transform') === 'rotate(' + (-heading) + ')',
+      'compass tracks four headings');
+    check(el('horizon').firstElementChild.style.transform === 'translateY(-3%) rotate(12deg)',
+      'opposite attitude direction');
+  }
   incoming({...state,role:'viewer',epoch:7,id:2,speed:null});
   check(el('speed').textContent.includes('—') && el('horizon').hidden, 'stale telemetry');
+  check(el('compass').hidden && !el('horizon-missing').hidden, 'missing gauges');
   el('exit').click();
   check(last().type === 'exit', 'leave viewer');
   const vehicles = [{id:8,name:'Xe 1',driver:'<b>An</b>'},{id:9,name:'Xe 2',driver:'Bình'}];
@@ -134,6 +177,7 @@ try {
   check(!rect('drive').width && el('create').disabled, 'AC7 disconnect');
   document.body.dataset.result = 'ok';
 } catch (error) { document.body.dataset.result = String(error); }
+})();
 """
 
 
