@@ -1,0 +1,9 @@
+:root { color-scheme: dark; font: 16px system-ui; background: #0b1424; color: #edf6ff }
+body { max-width: 70rem; margin: auto; padding: 1rem }
+a { color: #42e2ef }
+main { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr); gap: 1rem }
+nav { display: grid; gap: .5rem; align-content: start }
+button, section { background: #17263c; color: inherit; border: 1px solid #4b607a; border-radius: .5rem; padding: .8rem }
+button { font: inherit; text-align: start; cursor: pointer }
+section { overflow-wrap: anywhere }
+@media (max-width: 640px) { main { grid-template-columns: 1fr } }

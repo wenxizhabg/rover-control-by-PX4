@@ -1,6 +1,7 @@
 """Ghi lịch sử lái vào MySQL. Lái xe không bao giờ phải chờ MySQL: Model chỉ bỏ việc vào hàng đợi, một luồng riêng ghi dần.
 MySQL lỗi thì hàng đợi giữ lại, cứ 5 giây thử kết nối lại rồi ghi bù. Hàng đợi đầy thì bỏ việc mới, xe vẫn lái bình thường."""
 
+import asyncio
 import datetime
 import itertools
 import os
@@ -193,3 +194,38 @@ class HistoryWriter:
             cursor .execute ("UPDATE sessions SET ended_at = %s, end_reason = %s WHERE id = %s", (at, text, session))
         else:
             cursor .execute ("INSERT INTO events (vehicle_id, session_id, at, text) VALUES (%s, %s, %s, %s)", (vehicle_id, session, at, text))
+
+
+class HistoryReader:
+    """Đọc phiên đã kết thúc bằng kết nối riêng ngoài vòng điều khiển."""
+
+    _select = """
+        SELECT s.id, o.name AS operator, v.name AS vehicle, s.started_at, s.ended_at,
+               s.end_reason, TIMESTAMPDIFF(SECOND, s.started_at, s.ended_at) AS duration_s
+        FROM sessions s JOIN operators o ON o.id = s.operator_id
+        JOIN vehicles v ON v.id = s.vehicle_id WHERE s.ended_at IS NOT NULL
+    """
+
+    def __init__ (self, connect_args: dict):
+        self ._args = connect_args
+
+    def _read (self, session_id: str | None):
+        with pymysql .connect (**self ._args, cursorclass = pymysql .cursors .DictCursor) as db:
+            with db .cursor () as cursor:
+                if session_id is None:
+                    cursor .execute (self ._select + " ORDER BY s.started_at DESC, s.id DESC")
+                    return cursor .fetchall ()
+                cursor .execute (self ._select + " AND s.id = %s", (session_id,))
+                row = cursor .fetchone ()
+                if row is None:
+                    return None
+                cursor .execute ("SELECT at, text FROM events WHERE session_id = %s ORDER BY at, id",
+                                 (session_id,))
+                row ["events"] = cursor .fetchall ()
+                return row
+
+    async def sessions (self) -> list [dict]:
+        return await asyncio .to_thread (self ._read, None)
+
+    async def session (self, session_id: str) -> dict | None:
+        return await asyncio .to_thread (self ._read, session_id)

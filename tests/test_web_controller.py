@@ -227,3 +227,26 @@ def test_disconnect_during_spawn ():
             assert (await receive (next_ws, "state")) ["id"] == 2
 
     asyncio .run (run ())
+
+
+def test_history_routes ():
+    """US-09/T3 – phân biệt phiên không tồn tại và lỗi kho dữ liệu."""
+    async def run ():
+        class Reader:
+            async def sessions (self):
+                return [{"id": "a"}]
+
+            async def session (self, session_id):
+                if session_id == "offline":
+                    raise OSError ()
+                return {"id": "a", "events": []} if session_id == "a" else None
+
+        model = VehicleModel ("Xe 1", FakeVehicleLink (), PROFILES ["ackermann"])
+        async with TestClient (TestServer (make_app (model, reader = Reader ()))) as client:
+            assert await (await client .get ("/api/sessions")) .json () == {"sessions": [{"id": "a"}]}
+            assert (await client .get ("/api/sessions/a")) .status == 200
+            assert (await client .get ("/api/sessions/missing")) .status == 404
+            assert (await client .get ("/api/sessions/offline")) .status == 503
+            assert (await client .get ("/history")) .status == 200
+
+    asyncio .run (run ())
