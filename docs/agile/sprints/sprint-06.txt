@@ -65,8 +65,8 @@ Mã            | Người làm | Công việc                                | P
 US-07a/T1     | Hoàng     | Kiểu dữ liệu và interface HAL            | –                             | DONE       | b5ab1a7
 US-07a/T2     | Hoàng     | Model và điều khiển an toàn              | US-07a/T1                     | DONE       | 9ebb88b
 US-07a/T3     | Hoàng     | Máy chủ và Controller điều khiển         | US-07a/T2                     | DONE       | d195f8e
-US-07a/T4     | Phương    | View hai cần và bàn phím                 | US-07a/T1                     | DOING      | –
-US-07b/T1     | Dương     | Tạo và hủy xe trong Gazebo               | US-07a/T1                     | TODO       | –
+US-07a/T4     | Phương    | View hai cần và bàn phím                 | US-07a/T1                     | DOING      | df898ba
+US-07b/T1     | Dương     | Tạo và hủy xe trong Gazebo               | US-07a/T1                     | DONE       | –
 US-07b/T2     | Dương     | Danh sách xe và vòng đời kết nối         | US-07b/T1, US-07a/T3          | TODO       | –
 US-07b/T3     | Phương    | View chọn xe và chế độ xem               | US-07a/T4                     | TODO       | –
 US-08/T1      | Hoàng     | GPS, tư thế và hướng xe                  | US-07a/T1                     | TODO       | –
