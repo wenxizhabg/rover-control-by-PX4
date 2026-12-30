@@ -3,7 +3,7 @@
 :root {
   color-scheme: dark;
   --ink: #edf6ff;
-  --panel: #101a2bec;
+  --panel: #101a2bdb;
   --cyan: #42e2ef;
   --gap: clamp(6px, 1.2vmin, 14px);
   --gas: clamp(68px, 10vw, 100px);
@@ -33,7 +33,7 @@ h1 { margin: 0 0 10px; font-size: 1.6rem }
   height: 80%; position: relative; isolation: isolate; user-select: none;
   background: radial-gradient(ellipse at center, #293d52, #142234);
   padding: var(--gap); display: grid; grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: var(--gas) auto 1fr clamp(210px, 30vw, 360px);
+  grid-template-columns: var(--gas) clamp(64px, 9vw, 92px) minmax(0, 1fr) clamp(150px, 27vw, 340px);
   gap: var(--gap); align-items: end;
 }
 header { grid-column: 1 / -1; display: flex; gap: var(--gap); align-items: start }
@@ -48,7 +48,7 @@ header button { white-space: nowrap }
 .lever { cursor: grab; text-align: center; border-radius: 15px; padding-top: 4px }
 .lever:active { cursor: grabbing }
 #gas { grid-column: 1; height: min(100%, 360px) }
-#brake { grid-column: 2; background: #ffb425; color: #20180c; border-color: #ffe299 }
+#brake { grid-column: 2; padding-inline: 0; background: #ffb425; color: #20180c; border-color: #ffe299 }
 #steer { grid-column: 4 }
 .track, .track::before, .track i { position: absolute; pointer-events: none }
 .track { background: #92a3b7; border-radius: 4px; --radius: calc(var(--knob) / 2 + 5px) }
@@ -82,13 +82,26 @@ footer strong { color: #b7d6ec; font-size: .86em }
 #vehicles button { width: 100%; text-align: left; overflow-wrap: anywhere }
 #empty { margin: 0 }
 
-#camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -1 }
+#camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1 }
 #camera-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; text-align: center }
 #drive > header { z-index: 1 }
 #gauges { grid-column: 3; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: center; gap: 4px 10px; padding: 6px; background: var(--panel); border-radius: 10px }
-#speed, #heading { font-weight: 700; white-space: nowrap }
+  justify-content: center; gap: 4px 10px; padding: 6px 10px; justify-self: center; max-width: 100%;
+  pointer-events: none; background: var(--panel); border: 1px solid #4b607a; border-radius: 10px }
+#speed, #heading { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums }
+#speed { font-size: clamp(1rem, 2vw, 1.55rem) }
+#heading { display: grid; place-items: center; min-width: 2.4em; min-height: 2.4em;
+  color: var(--cyan); border: 1px solid #7195a9; border-radius: 50% }
+#camera-status { padding: 6px 12px; background: var(--panel); border-radius: 8px }
 #horizon { position: relative; overflow: hidden; width: clamp(30px, 8dvh, 68px); aspect-ratio: 1;
   border: 2px solid white; border-radius: 50%; background: #227bb8 }
 #horizon i { position: absolute; width: 300%; height: 300%; left: -100%; top: -100%;
   background: linear-gradient(#227bb8 49%, white 49% 51%, #8a542a 51%); }
+
+#entry .history-link { justify-self: start; color: var(--cyan); padding-block: 4px }
+@media (max-height: 360px) and (orientation: landscape) {
+  :root { --knob: 36px; --gas: 66px }
+  .lever, #brake { height: 66px }
+  #gas { height: min(100%, 360px) }
+  #gauges { gap: 3px 6px; padding: 4px 6px }
+}

@@ -60,6 +60,9 @@ try {
     document.documentElement.scrollWidth <= innerWidth &&
     document.documentElement.scrollHeight <= innerHeight, 'AC2 layout');
   const rect = id => el(id).getBoundingClientRect();
+  check(rect('gauges').left >= rect('brake').right && rect('gauges').right <= rect('steer').left,
+    'gauges stay clear of controls');
+  check(getComputedStyle(el('camera')).objectFit === 'cover', 'camera fills stage');
   check(rect('gas').right < rect('brake').left && rect('brake').right < rect('steer').left &&
     rect('steer').bottom <= frame.bottom && rect('gas').top >= rect('arm').bottom, 'AC2 controls');
   point('gas','pointerdown',1,.8);
@@ -135,7 +138,7 @@ try {
 
 
 @pytest.mark.skipif (not CHROME, reason = "Cần Chrome hoặc Chromium để thử View")
-@pytest.mark.parametrize ("size", ["844,390", "1366,768"])
+@pytest.mark.parametrize ("size", ["667,320", "844,390", "1366,768"])
 def test_drive_view (tmp_path, size):
     page = (STATIC / "index.html") .read_text ()
     page = page .replace ('<link rel="stylesheet" href="/static/drive.css">',
