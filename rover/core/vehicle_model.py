@@ -4,9 +4,9 @@ from collections import deque
 from math import degrees, isfinite
 import time
 
-from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState
+from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
-from rover .hal import VehicleLink
+from rover .hal import DriveHistory, VehicleLink
 
 
 COMMAND_TIMEOUT_S = 0.4
@@ -14,8 +14,11 @@ MAX_REVERSE = 0.25
 
 
 class VehicleModel:
-    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile):
+    def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, *, history: DriveHistory | None = None):
         self .name = name
+        self .history = history
+        self ._end_reason = ""
+        self ._track_at = 0.0
         self ._link = link
         self ._profile = profile
         self ._monitor = LinkMonitor ()
@@ -41,6 +44,8 @@ class VehicleModel:
         self ._log = deque (maxlen = 8)
 
     def _note (self, text: str) -> None:
+        if self .history is not None and self .driver is not None:
+            self .history .event (text)
         self ._log .append (time .strftime ("%H:%M:%S ") + self .name + ": " + text)
 
     def _is_driver (self, who) -> bool:
@@ -55,6 +60,9 @@ class VehicleModel:
             return False
         self .driver = who
         self .driver_name = name
+        self ._track_at = now
+        if self .history is not None:
+            self .history .session_started (name)
         self ._last_seen = now
         self ._reset ()
         self ._note (f"{name} đã nhận quyền lái")
@@ -64,6 +72,7 @@ class VehicleModel:
         if self ._is_driver (who):
             self .leaving = True
             self ._left_at = now
+            self ._end_reason = reason
             self ._lock (reason, now)
 
     def _send (self) -> None:
@@ -181,6 +190,7 @@ class VehicleModel:
             self ._lock_retry = None
 
     def tick (self, now: float) -> None:
+        position = None
         for event in self ._link .poll ():
             if isinstance (event, Heartbeat):
                 self ._heartbeat (event, now)
@@ -188,6 +198,8 @@ class VehicleModel:
                 self ._note (self ._arm .on_ack (event))
                 if not event .accepted:
                     self ._arming = False
+            elif isinstance (event, LocalPosition):
+                position = event
             elif isinstance (event, Attitude):
                 angles = (event .roll, event .pitch, event .yaw)
                 self ._attitude = tuple (map (degrees, angles)) if all (map (isfinite, angles)) else None
@@ -207,13 +219,20 @@ class VehicleModel:
             self ._speed = None
         if now - self ._attitude_at > 1 or state != LinkState .CONNECTED:
             self ._attitude = None
+        if (self .history is not None and self .driver is not None and self ._attitude is not None
+                and position is not None and now - self ._track_at >= 0.2
+                and all (map (isfinite, (position .x, position .y)))):
+            self .history .track (position .x, position .y, self ._attitude [2] % 360, self ._speed)
+            self ._track_at = now
         self ._expired (now)
         self ._retry_lock (now)
         if (self .leaving and self ._lock_retry is None and self ._arm .armed is False
                 and self ._gps_at > self ._left_at and self ._speed is not None and 0 <= self ._speed <= 0.1):
+            self ._note ("Đã nhả quyền lái")
+            if self .history is not None:
+                self .history .session_ended (self ._end_reason)
             self .driver = self .driver_name = None
             self .leaving = False
-            self ._note ("Đã nhả quyền lái")
         if self ._keys is not None and self .can_drive ():
             self ._keyboard .update (*self ._keys, now - self ._keys_at)
             self ._keys_at = now

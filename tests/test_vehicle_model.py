@@ -247,3 +247,28 @@ def test_attitude_and_gps_expire (running):
     assert [state [key] for key in ("roll", "pitch", "heading", "speed")] == pytest .approx ([12, -6, 270, 1.5])
     model .tick (1.21)
     assert all (model .snapshot () [key] is None for key in ("roll", "pitch", "heading", "speed"))
+
+
+def test_history_session_and_trajectory ():
+    """US-09/T2 – chỉ lưu mẫu khi có phiên và kết thúc sau khi xe đứng."""
+    from unittest.mock import Mock
+    from rover .core .model import Attitude, LocalPosition
+
+    history = Mock ()
+    link = FakeVehicleLink ()
+    model = VehicleModel ("Xe 1", link, PROFILES ["ackermann"], history = history)
+    driver = object ()
+    link .push (Heartbeat (INFO, False))
+    model .tick (0)
+    assert model .take (driver, "An", 0)
+    history .session_started .assert_called_once_with ("An")
+    link .push (Attitude (0, 0, 0, 0))
+    link .push (LocalPosition (1, 2, 0, 0, 0, 0))
+    model .tick (0.2)
+    history .track .assert_called_once_with (1, 2, 0, None)
+    model .leave (driver, "Rời xe", 0.3)
+    history .session_ended .assert_not_called ()
+    link .push (Heartbeat (INFO, False))
+    link .push (GpsSpeed (0))
+    model .tick (0.4)
+    history .session_ended .assert_called_once_with ("Rời xe")
