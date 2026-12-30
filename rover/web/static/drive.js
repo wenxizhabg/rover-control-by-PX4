@@ -105,15 +105,43 @@ window.addEventListener('pagehide', () => {
 });
 window.addEventListener('pageshow', e => { if (e.persisted) connect(); });
 
-$('entry').onsubmit = e => {
-  e.preventDefault();
+let vehicles = [], waiting = false, rosterKey;
+function renderRoster() {
+  const key = JSON.stringify(vehicles);
+  if (key !== rosterKey) {
+    rosterKey = key;
+    $('vehicles').replaceChildren(...vehicles.map(vehicle => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Xem ' + vehicle.name + ' · ' + vehicle.driver;
+      button.onclick = () => enter('join', vehicle.id);
+      row.append(button);
+      return row;
+    }));
+  }
+  $('empty').hidden = vehicles.length > 0;
+  const disabled = waiting || ws.readyState !== WebSocket.OPEN;
+  $('create').disabled = disabled;
+  for (const button of $('vehicles').querySelectorAll('button')) button.disabled = disabled;
+}
+
+function enter(type, vehicle) {
+  if (waiting || ws.readyState !== WebSocket.OPEN) return;
   const name = $('name').value.trim();
   if (!name) {
     $('error').textContent = 'Nhập tên của bạn.';
     return;
   }
-  $('create').disabled = true;
-  send({type:'create', name});
+  waiting = true;
+  $('error').textContent = type === 'create' ? 'Đang tạo xe…' : 'Đang vào xem…';
+  renderRoster();
+  send({type, name, vehicle});
+}
+
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  enter('create');
 };
 $('arm').onclick = () => state.armed ? stop('disarm') : send({type:'arm'});
 $('exit').onclick = () => { reset(); pending = true; send({type:'exit'}); };
@@ -170,14 +198,22 @@ function connect() {
   socket.onmessage = e => {
     if (socket !== ws) return;
     const msg = JSON.parse(e.data);
-    if (msg.type === 'state') render(msg);
+    if (msg.type === 'state') {
+      if (waiting) $('error').textContent = '';
+      waiting = false;
+      render(msg);
+    }
     if (msg.type === 'lobby') {
       if (state) lobby();
-      $('create').disabled = msg.pending;
+      vehicles = msg.vehicles;
+      if (waiting || msg.pending) $('error').textContent = msg.pending ? 'Đang tạo xe…' : '';
+      waiting = msg.pending;
+      renderRoster();
     }
     if (msg.type === 'error') {
       $('error').textContent = msg.text;
-      $('create').disabled = false;
+      waiting = false;
+      renderRoster();
     }
     if (msg.type === 'echo') {
       rtt = Math.round(performance.now() - msg.t);
@@ -187,7 +223,9 @@ function connect() {
   socket.onclose = () => {
     if (socket !== ws) return;
     lobby();
-    $('create').disabled = true;
+    waiting = false;
+    vehicles = [];
+    renderRoster();
     $('error').textContent = 'Mất kết nối. Đang nối lại…';
     rtt = undefined;
     $('rtt').textContent = 'RTT —';

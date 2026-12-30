@@ -74,3 +74,10 @@ footer strong { color: #b7d6ec; font-size: .86em }
   header { flex-wrap: wrap }
   .info { flex-basis: 100% }
 }
+
+#lobby { align-content: center; gap: 18px }
+#roster { width: min(100%, 400px) }
+#roster h2 { margin: 0 0 8px; font-size: 1rem }
+#vehicles { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px }
+#vehicles button { width: 100%; text-align: left; overflow-wrap: anywhere }
+#empty { margin: 0 }

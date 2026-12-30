@@ -108,6 +108,18 @@ try {
   incoming({...state,role:'viewer',epoch:7});
   key('KeyX'); pulse();
   check(last().type === 'ping' && !rect('estop').width, 'AC5 viewer');
+  el('exit').click();
+  check(last().type === 'exit', 'leave viewer');
+  const vehicles = [{id:8,name:'Xe 1',driver:'<b>An</b>'},{id:9,name:'Xe 2',driver:'Bình'}];
+  incoming({type:'lobby',vehicles,pending:true});
+  check(el('create').disabled && el('vehicles').querySelector('button').disabled, 'pending');
+  incoming({type:'lobby',vehicles,pending:false});
+  check(el('vehicles').textContent.includes('<b>An</b>') && !el('vehicles').querySelector('b'), 'literal name');
+  check(el('vehicles').querySelectorAll('button').length === 2, 'two vehicles');
+  el('vehicles').querySelectorAll('button')[1].click();
+  check(last().type === 'join' && last().vehicle === 9 && last().name === 'An', 'join vehicle');
+  incoming({type:'error',text:'Xe không sẵn sàng hoặc sân đã đầy.'});
+  check(!el('create').disabled && el('error').textContent.includes('sân đã đầy'), 'show error');
   socket.close();
   check(!rect('drive').width && el('create').disabled, 'AC7 disconnect');
   document.body.dataset.result = 'ok';
