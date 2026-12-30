@@ -14,6 +14,7 @@ from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
 from rover .core .vehicle_model import VehicleModel
 from rover .drivers .mavlink import MavlinkVehicleLink
 from rover .drivers .mysql_history import HistoryReader, HistoryWriter, VehicleHistory, settings
+from rover .web .camera import add_camera_route
 from rover .web .history import add_history_routes
 from rover .web .controller import FleetController, VehicleController
 
@@ -68,6 +69,8 @@ def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None
         app .router .add_static ("/static/", STATIC)
     app .router .add_get ("/ws", controller .serve)
     add_history_routes (app, reader, writer)
+    if fleet is not None and hasattr (fleet, "camera"):
+        add_camera_route (app, controller, fleet)
     app .cleanup_ctx .append (lifespan)
     app .on_shutdown .append (shutdown)
     return app

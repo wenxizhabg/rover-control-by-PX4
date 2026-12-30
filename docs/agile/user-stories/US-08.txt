@@ -36,7 +36,7 @@ US-08/T1  GPS, tư thế và hướng xe – Hoàng (AC4–6)
 
 US-08/T2  Nguồn ảnh và WebSocket camera – Phương (AC1–3, 7)
     Phụ thuộc : US-07b/T1, US-07a/T3
-    Phạm vi   : rover/drivers/gazebo_camera.py, gazebo_camera_reader.py, rover/web/camera.py, server.py
+    Phạm vi   : rover/drivers/gazebo_fleet.py, gazebo_camera.py, gazebo_camera_reader.py, rover/web/camera.py, server.py
     Kiểm tra  : Giả lập người xem trả ok chậm, nguồn ngừng gửi và vị trí xe dùng lại. Kiểm tra xe khác và vòng lái vẫn hoạt động.
 
 US-08/T3  View camera, chân trời giả và la bàn – Phương (AC1–7)
