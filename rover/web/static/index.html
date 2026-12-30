@@ -37,8 +37,17 @@
       <button id="exit">Rời xe</button>
       <button id="fullscreen" type="button" hidden>Toàn màn hình</button>
       <button id="camera-forward" type="button" hidden>Về phía trước</button>
+      <button id="map-toggle" type="button" aria-expanded="false" aria-controls="map-panel">Bản đồ</button>
       <button id="estop" disabled>DỪNG KHẨN</button>
     </header>
+    <section id="map-panel" aria-label="Bản đồ và lộ trình" hidden>
+      <div class="map-controls">
+        <span id="map-status" role="status"></span>
+        <button id="route-undo" type="button" disabled>Bỏ điểm cuối</button>
+        <button id="route-clear" type="button" disabled>Xóa lộ trình</button>
+      </div>
+      <canvas id="route-map" width="700" height="700" aria-label="Ảnh sân và lộ trình" hidden></canvas>
+    </section>
     <div id="gas" class="lever">
       <b>GA</b>
       <div class="track"><i></i></div>
@@ -109,5 +118,6 @@
     <div id="log" role="log"></div>
   </footer>
   <script src="/static/drive.js"></script>
+  <script src="/static/route.js"></script>
 </body>
 </html>

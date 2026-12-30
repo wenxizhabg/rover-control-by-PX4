@@ -29,6 +29,12 @@ class MapFrame:
     def local_position (self, east: float, north: float) -> tuple [float, float]:
         return north - self .north, east - self .east
 
+    def contains (self, east: float, north: float) -> bool:
+        west, south, right, top = self .bounds
+        if self .world == "yard":
+            west, south, right, top = max (-30, west), max (-30, south), min (30, right), min (30, top)
+        return west <= east <= right and south <= north <= top
+
 
 class VehicleModel:
     def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, *, history: DriveHistory | None = None):
@@ -38,6 +44,7 @@ class VehicleModel:
         self .map_frame: MapFrame | None = None
         self ._position = None
         self ._position_at = 0.0
+        self ._route = []
         self ._end_reason = ""
         self ._track_at = 0.0
         self ._link = link
@@ -189,6 +196,23 @@ class VehicleModel:
         if all (type (angle) in (int, float) and -1e9 <= angle <= 1e9 for angle in (pan, tilt)):
             self .camera .set_look ((pan + 180) % 360 - 180, max (-30, min (30, tilt)))
 
+    def edit_route (self, who, epoch, action, point) -> bool:
+        frame = self .map_frame
+        if not self ._is_driver (who) or type (epoch) is not int or epoch != self .epoch or frame is None:
+            return False
+        if action == "add":
+            if (len (self ._route) >= 64 or not isinstance (point, list) or len (point) != 2
+                    or not all (type (v) in (int, float) for v in point) or not frame .contains (*point)):
+                return False
+            self ._route .append (tuple (point))
+        elif action == "undo" and self ._route:
+            self ._route .pop ()
+        elif action == "clear":
+            self ._route .clear ()
+        else:
+            return False
+        return True
+
     def drive_keys (self, who, epoch, throttle_dir, steer_dir, brake, now: float) -> bool:
         if type (brake) is not bool or not all (type (v) is int and -1 <= v <= 1 for v in (throttle_dir, steer_dir)):
             return False
@@ -285,6 +309,7 @@ class VehicleModel:
         return dict (roll = roll, pitch = pitch, heading = None if yaw is None else yaw % 360,
                      camera_pan = pan, camera_tilt = tilt,
                      map_world = frame .world if frame is not None else None, map_position = map_position,
+                     route = list (self ._route),
                      vehicle = self .name, driver = self .driver_name, link = self ._state .name,
                      armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
                      emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,

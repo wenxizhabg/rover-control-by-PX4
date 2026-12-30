@@ -189,6 +189,39 @@ try {
   key('KeyX');
   check(last().type === 'estop', 'emergency stop works with missing feed');
   incoming({...aimState,role:'viewer'});
+  const mapState = {...aimState, map_world:'yard', map_position:[0,0], route:[]};
+  window.Image = class {
+    constructor() {
+      const source = document.createElement('canvas');
+      source.decode = async () => {};
+      return source;
+    }
+  };
+  window.fetch = async () => ({ok:true,json:async () => ({
+    world:'yard', bounds:[-34,-34,34,34],
+    image:document.createElement('canvas').toDataURL()
+  })});
+  incoming(mapState);
+  await el('map-toggle').onclick();
+  check(!el('map-panel').hidden && !el('route-map').hidden, 'show current world map');
+  const mapRect = rect('route-map');
+  const mapClick = (x,y) => el('route-map').dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y}));
+  mapClick(mapRect.left + mapRect.width / 2, mapRect.top + mapRect.height / 2);
+  check(last().type === 'route_edit' && last().action === 'add' &&
+    last().point.every(v => Math.abs(v) <= 68 / Math.min(mapRect.width, mapRect.height)),
+    'map center converts to world origin within one displayed pixel');
+  mapClick(mapRect.left - 1, mapRect.top);
+  check(sent.filter(m => m.type === 'route_edit').length === 1, 'outside image adds no point');
+  incoming({...mapState,route:[[0,0],[2,2]]});
+  el('route-undo').click();
+  check(last().action === 'undo', 'remove last waypoint');
+  el('route-clear').click();
+  check(last().action === 'clear', 'clear waypoint list');
+  incoming({...mapState,role:'viewer'});
+  mapClick(mapRect.left + 10, mapRect.top + 10);
+  check(last().action === 'clear', 'viewer cannot edit route');
+  incoming({...mapState,role:'viewer',map_world:'city'});
+  check(el('route-map').hidden && el('map-status').textContent.includes('sân'), 'hide map from wrong world');
   el('exit').click();
   check(last().type === 'exit', 'leave viewer');
   const vehicles = [{id:8,name:'Xe 1',driver:'<b>An</b>'},{id:9,name:'Xe 2',driver:'Bình'}];
@@ -215,8 +248,10 @@ def test_drive_view (tmp_path, size):
     page = (STATIC / "index.html") .read_text ()
     page = page .replace ('<link rel="stylesheet" href="/static/drive.css">',
                           '<style>' + (STATIC / "drive.css") .read_text () + '</style>')
+    page = page .replace ('<script src="/static/route.js"></script>', "")
     page = page .replace ('<script src="/static/drive.js"></script>',
                           '<script>' + MOCK + '</script><script>' + (STATIC / "drive.js") .read_text ()
+                          + '</script><script>' + (STATIC / "route.js") .read_text ()
                           + '</script><script>' + CHECKS + '</script>')
     path = tmp_path / "view.html"
     path .write_text (page)

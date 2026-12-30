@@ -66,6 +66,7 @@ footer strong { color: #b7d6ec; font-size: .86em }
 #log { white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
 @media (max-height: 420px), (max-width: 760px) {
   .info { font-size: 12px; gap: 1px 8px; padding: 5px 8px }
+  header button { font-size: 12px; padding-inline: 7px }
   footer { font-size: 12px; padding-block: 2px }
   #estop { padding-inline: 8px }
 }
@@ -84,7 +85,13 @@ footer strong { color: #b7d6ec; font-size: .86em }
 #camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 #camera.rotatable { touch-action: none; cursor: grab }
 #camera.rotatable:active { cursor: grabbing }
-#drive > :is(header, .lever, #brake, #gauges) { z-index: 1 }
+#drive > :is(header, .lever, #brake, #gauges) { z-index: 2 }
+#map-panel { position: absolute; inset: 0; z-index: 1; background: #111c2c;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center;
+  padding: clamp(52px, 18dvh, 145px) var(--gap) clamp(68px, 22dvh, 110px); gap: 4px }
+.map-controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px }
+.map-controls button { min-height: 34px; padding-inline: 8px }
+#route-map { height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain; touch-action: manipulation }
 #camera-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; text-align: center }
 #gauges { grid-column: 3; grid-row: 2; justify-self: center; max-width: 100%;
   text-align: center; pointer-events: none; color: var(--dial-text);

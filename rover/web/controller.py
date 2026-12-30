@@ -106,6 +106,9 @@ class VehicleController:
                 model .emergency_stop (client, now)
             elif kind == "camera_look":
                 model .camera_look (client, data .get ("pan"), data .get ("tilt"))
+            elif kind == "route_edit":
+                if not model .edit_route (client, data .get ("epoch"), data .get ("action"), data .get ("point")):
+                    await client .ws .send_json (dict (type = "error", text = "Không cập nhật được lộ trình."))
         if kind in ("ping", "drive", "keys"):
             await client .ws .send_json (dict (type = "echo", t = data .get ("t")))
 

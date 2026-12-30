@@ -285,6 +285,7 @@ function renderGauges(s) {
 }
 
 function lobby() {
+  closeRouteMap();
   showCamera(null);
   reset();
   state = null;
@@ -302,6 +303,7 @@ function render(s) {
   if (s.id !== cameraVehicle) showCamera(s.id);
   updateCameraControls();
   renderGauges(s);
+  drawRouteMap();
   $('lobby').hidden = true;
   $('drive').hidden = $('journal').hidden = false;
   const driver = s.role === 'driver';
@@ -348,6 +350,7 @@ function connect() {
       renderRoster();
     }
     if (msg.type === 'error') {
+      if (!$('map-panel').hidden) $('map-status').textContent = msg.text;
       $('error').textContent = msg.text;
       waiting = false;
       renderRoster();

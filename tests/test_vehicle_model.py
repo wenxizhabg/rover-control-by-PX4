@@ -312,3 +312,23 @@ def test_map_position_uses_each_rover_origin_and_expires (running):
     link .push (Heartbeat (INFO, True))
     model .tick (1.2)
     assert model .snapshot () ["map_position"] is None
+
+
+def test_edit_map_route_without_driving (running):
+    from rover .core .vehicle_model import MapFrame
+
+    model, driver, _ = running
+    model .map_frame = MapFrame ("yard", (-34, -34, 34, 34), 0, 4)
+    epoch = model .epoch
+    assert not model .edit_route (object (), epoch, "add", [1, 2])
+    assert not model .edit_route (driver, epoch - 1, "add", [1, 2])
+    assert not model .edit_route (driver, epoch, "add", [35, 2])
+    assert not model .edit_route (driver, epoch, "add", [float ("nan"), 2])
+    for point in ([1, 2], [3, 4], [5, 6]):
+        assert model .edit_route (driver, epoch, "add", point)
+    assert model .snapshot () ["route"] == [(1, 2), (3, 4), (5, 6)]
+    assert model .edit_route (driver, epoch, "undo", None)
+    assert model .snapshot () ["route"] == [(1, 2), (3, 4)]
+    assert model .edit_route (driver, epoch, "clear", None)
+    assert model .snapshot () ["route"] == []
+    assert (model .throttle, model .steer, model .epoch) == (0, 0, epoch)
