@@ -105,3 +105,43 @@ Hồi quy Sprint 6: Đạt các luồng kết nối, quyền lái, mở khóa, k
 lái thủ công, dừng khẩn, camera và lịch sử phiên.
 Chạy lại bộ kiểm thử tự động: 167 passed in 7.06s.
 
+SPRINT REVIEW
+-------------
+Kết quả kiểm thử chấp nhận:
+  US-10: AC1–AC5 Đạt.
+  US-11: AC1–AC12 Đạt.
+  US-12: AC1–AC5 Đạt.
+S07/FIX-01 và S07/IMP-01: Đạt. Hồi quy Sprint 6: Đạt.
+Story đạt: US-10, US-11, US-12 (23 điểm).
+Sprint Goal đạt: người lái quan sát quanh xe, chọn đường trên ảnh toàn
+sân để xe tự hành và xem lại hành trình thực tế của phiên.
+
+Trình diễn: Xoay và đặt lại camera, theo dõi la bàn và chân trời giả,
+chọn lộ trình trên ảnh Yard và City, quan sát xe tự hành và tiến độ,
+xem lại đường đã đi cùng nhật ký của phiên lưu trong MySQL.
+
+Phản hồi khách hàng:
+“Sản phẩm đã đáp ứng được các yêu cầu đề ra. Giao diện trực quan, thao
+tác điều khiển thuận tiện. Các chức năng quan sát, tự hành theo lộ trình
+và xem lại hành trình hoạt động tốt. Hiện tại chưa có yêu cầu bổ sung.”
+
+SPRINT RETROSPECTIVE
+--------------------
+Điều làm tốt:
+- Tận dụng kết quả khảo sát và mã nguồn có sẵn.
+- Hoàn thành các chức năng theo mục tiêu Sprint.
+- Phối hợp kiểm thử trên nhiều thiết bị và môi trường mô phỏng.
+
+Điều cần cải thiện:
+- Một số lỗi chỉ được phát hiện khi tích hợp và trải nghiệm thực tế.
+- Kiểm thử các thành phần phụ thuộc Gazebo còn mất nhiều thời gian.
+- Cần kiểm thử tích hợp sớm hơn trong quá trình phát triển.
+
+Bài học kinh nghiệm:
+- Làm rõ yêu cầu và giao diện trước khi triển khai.
+- Kết hợp kiểm thử tự động với trải nghiệm thực tế.
+- Kiểm thử từng chức năng ngay sau khi tích hợp để hạn chế lỗi dây chuyền.
+
+Sprint 7 kết thúc giai đoạn phát triển sản phẩm. Không lập kế hoạch
+Sprint tiếp theo. US-06 tiếp tục nằm trong Product Backlog và không
+thuộc phạm vi sản phẩm hoàn thành.

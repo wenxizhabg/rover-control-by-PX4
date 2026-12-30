@@ -21,15 +21,42 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 7 đã tích hợp xoay camera theo xe (US-10), tự hành theo lộ trình trên
-ảnh sân Gazebo (US-11) và xem lại hành trình thực tế (US-12).
-Theo dõi trạng thái nghiệm thu trong [Sprint Backlog](docs/agile/sprints/sprint-07.txt).
+Sprint 7 đã hoàn thành. Bản web hỗ trợ xoay camera, tự hành theo lộ trình
+trên ảnh sân Gazebo và xem lại hành trình thực tế đã lưu.
+Xem [Sprint Backlog](docs/agile/sprints/sprint-07.txt) để đối chiếu kết quả.
 
-## Chạy bản web
+## Bắt đầu với bản web
 
-Chuẩn bị PX4 SITL đã build cho Ackermann, Gazebo Harmonic và môi trường
-Python của dự án theo [hướng dẫn cài đặt](#cài-đặt-lần-đầu-sau-khi-clone).
-Kết thúc phiên PX4 cũ trước khi mở sân. Chạy từ gốc repo:
+Thực hiện lần lượt các bước dưới đây sau khi tải mã nguồn. Các lệnh
+chạy trong terminal trên máy cài PX4 và Gazebo. Điện thoại chỉ cần mở
+trang web qua cùng mạng Wi-Fi.
+
+### Chuẩn bị môi trường
+- Ubuntu, VS Code
+- PX4-Autopilot (PX4 SITL + Gazebo)
+- Python 3 với môi trường ảo. Driver camera và hướng mô phỏng dùng
+  `/usr/bin/python3` có Gazebo Transport; bộ đọc JPEG cần Pillow trong
+  Python hệ thống.
+- MySQL 8 nếu cần ghi và xem lịch sử phiên.
+
+### 1. Clone và cài Python
+
+    git clone https://github.com/wenxizhabg/rover-control-by-PX4.git
+    cd rover-control-by-PX4
+    python3 -m venv venv
+    source venv/bin/activate
+    pip install -r requirements.txt
+
+### 2. Chuẩn bị PX4
+
+Nếu PX4 chưa được build cho Gazebo Ackermann, chạy
+`make px4_sitl gz_rover_ackermann` trong thư mục PX4-Autopilot. Thoát phiên
+mô phỏng đó sau khi build để bản web tự mở sân. Nếu mã nguồn PX4 ở vị trí
+khác `~/PX4-Autopilot`, đặt `PX4_DIR` trước lệnh chạy web.
+
+### 3. Chạy mô phỏng và máy chủ web
+
+Kết thúc phiên PX4 cũ trước khi mở sân. Chạy từ thư mục vừa clone:
 
 ```bash
 source venv/bin/activate
@@ -50,7 +77,7 @@ tây, nam, đông, bắc, tính bằng mét trong hệ Gazebo. Ví dụ:
 MAP=/duong/dan/san.sdf ROVER_MAP_BOUNDS=-30,-30,30,30 bash sim/sim.sh python -m rover.web.server ackermann
 ```
 
-### Lái xe và xoay camera
+### 4. Lái xe và xoay camera
 
 Nhập tên rồi tạo xe để lái, hoặc chọn xe đang có để xem. Người lái bấm
 **Mở khóa** rồi dùng hai cần hoặc W/A/S/D. Space để phanh, X để dừng khẩn.
@@ -64,7 +91,7 @@ theo hướng đầu xe, độc lập với góc camera. Nguồn camera Ackerman
 phân giải 1600×900 và được cấu hình ở 30 FPS. Số ảnh nhận được tùy tốc độ
 mô phỏng và trình duyệt.
 
-### Tự hành trên bản đồ
+### 5. Tự hành trên bản đồ
 
 1. Mở **Bản đồ**, chạm hoặc bấm trên ảnh sân để thêm điểm. Dùng **Bỏ điểm
    cuối** hoặc **Xóa lộ trình** để sửa đường.
@@ -79,9 +106,10 @@ Khi mở bản đồ, đồng hồ và nhật ký nhường chỗ cho vùng ản
 và Dừng khẩn vẫn có thể thao tác. Lộ trình tự hành dùng đường trống,
 không có chức năng tự tránh vật cản.
 
-### Bật lịch sử MySQL
+### 6. Lưu và xem lại lịch sử bằng MySQL
 
-Với MySQL cục bộ đang chạy, bật venv rồi thiết lập một lần bằng lệnh sau.
+Để lưu lịch sử, khởi động MySQL cục bộ và thiết lập một lần sau khi clone.
+Kích hoạt venv rồi chạy lệnh sau.
 Lệnh cần quyền `sudo mysql` và lưu cấu hình cá nhân ngoài repo.
 
 ```bash
@@ -199,28 +227,7 @@ Thư mục `docs/` chia theo người đọc:
 | `docs/diagrams/sequence/` | Sơ đồ tuần tự: mở khóa, lái, dừng khẩn |
 | `docs/diagrams/state/` | Sơ đồ trạng thái kết nối và lái xe |
 
-## Môi trường
-- Ubuntu, VS Code
-- PX4-Autopilot (PX4 SITL + Gazebo)
-- Python 3 với môi trường ảo. Driver camera và hướng mô phỏng dùng
-  `/usr/bin/python3` có Gazebo Transport; bộ đọc JPEG cần Pillow trong
-  Python hệ thống.
-- MySQL 8 nếu cần ghi và xem lịch sử phiên.
-
-## Cài đặt (lần đầu sau khi clone)
-
-    git clone https://github.com/wenxizhabg/rover-control-by-PX4
-    cd rover-control-by-PX4
-    python3 -m venv venv
-    source venv/bin/activate
-    pip install -r requirements.txt
-
-Nếu PX4 chưa được build cho Gazebo Ackermann, chạy
-`make px4_sitl gz_rover_ackermann` trong thư mục PX4-Autopilot. Thoát phiên
-mô phỏng đó sau khi build để bản web tự mở sân. Nếu mã nguồn PX4 ở vị trí
-khác `~/PX4-Autopilot`, đặt `PX4_DIR` trước lệnh chạy web.
-
-## Chạy test
+## Chạy kiểm thử tự động
 
     pytest tests spikes/web -q
     pytest -v       # hiện tên từng test và PASSED/FAILED
