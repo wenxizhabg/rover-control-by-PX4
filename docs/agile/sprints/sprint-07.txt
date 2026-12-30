@@ -26,7 +26,7 @@ US-11/T2       | Hoàng     | Quy đổi ảnh, Gazebo và PX4, đo sai số the
 US-11/T3       | Phương    | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình                         | US-11/T2            | DONE
 US-11/T4       | Hoàng     | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt      | US-11/T2            | DONE
 US-11/T5       | Phương    | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng                  | US-11/T3, US-11/T4  | DONE
-US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối           | US-11/T5            | TODO
+US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối           | US-11/T5            | DONE
 US-12/T1       | Dương     | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ | US-11/T2            | TODO
 US-12/T2       | Dương     | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL                | US-12/T1, US-11/T3  | TODO
 S07/INTEGRATE  | Cả nhóm   | Thử hai xe, đổi sân và xem lại phiên                                        | Các task triển khai | TODO
@@ -69,3 +69,15 @@ KHẢO SÁT TỌA ĐỘ – US-11/T2
   City 0,011 m và 0,031 m, theo thứ tự hai xe.
 - Dùng ngưỡng 0,75 m để đối chiếu ảnh và vị trí ở các mốc mặt đất
   trong bước triển khai. Bán kính bám điểm giữ theo US-11.
+
+KIỂM THỬ TRIỂN KHAI – US-11/T6
+-----------------------------
+- Gazebo Yard với PX4 SITL và hai xe Ackermann. Gửi lộ trình bằng WebSocket
+  cho xe xuất phát ở phía Bắc 4 m. Ba điểm theo Đông/Bắc là (5 / 4),
+  (11 / 5,5) và (16 / 8), tính bằng mét.
+- Sai số ở trạng thái kế tiếp khi rời từng điểm: 1,299 m, 1,282 m và 0,439 m.
+  Sau điểm cuối, PX4 xác nhận đã khóa, GPS mới không quá 0,1 m/s,
+  tốc độ hiển thị 0,0 m/s.
+- Trong lần thử riêng, ngắt gói lái khi xe đang tự hành. Xe ngắt lộ trình,
+  đưa ga và lái về 0, khóa, đổi epoch và từ chối lệnh ga mang epoch cũ.
+- Kiểm thử tự động: 151 passed.
