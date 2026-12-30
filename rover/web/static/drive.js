@@ -166,11 +166,52 @@ for (const [id, type] of [['brake','zero'], ['estop','estop']]) {
 }
 
 let cameraSocket, cameraVehicle, cameraTimer, cameraRetry;
+let cameraDrag = null;
+const cameraCanvas = $('camera');
+
+function canRotateCamera() {
+  return state?.role === 'driver' && state.id === cameraVehicle && !state.stopping &&
+    !pending && !document.hidden && Number.isFinite(state.camera_pan) &&
+    Number.isFinite(state.camera_tilt) && !cameraCanvas.hidden;
+}
+
+function updateCameraControls() {
+  const enabled = canRotateCamera();
+  $('camera-forward').hidden = !enabled;
+  cameraCanvas.classList.toggle('rotatable', enabled);
+  if (!enabled) cameraDrag = null;
+}
+
+cameraCanvas.onpointerdown = e => {
+  if (!canRotateCamera() || cameraDrag || e.button !== 0) return;
+  cameraCanvas.setPointerCapture(e.pointerId);
+  cameraDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: state.camera_pan, tilt: state.camera_tilt };
+};
+cameraCanvas.onpointermove = e => {
+  const drag = cameraDrag;
+  if (!drag || drag.id !== e.pointerId || !canRotateCamera()) return;
+  drag.pan += (drag.x - e.clientX) * 180 / cameraCanvas.clientWidth;
+  drag.tilt = Math.max(-30, Math.min(30, drag.tilt + (drag.y - e.clientY) / 5));
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  send({type:'camera_look', pan:drag.pan, tilt:drag.tilt});
+};
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  cameraCanvas.addEventListener(event, e => {
+    if (cameraDrag?.id === e.pointerId) cameraDrag = null;
+  });
+}
+$('camera-forward').onclick = () => {
+  cameraDrag = null;
+  if (canRotateCamera()) send({type:'camera_look', pan:0, tilt:0});
+};
+document.addEventListener('visibilitychange', updateCameraControls);
 
 function missingCamera(text) {
   $('camera').hidden = true;
   $('camera-status').hidden = false;
   $('camera-status').textContent = text;
+  updateCameraControls();
 }
 
 function showCamera(id) {
@@ -197,6 +238,7 @@ function showCamera(id) {
         canvas.getContext('2d').drawImage(image, 0, 0);
         canvas.hidden = false;
         $('camera-status').hidden = true;
+        updateCameraControls();
         clearTimeout(cameraTimer);
         cameraTimer = setTimeout(() => missingCamera('Không có hình'), 1500);
         socket.send('ok');
@@ -248,6 +290,7 @@ function render(s) {
   }
   state = s;
   if (s.id !== cameraVehicle) showCamera(s.id);
+  updateCameraControls();
   renderGauges(s);
   $('lobby').hidden = true;
   $('drive').hidden = $('journal').hidden = false;

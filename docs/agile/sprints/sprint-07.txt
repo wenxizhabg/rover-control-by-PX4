@@ -20,7 +20,7 @@ Mã             | Người làm | Công việc                                  
 S07/FIX-01     | Dương     | Lọc nhiễu GPS ở View và lịch sử, giữ GPS gốc cho an toàn                    | –                   | DONE
 S07/IMP-01     | Phương    | Phác thảo giao diện, cải thiện la bàn và chân trời giả sau khi duyệt        | –                   | DONE
 US-10/T1       | Hoàng     | Nối điều khiển camera theo xe và kiểm quyền                                 | –                   | DONE
-US-10/T2       | Phương    | Thêm kéo chuột, cảm ứng và đặt lại góc nhìn                                 | US-10/T1            | TODO
+US-10/T2       | Phương    | Thêm kéo chuột, cảm ứng và đặt lại góc nhìn                                 | US-10/T1            | DONE
 US-11/T1       | Dương     | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City               | –                   | TODO
 US-11/T2       | Hoàng     | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe                   | US-11/T1            | TODO
 US-11/T3       | Phương    | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình                         | US-11/T2            | TODO

@@ -161,6 +161,30 @@ try {
   incoming({...state,role:'viewer',epoch:7,id:2,speed:null});
   check(el('speed').textContent.includes('—') && el('horizon').hidden, 'stale telemetry');
   check(el('compass').hidden && !el('horizon-missing').hidden, 'missing gauges');
+  const aimState = {...state,id:2,epoch:7,camera_pan:179,camera_tilt:0,heading:90};
+  const cameraPoint = (type, pointerType, pointerId, clientX, clientY) =>
+    el('camera').dispatchEvent(new PointerEvent(type, {pointerType,pointerId,clientX,clientY}));
+  check(el('camera-forward').hidden, 'viewer has no camera control');
+  incoming(aimState);
+  const center = rect('camera').width / 2;
+  check(document.elementFromPoint(center, rect('camera').top + 100) === el('camera'),
+    'camera receives pointer events');
+  cameraPoint('pointerdown','mouse',1,center,200);
+  cameraPoint('pointermove','mouse',1,0,0);
+  check(last().type === 'camera_look' && last().pan > 180 && last().tilt === 30, 'drag camera with mouse');
+  cameraPoint('pointerup','mouse',1,0,0);
+  cameraPoint('pointerdown','touch',2,center,0);
+  cameraPoint('pointermove','touch',2,center + 50,200);
+  check(last().type === 'camera_look' && last().pan < 179 && last().tilt === -30, 'drag camera with touch');
+  cameraPoint('pointercancel','touch',2,0,0);
+  el('camera-forward').click();
+  check(last().type === 'camera_look' && last().pan === 0 && last().tilt === 0 &&
+    el('heading').textContent === 'Đ', 'reset view without changing heading');
+  socket.close();
+  check(el('camera').hidden && el('camera-forward').hidden, 'missing feed disables camera control');
+  key('KeyX');
+  check(last().type === 'estop', 'emergency stop works with missing feed');
+  incoming({...aimState,role:'viewer'});
   el('exit').click();
   check(last().type === 'exit', 'leave viewer');
   const vehicles = [{id:8,name:'Xe 1',driver:'<b>An</b>'},{id:9,name:'Xe 2',driver:'Bình'}];
