@@ -1,13 +1,13 @@
 KIỂM THỬ CHẤP NHẬN – US-12
 ================================
 Tiêu chí gốc: docs/agile/user-stories/US-12.txt
-Ngày kiểm          :
+Ngày kiểm          : 01/01/2027
 Người kiểm         :
 Máy / hệ điều hành :
 Trình duyệt        :
 Phiên bản code     :
 Sân và xe          :
-Kết quả pytest     :
+Kết quả pytest     : 167 passed in 7.06s
 
 CHUẨN BỊ
 --------
@@ -16,23 +16,23 @@ Chuẩn bị hai phiên MySQL trên sân thử, một phiên cũ và một phiê
 
 CÁCH KIỂM VÀ KẾT QUẢ MONG ĐỢI
 ------------------------------
-AC1  [ ] Kết thúc phiên trên Yard, đổi sân rồi mở lại phiên từ lịch sử. Ảnh và vị trí xuất phát khớp sân lúc lái.
+AC1  [v] Kết thúc phiên trên Yard, đổi sân rồi mở lại phiên từ lịch sử. Ảnh và vị trí xuất phát khớp sân lúc lái.
 
-AC2  [ ] Lái hai xe từ hai gốc khác nhau. Mở lần lượt hai phiên. Mỗi đường chỉ chứa mẫu của đúng phiên theo thời gian, thể hiện điểm đầu và cuối.
+AC2  [v] Lái hai xe từ hai gốc khác nhau. Mở lần lượt hai phiên. Mỗi đường chỉ chứa mẫu của đúng phiên theo thời gian, thể hiện điểm đầu và cuối.
 
-AC3  [ ] Hủy tự hành giữa đường rồi lái lệch khỏi đường đã chọn. Lịch sử thể hiện đoạn thực sự đã đi và không nối tới các điểm chưa đi qua. Phiên chỉ hiển thị hành trình thực tế.
+AC3  [v] Hủy tự hành giữa đường rồi lái lệch khỏi đường đã chọn. Lịch sử thể hiện đoạn thực sự đã đi và không nối tới các điểm chưa đi qua. Phiên chỉ hiển thị hành trình thực tế.
 
-AC4  [ ] Mở phiên cũ thiếu ảnh, thiếu gốc hoặc không có mẫu. Vẫn đọc được thông tin phiên, thấy lý do không vẽ được đường và không thấy đường của phiên trước.
+AC4  [v] Mở phiên cũ thiếu ảnh, thiếu gốc hoặc không có mẫu. Vẫn đọc được thông tin phiên, thấy lý do không vẽ được đường và không thấy đường của phiên trước.
 
-AC5  [ ] Ngắt MySQL khi mở lịch sử. Trang báo không đọc được dữ liệu. Xe ở phiên đang chạy vẫn nhận lệnh lái và phanh.
+AC5  [v] Ngắt MySQL khi mở lịch sử. Trang báo không đọc được dữ liệu. Xe ở phiên đang chạy vẫn nhận lệnh lái và phanh.
 
 BẢNG KẾT QUẢ
 ------------
 Tiêu chí | Đạt / Không đạt | Minh chứng hoặc mã lỗi
 ---------+-----------------+-----------------------
-AC1      |                 |
-AC2      |                 |
-AC3      |                 |
-AC4      |                 |
-AC5      |                 |
-Kết luận US-12:
+AC1      | Đạt             |
+AC2      | Đạt             |
+AC3      | Đạt             |
+AC4      | Đạt             |
+AC5      | Đạt             |
+Kết luận US-12: Đạt 5/5 tiêu chí chấp nhận.

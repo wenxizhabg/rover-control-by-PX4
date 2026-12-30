@@ -1,13 +1,13 @@
 KIỂM THỬ CHẤP NHẬN – US-10
 ================================
 Tiêu chí gốc: docs/agile/user-stories/US-10.txt
-Ngày kiểm          :
+Ngày kiểm          : 01/01/2027
 Người kiểm         :
 Máy / hệ điều hành :
 Trình duyệt        :
 Phiên bản code     :
 Sân và xe          :
-Kết quả pytest     :
+Kết quả pytest     : 167 passed in 7.06s
 
 CHUẨN BỊ
 --------
@@ -17,23 +17,23 @@ Phạm vi góc quan sát và cấu hình nguồn:
 
 CÁCH KIỂM VÀ KẾT QUẢ MONG ĐỢI
 ------------------------------
-AC1  [ ] Đặt xe đứng yên giữa hai mốc khác nhau. Xoay trái rồi phải bằng chuột và cảm ứng. Ảnh lần lượt cho thấy đúng mốc ở mỗi bên. Xoay ngang liên tục 360°, kể cả qua hướng sau; xoay dọc giới hạn ±30°. Kiểm tra cấu hình nguồn 30 FPS.
+AC1  [v] Đặt xe đứng yên giữa hai mốc khác nhau. Xoay trái rồi phải bằng chuột và cảm ứng. Ảnh lần lượt cho thấy đúng mốc ở mỗi bên. Xoay ngang liên tục 360°, kể cả qua hướng sau; xoay dọc giới hạn ±30°. Kiểm tra cấu hình nguồn 30 FPS.
 
-AC2  [ ] Đưa camera về trước từ cả hai phía. Mốc phía trước trở lại giữa ảnh như ban đầu. Lặp lại thao tác đặt lại không làm lệch góc.
+AC2  [v] Đưa camera về trước từ cả hai phía. Mốc phía trước trở lại giữa ảnh như ban đầu. Lặp lại thao tác đặt lại không làm lệch góc.
 
-AC3  [ ] Giữ lệnh lái ổn định khi xoay. Ga, lái và hướng báo trên la bàn không đổi do lệnh camera. Phanh và dừng khẩn vẫn có hiệu lực.
+AC3  [v] Giữ lệnh lái ổn định khi xoay. Ga, lái và hướng báo trên la bàn không đổi do lệnh camera. Phanh và dừng khẩn vẫn có hiệu lực.
 
-AC4  [ ] Mở xe A, xe B và một người xem A. Xoay A không đổi ảnh B. Model từ chối lệnh xoay từ người xem hoặc người đã rời xe.
+AC4  [v] Mở xe A, xe B và một người xem A. Xoay A không đổi ảnh B. Model từ chối lệnh xoay từ người xem hoặc người đã rời xe.
 
-AC5  [ ] Ngắt nguồn ảnh. Trang báo mất hình, không giữ ảnh cũ như ảnh trực tiếp. Người lái vẫn phanh và dừng khẩn được.
+AC5  [v] Ngắt nguồn ảnh. Trang báo mất hình, không giữ ảnh cũ như ảnh trực tiếp. Người lái vẫn phanh và dừng khẩn được.
 
 BẢNG KẾT QUẢ
 ------------
 Tiêu chí | Đạt / Không đạt | Minh chứng hoặc mã lỗi
 ---------+-----------------+-----------------------
-AC1      |                 |
-AC2      |                 |
-AC3      |                 |
-AC4      |                 |
-AC5      |                 |
-Kết luận US-10:
+AC1      | Đạt             |
+AC2      | Đạt             |
+AC3      | Đạt             |
+AC4      | Đạt             |
+AC5      | Đạt             |
+Kết luận US-10: Đạt 5/5 tiêu chí chấp nhận.

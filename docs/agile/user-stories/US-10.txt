@@ -1,7 +1,7 @@
 USER STORY US-10 – Điều chỉnh góc nhìn camera
 =============================================
 Nguồn      : Sprint Review 06, phản hồi 2.
-Trạng thái : DANG_LAM
+Trạng thái : XONG
 Người làm  : Trương Nhật Hoàng (T1), Đinh Trần Thảo Phương (T2)
 Điểm       : 5
 Sprint     : S7

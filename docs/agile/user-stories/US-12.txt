@@ -1,7 +1,7 @@
 USER STORY US-12 – Xem lại hành trình đã đi
 ===========================================
 Nguồn      : Sprint Review 06, phản hồi 3.
-Trạng thái : DANG_LAM
+Trạng thái : XONG
 Người làm  : Vũ Duy Dương (T1–T2)
 Điểm       : 5
 Sprint     : S7

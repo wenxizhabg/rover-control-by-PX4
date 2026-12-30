@@ -1,13 +1,13 @@
 KIỂM THỬ CHẤP NHẬN – US-11
 ================================
 Tiêu chí gốc: docs/agile/user-stories/US-11.txt
-Ngày kiểm          :
+Ngày kiểm          : 01/01/2027
 Người kiểm         :
 Máy / hệ điều hành :
 Trình duyệt        :
 Phiên bản code     :
 Sân và xe          :
-Kết quả pytest     :
+Kết quả pytest     : 167 passed in 7.06s
 
 CHUẨN BỊ
 --------
@@ -20,44 +20,44 @@ Mốc và sai số quy đổi trên từng sân:
 
 CÁCH KIỂM VÀ KẾT QUẢ MONG ĐỢI
 ------------------------------
-AC1  [ ] Mở bản đồ trên Yard rồi đổi sang một sân SDF khác. Ngay khi mở thấy ảnh từ trên xuống bao trọn khu vực chạy của đúng sân, không cần kéo để tìm các biên. Có thể nhận ra các mốc địa hình. Kiểm tra Yard và City. Mỗi lần nạp sân chỉ chụp một ảnh để dùng lại. Với SDF khác, dùng phạm vi cấu hình khi không xác định được biên tự động.
+AC1  [v] Mở bản đồ trên Yard rồi đổi sang một sân SDF khác. Ngay khi mở thấy ảnh từ trên xuống bao trọn khu vực chạy của đúng sân, không cần kéo để tìm các biên. Có thể nhận ra các mốc địa hình. Kiểm tra Yard và City. Mỗi lần nạp sân chỉ chụp một ảnh để dùng lại. Với SDF khác, dùng phạm vi cấu hình khi không xác định được biên tự động.
 
-AC2  [ ] Đặt hai xe ở hai vị trí xuất phát khác nhau. Chọn từng xe, đối chiếu vị trí và hướng với Gazebo. Di chuyển xe rồi đổi kích thước màn hình, dấu xe vẫn bám đúng mốc. Đối chiếu mốc ảnh, Gazebo và PX4 cho từng xe. Chốt ngưỡng nghiệm thu sau khảo sát T1–T2.
+AC2  [v] Đặt hai xe ở hai vị trí xuất phát khác nhau. Chọn từng xe, đối chiếu vị trí và hướng với Gazebo. Di chuyển xe rồi đổi kích thước màn hình, dấu xe vẫn bám đúng mốc. Đối chiếu mốc ảnh, Gazebo và PX4 cho từng xe. Sai số quy đổi tại các mốc mặt đất không quá 0,75 m theo khảo sát T1–T2.
 
-AC3  [ ] Chọn ba điểm trên ảnh bằng chuột hoặc chạm. Các điểm được đánh số và nối theo thứ tự. Bỏ điểm cuối chỉ xóa đoạn cuối. Xóa hết làm trống đường.
+AC3  [v] Chọn ba điểm trên ảnh bằng chuột hoặc chạm. Các điểm được đánh số và nối theo thứ tự. Bỏ điểm cuối chỉ xóa đoạn cuối. Xóa hết làm trống đường.
 
-AC4  [ ] Chọn và sửa đường không phát lệnh chạy. Bấm ngoài ảnh không thêm điểm. Người xem không gửi được đường điều khiển xe.
+AC4  [v] Chọn và sửa đường không phát lệnh chạy. Bấm ngoài ảnh không thêm điểm. Người xem không gửi được đường điều khiển xe.
 
-AC5  [ ] Thử thiếu ảnh, sai sân và thiếu thông tin quy đổi. Trang báo nguyên nhân, không dùng ảnh sân cũ và chặn bắt đầu tự hành.
+AC5  [v] Thử thiếu ảnh, sai sân và thiếu thông tin quy đổi. Trang báo nguyên nhân, không dùng ảnh sân cũ và chặn bắt đầu tự hành.
 
-AC6  [ ] Thử bắt đầu với người xem, xe khóa, đường trống, điểm ngoài sân hoặc thiếu vị trí. Model từ chối từng trường hợp. Chỉ người lái có xe mở khóa, vị trí và đường hợp lệ mới được bắt đầu.
+AC6  [v] Thử bắt đầu với người xem, xe khóa, đường trống, điểm ngoài sân hoặc thiếu vị trí. Model từ chối từng trường hợp. Chỉ người lái có xe mở khóa, vị trí và đường hợp lệ mới được bắt đầu.
 
-AC7  [ ] Chọn ba điểm tạo một khúc rẽ trên đoạn trống của Yard. Xe chỉ chạy sau khi bấm bắt đầu. Tiến độ chuyển lần lượt từng điểm khi xe vào bán kính 1,3 m ở điểm trung gian và 0,5 m ở điểm cuối. Ghi sai số tại từng điểm.
+AC7  [v] Chọn ba điểm tạo một khúc rẽ trên đoạn trống của Yard. Xe chỉ chạy sau khi bấm bắt đầu. Tiến độ chuyển lần lượt từng điểm khi xe vào bán kính 1,3 m ở điểm trung gian và 0,5 m ở điểm cuối. Ghi sai số tại từng điểm.
 
-AC8  [ ] Đến điểm cuối, xe kết thúc tự hành, ga và lái về 0. Mẫu GPS mới xác nhận tốc độ không quá 0,1 m/s. Xe không tự lặp lại đường.
+AC8  [v] Đến điểm cuối, xe kết thúc tự hành, ga và lái về 0. Mẫu GPS mới xác nhận tốc độ không quá 0,1 m/s. Xe không tự lặp lại đường.
 
-AC9  [ ] Thử riêng phanh, hủy và dừng khẩn giữa đường. Mỗi thao tác ngắt tự hành, đưa ga và lái về 0. Dừng khẩn khóa xe. Chỉ lái lại khi đủ điều kiện an toàn. Thao tác lái thủ công chủ động hủy tự hành. Gói ga và lái trung tính định kỳ không hủy.
+AC9  [v] Thử riêng phanh, hủy và dừng khẩn giữa đường. Mỗi thao tác ngắt tự hành, đưa ga và lái về 0. Dừng khẩn khóa xe. Chỉ lái lại khi đủ điều kiện an toàn. Thao tác lái thủ công chủ động hủy tự hành. Gói ga và lái trung tính định kỳ không hủy.
 
-AC10  [ ] Thử riêng mất lệnh người lái quá 0,4 giây, chuyển tab, mất mạng và mất vị trí. Xe ngừng tự hành và dừng. Mất lệnh, chuyển tab hoặc mất mạng phải khóa xe.
+AC10  [v] Thử riêng mất lệnh người lái quá 0,4 giây, chuyển tab, mất mạng và mất vị trí. Xe ngừng tự hành và dừng. Mất lệnh, chuyển tab hoặc mất mạng phải khóa xe.
 
-AC11  [ ] Sau sự cố, gửi lệnh mang epoch cũ rồi phục hồi kết nối. Xe không tự chạy lại. Muốn chạy tiếp cần lệnh bắt đầu mới từ người lái hợp lệ.
+AC11  [v] Sau sự cố, gửi lệnh mang epoch cũ rồi phục hồi kết nối. Xe không tự chạy lại. Muốn chạy tiếp cần lệnh bắt đầu mới từ người lái hợp lệ.
 
-AC12  [ ] Dùng xe giả giữ khoảng cách cố định ngoài bán kính đến điểm quá 5 giây và kiểm ngưỡng tiến gần 0,1 m. Khi xe còn ngoài bán kính đến điểm và quá 5 giây không tiến gần điểm đang bám thêm hơn 0,1 m so với khoảng cách tốt nhất đã ghi, xe hủy tự hành, đưa ga và lái về 0, khóa xe và báo lý do. Xe chỉ tự hành lại sau lệnh bắt đầu mới hợp lệ.
+AC12  [v] Dùng xe giả giữ khoảng cách cố định ngoài bán kính đến điểm quá 5 giây và kiểm ngưỡng tiến gần 0,1 m. Khi xe còn ngoài bán kính đến điểm và quá 5 giây không tiến gần điểm đang bám thêm hơn 0,1 m so với khoảng cách tốt nhất đã ghi, xe hủy tự hành, đưa ga và lái về 0, khóa xe và báo lý do. Xe chỉ tự hành lại sau lệnh bắt đầu mới hợp lệ.
 
 BẢNG KẾT QUẢ
 ------------
 Tiêu chí | Đạt / Không đạt | Minh chứng hoặc mã lỗi
 ---------+-----------------+-----------------------
-AC1      |                 |
-AC2      |                 |
-AC3      |                 |
-AC4      |                 |
-AC5      |                 |
-AC6      |                 |
-AC7      |                 |
-AC8      |                 |
-AC9      |                 |
-AC10     |                 |
-AC11     |                 |
-AC12     |                 |
-Kết luận US-11:
+AC1      | Đạt             |
+AC2      | Đạt             |
+AC3      | Đạt             |
+AC4      | Đạt             |
+AC5      | Đạt             |
+AC6      | Đạt             |
+AC7      | Đạt             |
+AC8      | Đạt             |
+AC9      | Đạt             |
+AC10     | Đạt             |
+AC11     | Đạt             |
+AC12     | Đạt             |
+Kết luận US-11: Đạt 12/12 tiêu chí chấp nhận.

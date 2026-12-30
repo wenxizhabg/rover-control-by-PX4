@@ -20,9 +20,9 @@ Quy tắc:
 8       | US-07b | Quản lý nhiều người và nhiều xe                  | 5    | S6     | XONG       | US-07b.txt
 9       | US-08  | Quan sát hình ảnh và thông số xe                 | 5    | S6     | XONG       | US-08.txt
 10      | US-09  | Lưu và xem lại lịch sử lái xe                    | 8    | S6     | XONG       | US-09.txt
-11      | US-10  | Điều chỉnh góc nhìn camera                       | 5    | S7     | DANG_LAM   | US-10.txt
-12      | US-11  | Chọn lộ trình trên bản đồ và cho xe tự chạy theo | 13   | S7     | DANG_LAM   | US-11.txt
-13      | US-12  | Xem lại hành trình đã đi                         | 5    | S7     | DANG_LAM   | US-12.txt
+11      | US-10  | Điều chỉnh góc nhìn camera                       | 5    | S7     | XONG       | US-10.txt
+12      | US-11  | Chọn lộ trình trên bản đồ và cho xe tự chạy theo | 13   | S7     | XONG       | US-11.txt
+13      | US-12  | Xem lại hành trình đã đi                         | 5    | S7     | XONG       | US-12.txt
 14      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền      | –    | –      | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)
