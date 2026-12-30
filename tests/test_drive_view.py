@@ -18,8 +18,8 @@ window.WebSocket = class {
   readyState = 1;
   bufferedAmount = 0;
   constructor(url) { socket = this; this.url = url; }
-  send(text) { sent.push(JSON.parse(text)); }
-  close() { this.readyState = 3; this.onclose(); }
+  send(text) { if (text !== "ok") sent.push(JSON.parse(text)); }
+  close() { this.readyState = 3; this.onclose?.(); }
 };
 window.setInterval = (fn, ms) => { if (ms === 50) pulse = fn; };
 // Con trỏ tổng hợp không có mã phần cứng để Chrome giữ.
@@ -30,7 +30,8 @@ CHECKS = """
 try {
   const el = id => document.getElementById(id);
   const check = (ok, label) => { if (!ok) throw Error(label); };
-  const incoming = data => socket.onmessage({data: JSON.stringify(data)});
+  const controlSocket = socket;
+  const incoming = data => controlSocket.onmessage({data: JSON.stringify(data)});
   const last = () => sent.at(-1);
   const key = (code, type='keydown', repeat=false) =>
     window.dispatchEvent(new KeyboardEvent(type, {code, key:'ư', repeat}));
@@ -108,6 +109,12 @@ try {
   incoming({...state,role:'viewer',epoch:7});
   key('KeyX'); pulse();
   check(last().type === 'ping' && !rect('estop').width, 'AC5 viewer');
+  incoming({...state,role:'viewer',epoch:7,id:2,roll:12,pitch:6,heading:90,speed:1.5});
+  check(socket.url.endsWith('/camera?vehicle=2'), 'camera follows selected vehicle');
+  check(el('speed').textContent.includes('1,5') && el('heading').textContent === 'Đ', 'telemetry');
+  check(el('horizon').firstElementChild.style.transform === 'translateY(3%) rotate(-12deg)', 'attitude direction');
+  incoming({...state,role:'viewer',epoch:7,id:2,speed:null});
+  check(el('speed').textContent.includes('—') && el('horizon').hidden, 'stale telemetry');
   el('exit').click();
   check(last().type === 'exit', 'leave viewer');
   const vehicles = [{id:8,name:'Xe 1',driver:'<b>An</b>'},{id:9,name:'Xe 2',driver:'Bình'}];
@@ -120,7 +127,7 @@ try {
   check(last().type === 'join' && last().vehicle === 9 && last().name === 'An', 'join vehicle');
   incoming({type:'error',text:'Xe không sẵn sàng hoặc sân đã đầy.'});
   check(!el('create').disabled && el('error').textContent.includes('sân đã đầy'), 'show error');
-  socket.close();
+  controlSocket.close();
   check(!rect('drive').width && el('create').disabled, 'AC7 disconnect');
   document.body.dataset.result = 'ok';
 } catch (error) { document.body.dataset.result = String(error); }

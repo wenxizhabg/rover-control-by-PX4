@@ -22,6 +22,8 @@
     </section>
   </main>
   <main id="drive" hidden>
+    <canvas id="camera" width="640" height="480" hidden></canvas>
+    <p id="camera-status" role="status">Đang chờ hình ảnh</p>
     <header>
       <div class="info">
         <strong id="vehicle"></strong>
@@ -39,6 +41,11 @@
       <div class="track"><i></i></div>
     </div>
     <button id="brake" disabled>PHANH</button>
+    <div id="gauges">
+      <span id="speed">— m/s</span>
+      <span id="heading" aria-label="Hướng xe">—</span>
+      <div id="horizon" aria-label="Chân trời giả" hidden><i></i></div>
+    </div>
     <div id="steer" class="lever">
       <b>LÁI</b>
       <div class="track"><i></i></div>

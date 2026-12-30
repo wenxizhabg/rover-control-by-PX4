@@ -81,3 +81,14 @@ footer strong { color: #b7d6ec; font-size: .86em }
 #vehicles { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px }
 #vehicles button { width: 100%; text-align: left; overflow-wrap: anywhere }
 #empty { margin: 0 }
+
+#camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -1 }
+#camera-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; text-align: center }
+#drive > header { z-index: 1 }
+#gauges { grid-column: 3; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: center; gap: 4px 10px; padding: 6px; background: var(--panel); border-radius: 10px }
+#speed, #heading { font-weight: 700; white-space: nowrap }
+#horizon { position: relative; overflow: hidden; width: clamp(30px, 8dvh, 68px); aspect-ratio: 1;
+  border: 2px solid white; border-radius: 50%; background: #227bb8 }
+#horizon i { position: absolute; width: 300%; height: 300%; left: -100%; top: -100%;
+  background: linear-gradient(#227bb8 49%, white 49% 51%, #8a542a 51%); }

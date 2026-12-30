@@ -151,7 +151,68 @@ for (const [id, type] of [['brake','zero'], ['estop','estop']]) {
   $(id).onclick = e => { if (e.detail === 0) stop(type); };
 }
 
+let cameraSocket, cameraVehicle, cameraTimer, cameraRetry;
+
+function missingCamera(text) {
+  $('camera').hidden = true;
+  $('camera-status').hidden = false;
+  $('camera-status').textContent = text;
+}
+
+function showCamera(id) {
+  clearTimeout(cameraTimer);
+  clearTimeout(cameraRetry);
+  const old = cameraSocket;
+  cameraSocket = null;
+  cameraVehicle = id;
+  old?.close();
+  missingCamera('Đang chờ hình ảnh');
+  if (id == null) return;
+  const protocol = location.protocol === 'https:' ? 'wss://' : 'ws://';
+  const socket = cameraSocket = new WebSocket(protocol + location.host + '/camera?vehicle=' + id);
+  socket.binaryType = 'blob';
+  cameraTimer = setTimeout(() => missingCamera('Không có hình'), 1500);
+  socket.onmessage = async event => {
+    try {
+      const image = await createImageBitmap(event.data);
+      try {
+        if (socket !== cameraSocket || socket.readyState !== WebSocket.OPEN) return;
+        $('camera').getContext('2d').drawImage(image, 0, 0, 640, 480);
+        $('camera').hidden = false;
+        $('camera-status').hidden = true;
+        clearTimeout(cameraTimer);
+        cameraTimer = setTimeout(() => missingCamera('Không có hình'), 1500);
+        socket.send('ok');
+      } finally {
+        image.close();
+      }
+    } catch {
+      if (socket === cameraSocket) socket.close();
+    }
+  };
+  socket.onclose = () => {
+    if (socket !== cameraSocket) return;
+    clearTimeout(cameraTimer);
+    missingCamera('Không có hình');
+    cameraRetry = setTimeout(() => showCamera(id), 2000);
+  };
+}
+
+function renderGauges(s) {
+  $('speed').textContent = (Number.isFinite(s.speed)
+    ? s.speed.toLocaleString('vi-VN', {maximumFractionDigits:2}) : '—') + ' m/s';
+  $('heading').textContent = Number.isFinite(s.heading)
+    ? ['B','ĐB','Đ','ĐN','N','TN','T','TB'][Math.round(s.heading / 45) % 8] : '—';
+  const horizon = $('horizon');
+  horizon.hidden = !Number.isFinite(s.roll) || !Number.isFinite(s.pitch);
+  if (!horizon.hidden) {
+    const shift = Math.max(-45, Math.min(45, s.pitch)) / 2;
+    horizon.firstElementChild.style.transform = 'translateY(' + shift + '%) rotate(' + (-s.roll) + 'deg)';
+  }
+}
+
 function lobby() {
+  showCamera(null);
   reset();
   state = null;
   pending = false;
@@ -165,6 +226,8 @@ function render(s) {
     pending = false;
   }
   state = s;
+  if (s.id !== cameraVehicle) showCamera(s.id);
+  renderGauges(s);
   $('lobby').hidden = true;
   $('drive').hidden = $('journal').hidden = false;
   const driver = s.role === 'driver';
