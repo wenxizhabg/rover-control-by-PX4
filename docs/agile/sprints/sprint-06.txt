@@ -72,7 +72,7 @@ US-07b/T3     | Phương    | View chọn xe và chế độ xem               |
 US-08/T1      | Hoàng     | GPS, tư thế và hướng xe                  | US-07a/T1                     | DONE       |
 US-08/T2      | Phương    | Nguồn ảnh và WebSocket camera            | US-07b/T1, US-07a/T3          | TODO       | –
 US-08/T3      | Phương    | View camera, chân trời giả và la bàn     | US-07a/T4, US-08/T1           | TODO       | –
-US-09/T1      | Dương     | Bảng MySQL và hàng đợi ghi               | US-07a/T1                     | TODO       | –
+US-09/T1      | Dương     | Bảng MySQL và hàng đợi ghi               | US-07a/T1                     | DONE       |
 US-09/T2      | Hoàng     | Ghi phiên và mẫu hành trình              | US-07a/T2, US-08/T1           | TODO       | –
 US-09/T3      | Dương     | Đọc lịch sử và hiển thị trên web         | US-09/T1, US-07a/T3           | TODO       | –
 S06/INTEGRATE | Cả nhóm   | Ghép các luồng trên máy chủ              | Các task triển khai           | TODO       | –
