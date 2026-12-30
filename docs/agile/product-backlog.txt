@@ -16,10 +16,10 @@ Quy tắc:
 4       | US-03a | Mở khóa / khóa xe bằng phím                        |  3   |  S2    | XONG       | US-03a.txt
 5       | US-03b | Lái xe tiến, lùi, quay bằng phím                   | 10   |  S3    | XONG       | US-03b.txt
 6       | US-05  | Lái xe như trong game, xem số liệu thô của xe      |  8   |  S4    | XONG       | US-05.txt
-7       | US-07a | Điều khiển rover qua trình duyệt web               |  8   |  S6    | DANG_LAM   | US-07a.txt
-8       | US-07b | Quản lý nhiều người và nhiều xe                    |  5   |  S6    | DANG_LAM   | US-07b.txt
-9       | US-08  | Quan sát hình ảnh và thông số xe                   |  5   |  S6    | DANG_LAM   | US-08.txt
-10      | US-09  | Lưu và xem lại lịch sử lái xe                      |  8   |  S6    | DANG_LAM   | US-09.txt
+7       | US-07a | Điều khiển rover qua trình duyệt web               |  8   |  S6    | XONG       | US-07a.txt
+8       | US-07b | Quản lý nhiều người và nhiều xe                    |  5   |  S6    | XONG       | US-07b.txt
+9       | US-08  | Quan sát hình ảnh và thông số xe                   |  5   |  S6    | XONG       | US-08.txt
+10      | US-09  | Lưu và xem lại lịch sử lái xe                      |  8   |  S6    | XONG       | US-09.txt
 11      | US-06  | Thấy tỷ lệ gói tin bị rớt trên đường truyền        |  –   |  –     | MOI        | (chưa có)
 
 Ghi chú refinement (2026-11-10)

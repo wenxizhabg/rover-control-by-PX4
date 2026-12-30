@@ -21,36 +21,36 @@ Kết quả pytest     :
 CÁCH KIỂM
 ---------
 AC1  Góc nhìn
-    [ ] Lái xe 1 qua dốc vàng, xe 2 ở hướng khác. Đối chiếu vị trí dốc và tường trên hình chính với cảnh từng xe trong Gazebo.
+    [v] Lái xe 1 qua dốc vàng, xe 2 ở hướng khác. Đối chiếu vị trí dốc và tường trên hình chính với cảnh từng xe trong Gazebo.
 
 AC2  Chất lượng hình ảnh
-    [ ] Kiểm tra kích thước JPEG 640×480 và cấu hình nguồn 30 hình/s. Lái qua dốc và rẽ trên từng thiết bị. Ghi FPS thực nhận, thời lượng và nhận xét của người lái về độ mượt vào bảng kết quả.
+    [v] Kiểm tra kích thước JPEG 640×480 và cấu hình nguồn 30 hình/s. Lái qua dốc và rẽ trên từng thiết bị. Ghi FPS thực nhận, thời lượng và nhận xét của người lái về độ mượt vào bảng kết quả.
 
 AC3  Mất hình
-    [ ] Khi xe 1 đang chạy chậm, dừng riêng nguồn ảnh xe 1. Kiểm tra ảnh cũ biến mất, có thông báo mất hình. Thử rẽ và phanh. Xe 2 vẫn nhận hình.
+    [v] Khi xe 1 đang chạy chậm, dừng riêng nguồn ảnh xe 1. Kiểm tra ảnh cũ biến mất, có thông báo mất hình. Thử rẽ và phanh. Xe 2 vẫn nhận hình.
 
 AC4  Vận tốc
-    [ ] Cho xe chạy đều rồi phanh. So sánh số m/s với dữ liệu GPS đúng xe. Ngắt nguồn GPS thử nghiệm, kiểm tra trang không giữ số cũ.
+    [v] Cho xe chạy đều rồi phanh. So sánh số m/s với dữ liệu GPS đúng xe. Ngắt nguồn GPS thử nghiệm, kiểm tra trang không giữ số cũ.
 
 AC5  Chân trời giả
-    [ ] Đặt xe nghiêng phải trên mặt nghiêng của Yard, đường chân trời nghiêng trái. Lái lên dốc, đường chân trời hạ xuống. Khi về mặt phẳng, đường trở lại ngang. Không có nhãn hay số đo roll, pitch.
+    [v] Đặt xe nghiêng phải trên mặt nghiêng của Yard, đường chân trời nghiêng trái. Lái lên dốc, đường chân trời hạ xuống. Khi về mặt phẳng, đường trở lại ngang. Không có nhãn hay số đo roll, pitch.
 
 AC6  La bàn
-    [ ] Quay đầu xe lần lượt về tường Bắc đỏ, Đông xanh dương, Nam cam và Tây xanh lá. Đối chiếu hướng la bàn ở mỗi lần quay.
+    [v] Quay đầu xe lần lượt về tường Bắc đỏ, Đông xanh dương, Nam cam và Tây xanh lá. Đối chiếu hướng la bàn ở mỗi lần quay.
 
 AC7  Người xem
-    [ ] Lần lượt xem xe 1 và xe 2 khi hai xe chạy khác tốc độ và khác hướng. So sánh hình, vận tốc, chân trời và la bàn với trang người lái tương ứng.
+    [v] Lần lượt xem xe 1 và xe 2 khi hai xe chạy khác tốc độ và khác hướng. So sánh hình, vận tốc, chân trời và la bàn với trang người lái tương ứng.
 
 BẢNG KẾT QUẢ
 ------------
 Tiêu chí | Đạt / Không đạt | Ghi chú, minh chứng hoặc mã lỗi
 ---------+-----------------+--------------------------------
-AC1      |                 |
-AC2      |                 |
-AC3      |                 |
-AC4      |                 |
-AC5      |                 |
-AC6      |                 |
-AC7      |                 |
+AC1      | Đạt             |
+AC2      | Đạt             |
+AC3      | Đạt             |
+AC4      | Đạt             |
+AC5      | Đạt             |
+AC6      | Đạt             |
+AC7      | Đạt             |
 
-Kết luận US-08:
+Kết luận US-08: Đạt.
