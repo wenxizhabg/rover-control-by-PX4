@@ -272,3 +272,26 @@ def test_history_session_and_trajectory ():
     link .push (GpsSpeed (0))
     model .tick (0.4)
     history .session_ended .assert_called_once_with ("Rời xe")
+
+
+@pytest.mark.parametrize (("speed", "shown"), [(None, None), (0.09, 0.0), (0.1, 0.1), (0.11, 0.11)])
+def test_gps_noise_for_view_and_history (speed, shown):
+    from unittest.mock import Mock
+    from rover .core .model import Attitude, LocalPosition
+    from rover .drivers .mysql_history import VehicleHistory
+
+    writer = Mock ()
+    history = VehicleHistory (writer, "Xe 1", "ackermann")
+    link = FakeVehicleLink ()
+    model = VehicleModel ("Xe 1", link, PROFILES ["ackermann"], history = history)
+    assert model .take (object (), "An", 0)
+    link .push (Heartbeat (INFO, False))
+    link .push (Attitude (0, 0, 0, 0))
+    link .push (LocalPosition (1, 2, 0, 5, 0, 0))
+    link .push (GpsSpeed (speed))
+    model .tick (0.2)
+
+    assert model .snapshot () ["speed"] == shown
+    assert model ._speed == speed
+    samples = [call .args [3] for call in writer .put .call_args_list if call .args [0] == "track"]
+    assert samples == [(1, 2, 0, shown)]

@@ -200,7 +200,7 @@ function showCamera(id) {
 
 function renderGauges(s) {
   $('speed').textContent = (Number.isFinite(s.speed)
-    ? s.speed.toLocaleString('vi-VN', {maximumFractionDigits:2}) : '—') + ' m/s';
+    ? s.speed.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '—') + ' m/s';
   $('heading').textContent = Number.isFinite(s.heading)
     ? ['B','ĐB','Đ','ĐN','N','TN','T','TB'][Math.round(s.heading / 45) % 8] : '—';
   const horizon = $('horizon');

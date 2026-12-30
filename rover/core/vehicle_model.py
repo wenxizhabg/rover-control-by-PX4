@@ -222,7 +222,7 @@ class VehicleModel:
         if (self .history is not None and self .driver is not None and self ._attitude is not None
                 and position is not None and now - self ._track_at >= 0.2
                 and all (map (isfinite, (position .x, position .y)))):
-            self .history .track (position .x, position .y, self ._attitude [2] % 360, self ._speed)
+            self .history .track (position .x, position .y, self ._attitude [2] % 360, self ._shown_speed ())
             self ._track_at = now
         self ._expired (now)
         self ._retry_lock (now)
@@ -240,13 +240,18 @@ class VehicleModel:
             self ._set_drive (throttle, steer / self ._profile .max_steer)
         self ._send ()
 
+    def _shown_speed (self) -> float | None:
+        """Lọc nhiễu GPS cho hiển thị và lịch sử."""
+        speed = self ._speed
+        return 0.0 if speed is not None and 0 <= speed < 0.1 else speed
+
     def snapshot (self) -> dict:
         roll, pitch, yaw = self ._attitude or (None, None, None)
         return dict (roll = roll, pitch = pitch, heading = None if yaw is None else yaw % 360,
                      vehicle = self .name, driver = self .driver_name, link = self ._state .name,
                      armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
                      emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,
-                     throttle = self .throttle, steer = self .steer, speed = self ._speed,
+                     throttle = self .throttle, steer = self .steer, speed = self ._shown_speed (),
                      stopping = self ._lock_retry is not None or self .leaving, log = list (self ._log))
 
     def close (self) -> None:
