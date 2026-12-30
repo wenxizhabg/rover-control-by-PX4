@@ -86,32 +86,43 @@ footer strong { color: #b7d6ec; font-size: .86em }
 #camera.rotatable:active { cursor: grabbing }
 #drive > :is(header, .lever, #brake, #gauges) { z-index: 1 }
 #camera-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); margin: 0; text-align: center }
-#gauges { grid-column: 3; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: center; gap: 4px 10px; padding: 6px 10px; justify-self: center; max-width: 100%;
-  --dial: clamp(30px, 10dvh, 76px); pointer-events: none; background: var(--panel);
-  border: 1px solid #4b607a; border-radius: 10px }
-#speed, #heading { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums }
-#speed { font-size: clamp(1rem, 2vw, 1.55rem) }
-.compass { display: grid; justify-items: center; width: var(--dial) }
-#heading { color: var(--cyan); font-size: .82rem }
-#compass { width: 100%; display: block }
-#compass circle { fill: #18263b; stroke: #7195a9 }
-#compass-card path { stroke: #edf6ff }
-#compass-card text { fill: #edf6ff; text-anchor: middle; dominant-baseline: central; font: 700 18px system-ui }
-#compass .heading-mark { fill: var(--cyan) }
+#gauges { grid-column: 3; grid-row: 2; justify-self: center; max-width: 100%;
+  text-align: center; pointer-events: none; color: var(--dial-text);
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+  --dial-text: #e8ebed; --dial-dim: #a7b1b8; --dial-panel: rgba(15, 18, 20, .72);
+  display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
+#speed { font-size: 15px; min-width: 72px; white-space: nowrap; }
+#speed b { display: block; font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums; }
+#gauges figure { margin: 0; width: 100px; min-width: 0; padding: 4px; border-radius: 8px; background: var(--dial-panel); font-size: 13px; text-shadow: none; font-variant-numeric: tabular-nums; }
+#gauges figcaption span { display: inline-block; min-width: 3.2em; }
+#gauges svg { display: block; width: 100%; }
+.ring { fill: none; stroke: var(--dial-dim); stroke-width: 1.5; }
+.sky { fill: #2a5f8a; }
+.ground { fill: #6b5236; }
+#horizon path, #compass .card path { fill: none; stroke: var(--dial-text); stroke-width: 1; }
+#horizon .mark { stroke: #f0b45a; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+#compass .car { fill: #f0b45a; }
+#compass text { fill: var(--dial-text); font-size: 13px; font-weight: bold; text-anchor: middle; }
+#compass .north { fill: #7db8ea; }
+.unknown svg { opacity: .35; }
+.steep figcaption { color: #f0b45a; font-weight: bold; }
 #camera-status { padding: 6px 12px; background: var(--panel); border-radius: 8px }
-#horizon { position: relative; overflow: hidden; width: var(--dial); aspect-ratio: 1;
-  border: 2px solid white; border-radius: 50%; background: #227bb8 }
-#horizon i { position: absolute; width: 300%; height: 300%; left: -100%; top: -100%;
-  background: linear-gradient(#227bb8 49%, white 49% 51%, #8a542a 51%); }
-#horizon::after { content: ""; position: absolute; inset: 50% 15% auto; height: 2px;
-  background: linear-gradient(to right, #ffe299 35%, transparent 35% 65%, #ffe299 65%) }
-#horizon-missing { text-align: center; width: var(--dial) }
+@media (max-width: 760px), (max-height: 420px) {
+  #gauges { gap: 4px }
+  #speed { min-width: 64px }
+  #speed b { font-size: 36px }
+  #gauges figure { width: 72px; font-size: 12px; padding: 2px }
+  #gauges figcaption span { min-width: 2.75em }
+}
+@media (min-height: 600px) and (min-width: 1000px) {
+  #gauges figure { width: 140px; font-size: 15px }
+  #speed { min-width: 130px }
+  #speed b { font-size: 64px }
+}
 
 #entry .history-link { justify-self: start; color: var(--cyan); padding-block: 4px }
 @media (max-height: 360px) and (orientation: landscape) {
   :root { --knob: 36px; --gas: 66px }
   .lever, #brake { height: 66px }
   #gas { height: min(100%, 360px) }
-  #gauges { gap: 3px 6px; padding: 4px 6px }
 }

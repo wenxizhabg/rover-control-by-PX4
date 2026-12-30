@@ -45,23 +45,59 @@
     </div>
     <button id="brake" disabled>PHANH</button>
     <div id="gauges">
-      <span id="speed">— m/s</span>
-      <div class="compass">
-        <svg id="compass" viewBox="-42 -42 84 84" aria-hidden="true" hidden>
-          <circle r="38"/>
-          <g id="compass-card">
-            <path d="M0 -38v7 M38 0h-7 M0 38v-7 M-38 0h7 M27 -27l-4 4 M27 27l-4 -4 M-27 27l4 -4 M-27 -27l4 4"/>
-            <text x="0" y="-21">B</text>
-            <text transform="rotate(90)" x="0" y="-21">Đ</text>
-            <text transform="rotate(180)" x="0" y="-21">N</text>
-            <text transform="rotate(270)" x="0" y="-21">T</text>
+      <figure id="horizon" class="unknown" aria-label="Chân trời giả">
+        <svg viewBox="-42 -42 84 84" aria-hidden="true">
+          <clipPath id="dial">
+            <circle r="38"/>
+          </clipPath>
+          <g clip-path="url(#dial)">
+            <g id="horizon-card" class="card">
+              <rect class="sky" x="-90" y="-130" width="180" height="130"/>
+              <rect class="ground" x="-90" width="180" height="130"/>
+              <path d="M-90 0H90"/>
+              <path d="M-12 -24H12"/>
+              <path d="M-7 -12H7"/>
+              <path d="M-7 12H7"/>
+              <path d="M-12 24H12"/>
+            </g>
           </g>
-          <path class="heading-mark" d="M-5 -41h10L0 -34Z M0 -13L8 11L0 6L-8 11Z"/>
+          <circle class="ring" r="38"/>
+          <path d="M-32.9 -19.0L-28.6 -16.5"/>
+          <path d="M-19.0 -32.9L-16.5 -28.6"/>
+          <path d="M0.0 -38.0L0.0 -33.0"/>
+          <path d="M19.0 -32.9L16.5 -28.6"/>
+          <path d="M32.9 -19.0L28.6 -16.5"/>
+          <path class="mark" d="M-26 0H-10L-5 5M26 0H10L5 5M-1 0H1"/>
         </svg>
-        <span id="heading" aria-label="Hướng xe">—</span>
-      </div>
-      <div id="horizon" role="img" aria-label="Chân trời giả" hidden><i></i></div>
-      <span id="horizon-missing" role="img" aria-label="Thiếu dữ liệu chân trời giả">—</span>
+        <figcaption><span id="rolltext">—</span><span id="pitchtext">—</span></figcaption>
+      </figure>
+      <div id="speed"><b>—</b> m/s</div>
+      <figure id="compass" class="unknown" aria-label="La bàn">
+        <svg viewBox="-42 -42 84 84" aria-hidden="true">
+          <circle class="ring" r="38"/>
+          <g id="compass-card" class="card">
+            <path d="M0.0 -38.0L0.0 -32.0"/>
+            <path d="M19.0 -32.9L17.5 -30.3"/>
+            <path d="M32.9 -19.0L30.3 -17.5"/>
+            <path d="M38.0 -0.0L32.0 -0.0"/>
+            <path d="M32.9 19.0L30.3 17.5"/>
+            <path d="M19.0 32.9L17.5 30.3"/>
+            <path d="M0.0 38.0L0.0 32.0"/>
+            <path d="M-19.0 32.9L-17.5 30.3"/>
+            <path d="M-32.9 19.0L-30.3 17.5"/>
+            <path d="M-38.0 0.0L-32.0 0.0"/>
+            <path d="M-32.9 -19.0L-30.3 -17.5"/>
+            <path d="M-19.0 -32.9L-17.5 -30.3"/>
+            <text class="north" transform="rotate(0) translate(0 -21)">B</text>
+            <text transform="rotate(90) translate(0 -21)">Đ</text>
+            <text transform="rotate(180) translate(0 -21)">N</text>
+            <text transform="rotate(270) translate(0 -21)">T</text>
+          </g>
+          <path class="car" d="M0 -13L8 11L0 6L-8 11Z"/>
+          <path class="car" d="M0 -32L-5 -41H5Z"/>
+        </svg>
+        <figcaption id="heading">—</figcaption>
+      </figure>
     </div>
     <div id="steer" class="lever">
       <b>LÁI</b>

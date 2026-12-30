@@ -257,21 +257,31 @@ function showCamera(id) {
   };
 }
 
+const shownAngles = {};
+
+function drawAngle(id, sign, angle) {
+  // Bỏ dao động quanh ranh giới làm số nhảy qua lại.
+  if (angle === null) shownAngles[id] = null;
+  else if (shownAngles[id] == null || Math.abs(angle - shownAngles[id]) >= 0.8) shownAngles[id] = Math.round(angle);
+  $(id).textContent = shownAngles[id] === null ? '—' : `${sign} ${shownAngles[id]}°`;
+}
+
 function renderGauges(s) {
-  $('speed').textContent = (Number.isFinite(s.speed)
-    ? s.speed.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '—') + ' m/s';
-  const hasHeading = Number.isFinite(s.heading);
-  $('compass').hidden = !hasHeading;
-  $('heading').textContent = hasHeading
-    ? ['B','ĐB','Đ','ĐN','N','TN','T','TB'][Math.round(s.heading / 45) % 8] : '—';
-  if (hasHeading) $('compass-card').setAttribute('transform', 'rotate(' + (-s.heading) + ')');
-  const horizon = $('horizon');
-  horizon.hidden = !Number.isFinite(s.roll) || !Number.isFinite(s.pitch);
-  $('horizon-missing').hidden = !horizon.hidden;
-  if (!horizon.hidden) {
-    const shift = Math.max(-45, Math.min(45, s.pitch)) / 2;
-    horizon.firstElementChild.style.transform = 'translateY(' + shift + '%) rotate(' + (-s.roll) + 'deg)';
-  }
+  $('speed').firstElementChild.textContent = Number.isFinite(s.speed)
+    ? s.speed.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '—';
+  const heading = Number.isFinite(s.heading) ? s.heading : null;
+  const roll = Number.isFinite(s.roll) ? s.roll : null;
+  const pitch = Number.isFinite(s.pitch) ? s.pitch : null;
+  const points = ['Bắc','ĐB','Đông','ĐN','Nam','TN','Tây','TB'];
+  $('compass').classList.toggle('unknown', heading === null);
+  $('compass-card').setAttribute('transform', `rotate(${-(heading ?? 0)})`);
+  $('heading').textContent = heading === null ? '—' : `${Math.round(heading) % 360}° ${points[Math.round(heading / 45) % 8]}`;
+  $('horizon').classList.toggle('unknown', roll === null || pitch === null);
+  $('horizon').classList.toggle('steep', Math.max(Math.abs(roll ?? 0), Math.abs(pitch ?? 0)) > 20);
+  const shift = Math.max(-30, Math.min(30, pitch ?? 0)) * 12 / 10;
+  $('horizon-card').setAttribute('transform', `rotate(${-(roll ?? 0)}) translate(0 ${shift})`);
+  drawAngle('rolltext', '↔', roll);
+  drawAngle('pitchtext', '↕', pitch);
 }
 
 function lobby() {

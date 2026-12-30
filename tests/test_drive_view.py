@@ -148,19 +148,23 @@ try {
     check(el('camera').width === width && el('camera').height === height && !el('camera').hidden,
       'camera preserves incoming frame size');
   }
-  check(el('speed').textContent.includes('1,5') && el('heading').textContent === 'Đ', 'telemetry');
-  check(el('horizon').firstElementChild.style.transform === 'translateY(3%) rotate(-12deg)', 'attitude direction');
+  check(el('speed').textContent.includes('1,5') && el('heading').textContent === '90° Đông', 'telemetry');
+  check(rect('horizon').right < rect('speed').left && rect('speed').right < rect('compass').left &&
+    el('compass').querySelector('svg').getBoundingClientRect().width > 0, 'sample gauge order and visible compass');
+  check(el('horizon-card').getAttribute('transform') === 'rotate(-12) translate(0 7.2)' &&
+    el('rolltext').textContent === '↔ 12°' && el('pitchtext').textContent === '↕ 6°', 'attitude direction');
   for (const [heading, label] of [[0,'B'], [90,'Đ'], [180,'N'], [270,'T']]) {
     incoming({...state,role:'viewer',epoch:7,id:2,heading,roll:-12,pitch:-6});
-    check(el('heading').textContent === label &&
+    check(el('heading').textContent === heading + '° ' + ({B:'Bắc',Đ:'Đông',N:'Nam',T:'Tây'})[label] &&
       el('compass-card').getAttribute('transform') === 'rotate(' + (-heading) + ')',
       'compass tracks four headings');
-    check(el('horizon').firstElementChild.style.transform === 'translateY(-3%) rotate(12deg)',
+    check(el('horizon-card').getAttribute('transform') === 'rotate(12) translate(0 -7.2)',
       'opposite attitude direction');
   }
   incoming({...state,role:'viewer',epoch:7,id:2,speed:null});
-  check(el('speed').textContent.includes('—') && el('horizon').hidden, 'stale telemetry');
-  check(el('compass').hidden && !el('horizon-missing').hidden, 'missing gauges');
+  check(el('speed').textContent.includes('—') && el('horizon').classList.contains('unknown'), 'stale telemetry');
+  check(el('compass').classList.contains('unknown') && el('heading').textContent === '—' &&
+    el('rolltext').textContent === '—' && el('pitchtext').textContent === '—', 'missing gauges');
   const aimState = {...state,id:2,epoch:7,camera_pan:179,camera_tilt:0,heading:90};
   const cameraPoint = (type, pointerType, pointerId, clientX, clientY) =>
     el('camera').dispatchEvent(new PointerEvent(type, {pointerType,pointerId,clientX,clientY}));
@@ -179,7 +183,7 @@ try {
   cameraPoint('pointercancel','touch',2,0,0);
   el('camera-forward').click();
   check(last().type === 'camera_look' && last().pan === 0 && last().tilt === 0 &&
-    el('heading').textContent === 'Đ', 'reset view without changing heading');
+    el('heading').textContent === '90° Đông', 'reset view without changing heading');
   socket.close();
   check(el('camera').hidden && el('camera-forward').hidden, 'missing feed disables camera control');
   key('KeyX');
