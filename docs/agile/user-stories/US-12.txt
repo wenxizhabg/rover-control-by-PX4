@@ -23,5 +23,5 @@ AC5. Ngắt MySQL khi mở lịch sử. Trang báo không đọc được dữ l
 ----------------------
 Mã       | Người làm | Trạng thái | Tiêu chí | Phụ thuộc          | Công việc và cách kiểm tra
 ---------+-----------+------------+----------+--------------------+----------------------------------------------------------------------------
-US-12/T1 | Dương     | TODO       | AC1–5    | US-11/T2           | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ
+US-12/T1 | Dương     | DONE       | AC1–5    | US-11/T2           | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ
 US-12/T2 | Dương     | TODO       | AC1–5    | US-12/T1, US-11/T3 | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL

@@ -1,4 +1,5 @@
--- Tạo database lưu lịch sử lái. Chạy một lần, chạy lại cũng không mất dữ liệu:
+-- Máy chủ web tự áp dụng schema bằng tài khoản ROVER_DB_*.
+-- Có thể nạp thủ công bằng tài khoản quản trị:
 --     sudo mysql < db/schema.sql
 
 CREATE DATABASE IF NOT EXISTS rover CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;
@@ -55,4 +56,18 @@ CREATE TABLE IF NOT EXISTS track_points (
     speed      FLOAT,
     FOREIGN KEY (session_id) REFERENCES sessions (id),
     INDEX (session_id, at)
+);
+
+-- Ảnh sân và gốc PX4 tại lúc bắt đầu phiên. Phiên Sprint 6 không có dòng tương ứng.
+CREATE TABLE IF NOT EXISTS session_maps (
+    session_id   CHAR(32) PRIMARY KEY,
+    world        VARCHAR(128) NOT NULL,
+    west         DOUBLE NOT NULL,
+    south        DOUBLE NOT NULL,
+    east         DOUBLE NOT NULL,
+    north        DOUBLE NOT NULL,
+    origin_east  DOUBLE NOT NULL,
+    origin_north DOUBLE NOT NULL,
+    jpeg         MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (session_id) REFERENCES sessions (id)
 );

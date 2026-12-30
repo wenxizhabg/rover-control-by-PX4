@@ -2,9 +2,12 @@
 MySQL lỗi thì hàng đợi giữ lại, cứ 5 giây thử kết nối lại rồi ghi bù. Hàng đợi đầy thì bỏ việc mới, xe vẫn lái bình thường."""
 
 import asyncio
+from base64 import b64encode
+from configparser import ConfigParser, Error as ConfigError
 import datetime
 import itertools
 import os
+from pathlib import Path
 import queue
 import threading
 import time
@@ -19,17 +22,57 @@ MAX_WAITING_TRACK = 8000
 BATCH = 100
 # Lỗi do chính dữ liệu của dòng (hoặc thiếu bảng), khác với lỗi đứt kết nối.
 BAD_ROW = (pymysql .err .DataError, pymysql .err .IntegrityError, pymysql .err .ProgrammingError)
+SCHEMA = Path (__file__) .resolve () .parents [2] / "db" / "schema.sql"
+
+
+def _schema_statements () -> list [str]:
+    # Schema của repo chỉ dùng chú thích đầu dòng và câu lệnh kết thúc bằng dấu chấm phẩy.
+    sql = "\n" .join (line for line in SCHEMA .read_text (encoding = "utf-8") .splitlines ()
+                      if not line .lstrip () .startswith ("--"))
+    return [statement .strip () for statement in sql .split (";") if statement .strip ()]
+
+
+def _apply_schema (connection, statements: list [str]) -> None:
+    with connection .cursor () as cursor:
+        cursor .execute ("SHOW TABLES")
+        tables = {row [0] for row in cursor .fetchall ()}
+        for statement in statements:
+            if statement .startswith ("CREATE TABLE IF NOT EXISTS "):
+                table = statement .split () [5]
+                if table not in tables:
+                    cursor .execute (statement)
+            elif statement .startswith ("ALTER TABLE operators MODIFY COLUMN name "):
+                cursor .execute (
+                    """SELECT CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'operators' AND COLUMN_NAME = 'name'""")
+                column = cursor .fetchone ()
+                if column is not None and column [0] is not None and column [0] < 32:
+                    cursor .execute (statement)
+            elif not statement .startswith (("CREATE DATABASE IF NOT EXISTS ", "USE ")):
+                raise ValueError ("Câu lệnh chưa được hỗ trợ trong schema MySQL.")
+
+
+def mysql_config_path () -> Path:
+    directory = os .environ .get ("XDG_CONFIG_HOME")
+    return (Path (directory) if directory else Path .home () / ".config") / "rover-control" / "mysql.ini"
 
 
 def settings () -> dict:
-    """Thông tin kết nối; đổi bằng biến môi trường ROVER_DB_*."""
+    """Đọc cấu hình cá nhân; biến ROVER_DB_* có quyền ưu tiên."""
+    config = ConfigParser (interpolation = None)
+    try:
+        config .read (mysql_config_path (), encoding = "utf-8")
+    except (ConfigError, UnicodeError):
+        print ("[MySQL] không đọc được cấu hình cá nhân", flush = True)
+    local = config ["mysql"] if config .has_section ("mysql") else {}
+    use_local_socket = "ROVER_DB_HOST" not in os .environ and "ROVER_DB_PORT" not in os .environ
     return {
-        "unix_socket": os .environ .get ("ROVER_DB_SOCKET"),
-        "host": os .environ .get ("ROVER_DB_HOST", "127.0.0.1"),
-        "port": int (os .environ .get ("ROVER_DB_PORT", "3306")),
-        "user": os .environ .get ("ROVER_DB_USER", "rover"),
-        "password": os .environ .get ("ROVER_DB_PASSWORD", ""),
-        "database": os .environ .get ("ROVER_DB_NAME", "rover"),
+        "unix_socket": os .environ .get ("ROVER_DB_SOCKET", local .get ("unix_socket") if use_local_socket else None),
+        "host": os .environ .get ("ROVER_DB_HOST", local .get ("host", "127.0.0.1")),
+        "port": int (os .environ .get ("ROVER_DB_PORT", local .get ("port", "3306"))),
+        "user": os .environ .get ("ROVER_DB_USER", local .get ("user", "rover")),
+        "password": os .environ .get ("ROVER_DB_PASSWORD", local .get ("password", "")),
+        "database": os .environ .get ("ROVER_DB_NAME", local .get ("database", "rover")),
         "connect_timeout": 3, "read_timeout": 5, "write_timeout": 5,
     }
 
@@ -57,6 +100,14 @@ class VehicleHistory:
         if self ._session is not None:
             self ._writer .put ("track", self ._vehicle, self ._session, (x, y, heading, speed))
 
+    @property
+    def session_id (self) -> str | None:
+        return self ._session
+
+    def attach_map (self, session_id: str, overview, origin) -> None:
+        self ._writer .put ("map", self ._vehicle, session_id,
+                           (overview .world, *overview .bounds, *origin, overview .jpeg))
+
 
 class HistoryWriter:
     """Hàng đợi và luồng ghi MySQL. Mỗi lần ghi một lô rồi commit một lần; lô chưa commit xong thì còn giữ trong _batch."""
@@ -68,6 +119,7 @@ class HistoryWriter:
         self ._batch: list [tuple] = []
         self ._stopping = threading .Event ()
         self ._connection = None
+        self ._schema_ready = False
         self ._last_message = ""
         self .dropped = 0
         self ._thread = threading .Thread (target = self ._run, name = "mysql", daemon = True)
@@ -136,7 +188,7 @@ class HistoryWriter:
     def _is_hopeless (item: tuple, error: Exception) -> bool:
         """Dòng có thử lại cũng hỏng thì bỏ, để không chặn các dòng sau. Thiếu bảng thì chỉ bỏ điểm đường chạy, còn nhật ký
         được giữ lại chờ tạo bảng."""
-        return isinstance (error, BAD_ROW) and (item [0] == "track" or not isinstance (error, pymysql .err .ProgrammingError))
+        return isinstance (error, BAD_ROW) and (item [0] in ("track", "map") or not isinstance (error, pymysql .err .ProgrammingError))
 
     def _rollback (self) -> None:
         try:
@@ -146,7 +198,27 @@ class HistoryWriter:
 
     def _connect (self) -> None:
         if self ._connection is None:
-            self ._connection = pymysql .connect (charset = "utf8mb4", **self ._args)
+            database = self ._args .get ("database")
+            try:
+                self ._connection = pymysql .connect (charset = "utf8mb4", **self ._args)
+            except pymysql .OperationalError as error:
+                if error .args [0] != 1049 or not database:
+                    raise
+                self ._schema_ready = False
+                args = {key: value for key, value in self ._args .items () if key != "database"}
+                admin = pymysql .connect (charset = "utf8mb4", **args)
+                try:
+                    create = next (sql for sql in _schema_statements () if sql .startswith ("CREATE DATABASE IF NOT EXISTS "))
+                    quote = chr (96)
+                    identifier = quote + database .replace (quote, quote * 2) + quote
+                    with admin .cursor () as cursor:
+                        cursor .execute (create .replace ("IF NOT EXISTS rover ", f"IF NOT EXISTS {identifier} ", 1))
+                finally:
+                    admin .close ()
+                self ._connection = pymysql .connect (charset = "utf8mb4", **self ._args)
+            if database and not self ._schema_ready:
+                _apply_schema (self ._connection, _schema_statements ())
+                self ._schema_ready = True
             waiting = self ._queue .qsize () + len (self ._batch)
             self ._say ("đã kết nối" + (f", ghi bù {waiting} dòng" if waiting else ""))
 
@@ -178,7 +250,15 @@ class HistoryWriter:
                         self ._write_one (cursor, *item)
 
     @staticmethod
-    def _write_one (cursor, kind: str, vehicle: tuple, session: str | None, text: str, at: datetime .datetime) -> None:
+    def _write_one (cursor, kind: str, vehicle: tuple, session: str | None, text: str | tuple, at: datetime .datetime) -> None:
+        if kind == "map":
+            cursor .execute (
+                """INSERT IGNORE INTO session_maps
+                   (session_id, world, west, south, east, north, origin_east, origin_north, jpeg)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (session, *text),
+            )
+            return
         cursor .execute (
             "INSERT INTO vehicles (name, profile) VALUES (%s, %s) AS new ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(vehicles.id), profile = new.profile",
             vehicle,
@@ -222,7 +302,26 @@ class HistoryReader:
                 cursor .execute ("SELECT at, text FROM events WHERE session_id = %s ORDER BY at, id",
                                  (session_id,))
                 row ["events"] = cursor .fetchall ()
+                row ["samples"] = self ._read_optional (
+                    cursor, "SELECT at, x, y, heading, speed FROM track_points WHERE session_id = %s ORDER BY at, id",
+                    session_id, many = True)
+                map_row = self ._read_optional (
+                    cursor, """SELECT world, west, south, east, north, origin_east, origin_north, jpeg
+                               FROM session_maps WHERE session_id = %s""", session_id)
+                if map_row is not None:
+                    map_row ["image"] = "data:image/jpeg;base64," + b64encode (map_row .pop ("jpeg")) .decode ("ascii")
+                row ["map"] = map_row
                 return row
+
+    @staticmethod
+    def _read_optional (cursor, sql, session_id, *, many = False):
+        try:
+            cursor .execute (sql, (session_id,))
+        except pymysql .ProgrammingError as error:
+            if error .args [0] != 1146:
+                raise
+            return [] if many else None
+        return cursor .fetchall () if many else cursor .fetchone ()
 
     async def sessions (self) -> list [dict]:
         return await asyncio .to_thread (self ._read, None)

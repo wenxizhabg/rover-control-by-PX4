@@ -43,12 +43,18 @@ camera và trạng thái. Nguồn ảnh Gazebo được cấu hình ở 30 FPS.
 
 ### Bật lịch sử MySQL
 
-1. Chạy `sudo mysql < db/schema.sql` để tạo hoặc cập nhật schema.
-2. Cấp quyền `SELECT, INSERT, UPDATE` trên `rover.*` cho tài khoản ứng dụng.
-   Đặt `ROVER_DB_HOST`, `ROVER_DB_USER`, `ROVER_DB_PASSWORD` và `ROVER_DB_NAME`
-   theo cấu hình máy. Có thể đặt `ROVER_DB_SOCKET` khi dùng kết nối Unix socket.
-3. Lái rồi bấm **Rời xe**. Mở **Lịch sử lái xe** từ sảnh hoặc vào `/history`
-   để xem phiên, nhật ký và đường chạy.
+Với MySQL cục bộ đang chạy, bật venv rồi thiết lập một lần bằng lệnh sau.
+Lệnh cần quyền `sudo mysql` và lưu cấu hình cá nhân ngoài repo.
+
+```bash
+python -m rover.drivers.mysql_setup
+```
+
+Sau đó chạy máy chủ web như bình thường. Máy chủ tự tạo hoặc nâng cấp bảng
+lịch sử. Nếu dùng MySQL đã cấu hình riêng, các biến `ROVER_DB_*` được ưu tiên.
+
+Lái rồi bấm **Rời xe**. Mở **Lịch sử lái xe** từ sảnh hoặc vào `/history`
+để xem phiên, nhật ký và đường chạy.
 
 Dùng `sim/sim.sh python -m rover.web.server --no-db` khi chạy thử không ghi lịch sử.
 

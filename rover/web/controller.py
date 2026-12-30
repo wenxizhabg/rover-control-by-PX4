@@ -153,10 +153,11 @@ class FleetController (VehicleController):
         ready = getattr (self .fleet, "overview_ready", None)
         return ready is not None and ready () is True
 
-    def __init__ (self, fleet, factory):
+    def __init__ (self, fleet, factory, on_session = None):
         super () .__init__ (None)
         self .fleet = fleet
         self .factory = factory
+        self .on_session = on_session
         self .slots = {}
         self .pending = {}
         self .jobs = set ()
@@ -219,6 +220,8 @@ class FleetController (VehicleController):
                     model .take (client, name, now)
                     self .slots [slot] = (vehicle, model)
                     client .model = model
+                    if self .on_session is not None:
+                        self ._start (self .on_session (model))
                     return
                 await asyncio .sleep (0.1)
             else:

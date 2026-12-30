@@ -31,9 +31,10 @@ async def _control_loop (model: VehicleModel) -> None:
         await asyncio .sleep (max (0.0, TICK_S - (time .monotonic () - start)))
 
 
-def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None, reader = None, writer = None) -> web .Application:
+def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None, reader = None, writer = None,
+              on_session = None) -> web .Application:
     app = web .Application ()
-    controller = VehicleController (model) if fleet is None else FleetController (fleet, factory)
+    controller = VehicleController (model) if fleet is None else FleetController (fleet, factory, on_session)
 
     async def index (_request):
         page = STATIC / "index.html"
@@ -111,7 +112,24 @@ def build_app (profile_name: str, *, use_fleet: bool, use_db: bool) -> web .Appl
                 model .map_frame = MapFrame (*mapping)
             return model
 
-        app = make_app (fleet = fleet, factory = factory, reader = reader, writer = writer)
+        def on_session (model):
+            history, frame = model .history, model .map_frame
+            session_id = history .session_id
+
+            async def save_map ():
+                if frame is None or session_id is None:
+                    return
+                try:
+                    captured = await fleet .overview ()
+                    if captured .world == frame .world and captured .bounds == frame .bounds:
+                        history .attach_map (session_id, captured, (frame .east, frame .north))
+                except (ValueError, RuntimeError, OSError, EOFError, TimeoutError):
+                    logging .warning ("Không lưu được ảnh sân cho phiên %s", session_id)
+
+            return save_map ()
+
+        app = make_app (fleet = fleet, factory = factory, reader = reader, writer = writer,
+                        on_session = on_session if writer is not None else None)
     else:
         history = VehicleHistory (writer, "Xe 1", profile_name) if writer is not None else None
         app = make_app (VehicleModel ("Xe 1", MavlinkVehicleLink (), profile, history = history),
