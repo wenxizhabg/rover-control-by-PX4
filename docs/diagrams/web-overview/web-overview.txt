@@ -1,0 +1,11 @@
+TỔNG QUAN HỆ THỐNG WEB – SPRINT 6
+================================
+1. View hiển thị trạng thái và gửi thao tác. Controller nhận WebSocket /ws
+   và chuyển thao tác vào Model của xe tương ứng.
+2. Model giữ quyền lái, kiểm tra epoch và quyết định dừng hoặc khóa xe.
+3. HAL định nghĩa interface cho Model gọi xuống.
+4. Driver giao tiếp với PX4 qua MAVLink, Gazebo và MySQL.
+
+server.py khởi tạo driver và chạy vòng điều khiển 30 Hz. Camera gửi JPEG
+qua /camera. Lịch sử được ghi qua hàng đợi MySQL và đọc qua HTTP. Vòng
+điều khiển không chờ camera, MySQL hoặc mạng trình duyệt.

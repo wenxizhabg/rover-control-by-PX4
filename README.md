@@ -21,14 +21,43 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 4 đã xong – US-05: lái giữ phím kiểu game trong cửa sổ pygame, dừng khẩn, màn hình số liệu thô; đạt AC1–AC7 với xe mô phỏng.
-Yêu cầu mới từ sprint review (US-07, US-08, US-09) đã vào product backlog, chờ làm rõ ở Sprint 5.
-Tóm tắt 4 use case cho buổi trình bày: [docs/agile/use-cases.txt](docs/agile/use-cases.txt).
+Sprint 6 đã tích hợp điều khiển rover qua web, camera và lịch sử lái. Kiểm thử chấp nhận được theo dõi trong Sprint Backlog.
 
-## Tổng quan hệ thống
-![Tổng quan hệ thống](docs/diagrams/system-overview/system-overview.svg)
+## Chạy bản web Sprint 6
 
-Chú thích ký hiệu và luồng chạy: [docs/diagrams/system-overview/system-overview.txt](docs/diagrams/system-overview/system-overview.txt)
+Trên máy có PX4 SITL và Gazebo đã build rover, chạy từ gốc repo:
+
+```bash
+source venv/bin/activate
+pip install -r requirements.txt
+HEADLESS=1 CAMERAS=2 sim/sim.sh python -m rover.web.server
+```
+
+Mở `http://localhost:8000` trên máy chủ hoặc `http://<IP-máy-chủ>:8000`
+trên thiết bị cùng Wi-Fi. Xoay ngang điện thoại để lái. Yard là mặc định.
+Thêm `MAP=city` trước lệnh để mở City, hoặc dùng `CAMERAS=0` để tắt camera.
+
+Nhập tên và tạo xe hoặc chọn xe đang có. Người lái mở khóa và dùng hai cần
+hoặc W/A/S/D, Space để phanh và X để dừng khẩn. Người xem chọn cùng xe để xem
+camera và trạng thái. Nguồn ảnh Gazebo được cấu hình ở 30 FPS.
+
+### Bật lịch sử MySQL
+
+1. Chạy `sudo mysql < db/schema.sql` để tạo hoặc cập nhật schema.
+2. Cấp quyền `SELECT, INSERT, UPDATE` trên `rover.*` cho tài khoản ứng dụng.
+   Đặt `ROVER_DB_HOST`, `ROVER_DB_USER`, `ROVER_DB_PASSWORD` và `ROVER_DB_NAME`
+   theo cấu hình máy. Có thể đặt `ROVER_DB_SOCKET` khi dùng kết nối Unix socket.
+3. Lái rồi bấm **Rời xe**. Mở **Lịch sử lái xe** từ sảnh hoặc vào `/history`
+   để xem phiên, nhật ký và đường chạy.
+
+Dùng `sim/sim.sh python -m rover.web.server --no-db` khi chạy thử không ghi lịch sử.
+
+## Tổng quan hệ thống web
+
+![MVC và bốn tầng của bản web](docs/diagrams/web-overview/web-overview.svg)
+
+Xem [chú thích sơ đồ](docs/diagrams/web-overview/web-overview.txt) và
+[các use case](docs/agile/use-cases.txt).
 
 ## Quy trình làm việc theo Agile
 

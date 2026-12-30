@@ -102,3 +102,22 @@ Số test tự động hiện tại: 67 (pytest), chia theo tầng:
   tầng 4 drivers/   : tests/test_mavlink.py  16 test, tests/test_screen.py 5 test
   môi trường        : tests/test_setup.py     2 test (import được rover, pymavlink)
   (tầng 3 hal.py chỉ có interface, kiểm gián tiếp qua bản giả lập trong tests/fakes.py)
+
+
+USE CASE WEB – SPRINT 6
+=======================
+Các use case ở trên mô tả ứng dụng desktop đến Sprint 4.
+
+UC5  TẠO XE, CHỌN XE VÀ LÁI (US-07a, US-07b)
+Người lái nhập tên, tạo hoặc chọn xe, mở khóa rồi dùng cần hoặc bàn phím.
+Người xem chọn xe đang có người lái và theo dõi trạng thái. Khi người lái
+rời xe, máy chủ khóa và chờ xe đứng yên trước khi nhả quyền lái.
+
+UC6  XEM CAMERA VÀ TƯ THẾ (US-08)
+Người lái và người xem nhận ảnh camera, vận tốc, hướng xe và đường chân trời
+khi có dữ liệu tư thế. Mất ảnh không chặn điều khiển.
+
+UC7  XEM LẠI LỊCH SỬ LÁI (US-09)
+Khi cấu hình MySQL, máy chủ ghi phiên, nhật ký và điểm hành trình. Sau khi
+rời xe, người dùng mở lịch sử, chọn phiên và xem chi tiết. Lỗi MySQL không
+chặn vòng điều khiển.

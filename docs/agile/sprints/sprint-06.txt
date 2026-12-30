@@ -76,7 +76,7 @@ US-09/T1      | Dương     | Bảng MySQL và hàng đợi ghi               | 
 US-09/T2      | Hoàng     | Ghi phiên và mẫu hành trình              | US-07a/T2, US-08/T1           | DONE       |
 US-09/T3      | Dương     | Đọc lịch sử và hiển thị trên web         | US-09/T1, US-07a/T3           | DONE       |
 S06/INTEGRATE | Cả nhóm   | Ghép các luồng trên máy chủ              | Các task triển khai           | DONE       |
-S06/DOC       | Cả nhóm   | Hướng dẫn, use case và sơ đồ             | S06/INTEGRATE                 | TODO       | –
+S06/DOC       | Cả nhóm   | Hướng dẫn, use case và sơ đồ             | S06/INTEGRATE                 | DONE       |
 S06/ACCEPTANCE| Cả nhóm   | Hồi quy và nghiệm thu bốn story          | S06/DOC                       | TODO       | –
 
 TỔ CHỨC THỰC HIỆN VÀ KIỂM THỬ
