@@ -50,6 +50,9 @@ def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None
             await controller .shutdown ()
 
     async def lifespan (_app):
+        start_headings = getattr (type (fleet), "start_headings", None)
+        if start_headings is not None:
+            start_headings (fleet)
         control = asyncio .create_task (control_vehicle ())
         try:
             yield
@@ -59,7 +62,11 @@ def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None
             if fleet is None:
                 model .close ()
             else:
-                await controller .cleanup ()
+                try:
+                    await controller .cleanup ()
+                finally:
+                    if start_headings is not None:
+                        await fleet .stop_headings ()
             if writer is not None:
                 await asyncio .to_thread (writer .close)
 

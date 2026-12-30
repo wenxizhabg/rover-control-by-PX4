@@ -61,7 +61,7 @@ def test_camera_resolution (fleet, monkeypatch, tmp_path):
     monkeypatch .setattr (fleet, "_gz", create)
     monkeypatch .setattr ("rover.drivers.gazebo_fleet.GazeboCamera", Mock (return_value = Mock (start = AsyncMock ())))
 
-    asyncio .run (fleet ._create_camera_model (0, 0, 0))
+    asyncio .run (fleet ._create_model (0, 0, 0, camera_enabled = True))
 
     request = create .await_args .args [-1]
     sdf, _ = json .JSONDecoder () .raw_decode (request .removeprefix ("sdf: "))
@@ -193,3 +193,37 @@ def test_custom_map_bounds (fleet):
         fleet ._overview_bounds ()
     fleet ._env ["ROVER_MAP_BOUNDS"] = "-20,-10,40,10"
     assert fleet ._overview_bounds () == (-20, -30, 40, 30)
+
+
+@pytest.mark.parametrize ("yaw, expected", [(0, 90), (90, 0), (91, 359), (180, 270), (-90, 180)])
+def test_heading_uses_gazebo_enu (yaw, expected):
+    from math import cos, radians, sin
+    from rover .drivers .gazebo_heading import compass_heading
+
+    half = radians (yaw) / 2
+    assert compass_heading (0, 0, sin (half), cos (half)) == pytest .approx (expected, abs = 1e-9)
+
+
+def test_respawn_uses_a_new_gazebo_model_and_camera_topic (fleet, monkeypatch):
+    names = []
+    heading = Mock (return_value = 90)
+
+    async def start (slot):
+        names .append ((fleet ._model_name (slot), fleet ._camera_topic (slot)))
+        return Mock (returncode = None)
+
+    monkeypatch .setattr (fleet, "_start", start)
+    monkeypatch .setattr (fleet, "_stop", AsyncMock ())
+    monkeypatch .setattr (fleet, "_present", AsyncMock (side_effect = [False, True, False, False, True]))
+    monkeypatch .setattr (fleet ._headings, "heading", heading)
+
+    async def run ():
+        await fleet .spawn (0)
+        await fleet .remove (0)
+        await fleet .spawn (0)
+
+    asyncio .run (run ())
+    assert names [0] [0] != names [1] [0]
+    assert names [0] [1] != names [1] [1]
+    assert fleet .heading (0, 1) == 90
+    heading .assert_called_once_with (names [1] [0], 1)

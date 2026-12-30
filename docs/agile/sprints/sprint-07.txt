@@ -29,7 +29,7 @@ US-11/T5       | Phương    | Triển khai View để bắt đầu, hủy, xem 
 US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, ghi sai số và tốc độ cuối           | US-11/T5            | DONE
 US-12/T1       | Dương     | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ | US-11/T2            | DONE
 US-12/T2       | Dương     | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL                | US-12/T1, US-11/T3  | DONE
-S07/INTEGRATE  | Cả nhóm   | Thử hai xe, đổi sân và xem lại phiên                                        | Các task triển khai | TODO
+S07/INTEGRATE  | Cả nhóm   | Thử hai xe, đổi sân và xem lại phiên                                        | Các task triển khai | DONE
 S07/DOC        | Cả nhóm   | Cập nhật hướng dẫn, use case và sơ đồ                                       | S07/INTEGRATE       | TODO
 S07/ACCEPTANCE | Cả nhóm   | Hồi quy Sprint 6, kiểm FIX, IMP và nghiệm thu ba US                         | S07/DOC             | TODO
 
@@ -81,3 +81,14 @@ KIỂM THỬ TRIỂN KHAI – US-11/T6
 - Trong lần thử riêng, ngắt gói lái khi xe đang tự hành. Xe ngắt lộ trình,
   đưa ga và lái về 0, khóa, đổi epoch và từ chối lệnh ga mang epoch cũ.
 - Kiểm thử tự động: 151 passed.
+
+TÍCH HỢP – S07/INTEGRATE
+-----------------------
+- Chạy hai xe Ackermann với PX4 SITL trên Yard và MySQL 8.0.46 cô lập.
+  Xe 2 tự hành qua ba điểm, sai số 1,239 m, 1,240 m và 0,461 m;
+  đã khóa và hiển thị tốc độ cuối 0,0 m/s. Phiên hai xe có mẫu độc lập.
+- Đổi sang City, đọc lại phiên Yard của xe 2 từ cùng MySQL. Kết quả
+  có ảnh Yard, gốc Bắc 4 m và 127 mẫu đã lưu.
+- Kiểm thử tự động: 153 passed. Khi ngắt MySQL cô lập trong phép thử
+  US-12/T2, trang nhận HTTP 503 và xe giả vẫn nhận ga, phanh.
+- City có cảnh báo tài nguyên texture bánh xe từ Gazebo Fuel.

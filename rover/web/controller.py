@@ -156,6 +156,7 @@ class FleetController (VehicleController):
     def __init__ (self, fleet, factory, on_session = None):
         super () .__init__ (None)
         self .fleet = fleet
+        self ._heading = getattr (type (fleet), "heading", None)
         self .factory = factory
         self .on_session = on_session
         self .slots = {}
@@ -257,6 +258,8 @@ class FleetController (VehicleController):
         for slot, (vehicle, model) in list (self .slots .items ()):
             if model is None:
                 continue
+            if self ._heading is not None:
+                model .sim_heading = self ._heading (self .fleet, slot, now)
             model .tick (now)
             if model .driver is None:
                 model .close ()

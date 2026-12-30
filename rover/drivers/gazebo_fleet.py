@@ -13,6 +13,7 @@ from math import isfinite, pi, tan
 from pathlib import Path
 
 from rover .drivers .gazebo_camera import GazeboCamera
+from rover .drivers .gazebo_heading import GazeboHeadings
 
 
 @dataclass (frozen = True)
@@ -59,10 +60,30 @@ class GazeboFleet:
         self ._build = Path (self ._env ["PX4_DIR"]) / "build/px4_sitl_default"
         self ._processes = {}
         self ._cameras = {}
+        self ._spawned = set ()
+        self ._generation = [0] * 4
         self ._camera_limit = int (self ._env .get ("CAMERAS", "2"))
         self ._locks = [asyncio .Lock () for _ in range (4)]
         self ._overview_lock = asyncio .Lock ()
         self ._overview = None
+        self ._headings = GazeboHeadings (self ._world, self ._model, self ._env)
+
+    def heading (self, slot, now):
+        return self ._headings .heading (self ._model_name (slot), now)
+
+    def _model_name (self, slot):
+        generation = self ._generation [slot]
+        return f"{self ._model}_{slot}_{generation}" if generation else f"{self ._model}_{slot}"
+
+    def _camera_topic (self, slot):
+        generation = self ._generation [slot]
+        return f"/camera/{slot}_{generation}" if generation else f"/camera/{slot}"
+
+    def start_headings (self):
+        self ._headings .start ()
+
+    async def stop_headings (self):
+        await self ._headings .stop ()
 
     def _overview_bounds (self):
         configured = self ._env .get ("ROVER_MAP_BOUNDS")
@@ -146,18 +167,18 @@ class GazeboFleet:
         listing = await self ._gz ("model", "--list")
         if f"world [{self ._world}]" not in listing or "Available models:" not in listing:
             raise RuntimeError ("Không xác nhận được danh sách mô hình trên sân")
-        return any (line .strip () == f"- {self ._model}_{slot}" for line in listing .splitlines ())
+        return any (line .strip () == f"- {self ._model_name (slot)}" for line in listing .splitlines ())
 
     def camera (self, slot):
         return self ._cameras .get (slot)
 
-    async def _create_camera_model (self, slot, x, y):
-        name = f"{self ._model}_{slot}"
-        topic = f"/camera/{slot}"
+    async def _create_model (self, slot, x, y, *, camera_enabled):
+        name = self ._model_name (slot)
+        topic = self ._camera_topic (slot)
         directory = Path (self ._env ["PX4_DIR"]) / "Tools/simulation/gz/models"
         model = ET .parse (directory / self ._model / "model.sdf")
         model .find ("model") .set ("name", name)
-        model .find ("model") .extend (ET .fromstring (f"""<gimbal>
+        gimbal = f"""<gimbal>
             <link name="camera_pan_link">
               <!-- Đặt sát nóc và lùi nhẹ để thấy mép thân khi nhìn ngang. -->
               <pose relative_to="base_link">-0.22 0 0.39 0 0 0</pose>
@@ -201,17 +222,21 @@ class GazeboFleet:
               <p_gain>8.0</p_gain><cmd_max>4.0</cmd_max><cmd_min>-4.0</cmd_min>
               <initial_position>0.0</initial_position>
             </plugin>
-        </gimbal>"""))
+        </gimbal>"""
+        if camera_enabled:
+            model .find ("model") .extend (ET .fromstring (gimbal))
         sdf = json .dumps (ET .tostring (model .getroot (), encoding = "unicode"))
         output = await self ._gz (
             "service", "-s", f"/world/{self ._world}/create",
             "--reqtype", "gz.msgs.EntityFactory", "--reptype", "gz.msgs.Boolean", "--timeout", "5000",
             "--req", f'sdf: {sdf}, pose: {{position: {{x: {x}, y: {y}, z: 0.2}}}}')
         if "data: true" not in output:
-            raise RuntimeError ("Gazebo chưa nhận xe gắn camera")
-        camera = GazeboCamera (topic, self ._env)
-        self ._cameras [slot] = camera
-        await camera .start ()
+            raise RuntimeError ("Gazebo chưa nhận mô hình xe")
+        self ._spawned .add (slot)
+        if camera_enabled:
+            camera = GazeboCamera (topic, self ._env)
+            self ._cameras [slot] = camera
+            await camera .start ()
         return name
 
     def spawn_origin (self, slot: int) -> tuple [float, float]:
@@ -229,9 +254,8 @@ class GazeboFleet:
         x, y = self .spawn_origin (slot)
         env = dict (self ._env, PX4_SIM_MODEL = "gz_" + self ._model, PX4_SYS_AUTOSTART = self ._autostart,
                     PX4_GZ_STANDALONE = "1", PX4_GZ_NO_FOLLOW = "1", PX4_GZ_MODEL_POSE = f"{x},{y},0.2")
-        env .pop ("PX4_GZ_MODEL_NAME", None)
-        if slot < self ._camera_limit and self ._model == "rover_ackermann":
-            env ["PX4_GZ_MODEL_NAME"] = await self ._create_camera_model (slot, x, y)
+        camera_enabled = slot < self ._camera_limit and self ._model == "rover_ackermann"
+        env ["PX4_GZ_MODEL_NAME"] = await self ._create_model (slot, x, y, camera_enabled = camera_enabled)
         with tempfile .NamedTemporaryFile (prefix = f"rover-{slot}-", suffix = ".log", delete = False) as log:
             print (f"Xe {slot + 1}: {log .name}", flush = True)
             return await asyncio .create_subprocess_exec (
@@ -255,7 +279,7 @@ class GazeboFleet:
                     await asyncio .sleep (0.2)
                 raise TimeoutError ("Không thấy xe trong Gazebo")
             except (Exception, asyncio .CancelledError):
-                if slot in self ._processes or slot in self ._cameras:
+                if slot in self ._processes or slot in self ._spawned:
                     await self ._cleanup (slot)
                 raise
 
@@ -272,7 +296,7 @@ class GazeboFleet:
         output = await self ._gz (
             "service", "-s", f"/world/{self ._world}/remove", "--reqtype", "gz.msgs.Entity",
             "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req",
-            f'name: "{self ._model}_{slot}", type: MODEL')
+            f'name: "{self ._model_name (slot)}", type: MODEL')
         if "data: true" not in output:
             raise RuntimeError ("Gazebo chưa nhận yêu cầu hủy xe")
 
@@ -292,6 +316,10 @@ class GazeboFleet:
             else:
                 raise RuntimeError ("Xe vẫn còn trên sân, giữ lại vị trí")
         self ._processes .pop (slot, None)
+        self ._spawned .discard (slot)
+        self ._headings .forget (self ._model_name (slot))
+        # Topic cảm biến cũ có thể còn được Gazebo phát sau khi xóa mô hình.
+        self ._generation [slot] += 1
 
     async def remove (self, slot: int) -> None:
         async with self ._lock (slot):
