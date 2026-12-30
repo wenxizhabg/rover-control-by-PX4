@@ -1,4 +1,4 @@
-"""Máy chủ điều khiển một xe PX4 đã khởi động, chạy bằng python -m rover.web.server."""
+"""Chạy sim/sim.sh python -m rover.web.server để tạo xe theo yêu cầu trong Gazebo."""
 
 import argparse
 import asyncio
@@ -76,27 +76,34 @@ def make_app (model: VehicleModel | None = None, *, fleet = None, factory = None
     return app
 
 
+def build_app (profile_name: str, *, use_fleet: bool, use_db: bool) -> web .Application:
+    """Ghép driver theo cấu hình khi khởi động để mọi kết nối dùng chung hàng đợi lịch sử."""
+    config = settings () if use_db else None
+    writer = HistoryWriter (config) if config is not None else None
+    reader = HistoryReader (config) if config is not None else None
+    profile = PROFILES [profile_name]
+    if use_fleet:
+        def factory (slot):
+            link = MavlinkVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
+            name = f"Xe {slot + 1}"
+            history = VehicleHistory (writer, name, profile_name) if writer is not None else None
+            return VehicleModel (name, link, profile, history = history)
+
+        app = make_app (fleet = GazeboFleet (profile_name), factory = factory, reader = reader, writer = writer)
+    else:
+        history = VehicleHistory (writer, "Xe 1", profile_name) if writer is not None else None
+        app = make_app (VehicleModel ("Xe 1", MavlinkVehicleLink (), profile, history = history),
+                        reader = reader, writer = writer)
+    return app
+
+
 def main () -> None:
     parser = argparse .ArgumentParser (description = "Điều khiển rover PX4 qua mạng nội bộ")
     parser .add_argument ("profile", nargs = "?", choices = PROFILES, default = DEFAULT_PROFILE)
     parser .add_argument ("--no-db", action = "store_true", help = "Tắt ghi lịch sử")
     args = parser .parse_args ()
-    config = settings () if not args .no_db else None
-    writer = HistoryWriter (config) if config is not None else None
-    reader = HistoryReader (config) if config is not None else None
-    profile = PROFILES [args .profile]
-    if os .environ .get ("GZ_PARTITION") and os .environ .get ("PX4_GZ_WORLD"):
-        def factory (slot):
-            link = MavlinkVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
-            name = f"Xe {slot + 1}"
-            history = VehicleHistory (writer, name, args .profile) if writer is not None else None
-            return VehicleModel (name, link, profile, history = history)
-
-        app = make_app (fleet = GazeboFleet (args .profile), factory = factory, reader = reader, writer = writer)
-    else:
-        history = VehicleHistory (writer, "Xe 1", args .profile) if writer is not None else None
-        app = make_app (VehicleModel ("Xe 1", MavlinkVehicleLink (), profile, history = history),
-                        reader = reader, writer = writer)
+    use_fleet = bool (os .environ .get ("GZ_PARTITION") and os .environ .get ("PX4_GZ_WORLD"))
+    app = build_app (args .profile, use_fleet = use_fleet, use_db = not args .no_db)
     web .run_app (app, host = "0.0.0.0", port = 8000, shutdown_timeout = 1.0)
 
 

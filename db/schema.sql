@@ -7,8 +7,11 @@ USE rover;
 -- Người lái. Tên không phân biệt hoa thường nhưng phân biệt dấu ("Hoàng" khác "Hoang").
 CREATE TABLE IF NOT EXISTS operators (
     id   INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(20) NOT NULL UNIQUE
+    name VARCHAR(32) NOT NULL UNIQUE
 );
+
+-- Nâng cấp bảng cũ để lưu đủ tên người lái mà Controller chấp nhận.
+ALTER TABLE operators MODIFY COLUMN name VARCHAR(32) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS vehicles (
     id      INT AUTO_INCREMENT PRIMARY KEY,
