@@ -22,7 +22,7 @@ S07/IMP-01     | Phương    | Phác thảo giao diện, cải thiện la bàn v
 US-10/T1       | Hoàng     | Nối điều khiển camera theo xe và kiểm quyền                                 | –                   | DONE
 US-10/T2       | Phương    | Thêm kéo chuột, cảm ứng và đặt lại góc nhìn                                 | US-10/T1            | DONE
 US-11/T1       | Dương     | Khảo sát và chụp ảnh toàn cảnh từ trên xuống cho Yard và City               | –                   | DONE
-US-11/T2       | Hoàng     | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe                   | US-11/T1            | TODO
+US-11/T2       | Hoàng     | Quy đổi ảnh, Gazebo và PX4, đo sai số theo mốc và từng xe                   | US-11/T1            | DONE
 US-11/T3       | Phương    | Hiển thị vị trí, hướng xe và cho chọn, sửa lộ trình                         | US-11/T2            | TODO
 US-11/T4       | Hoàng     | Viết test xe giả, triển khai Model và Controller tự hành, xử lý xe kẹt      | US-11/T2            | TODO
 US-11/T5       | Phương    | Triển khai View để bắt đầu, hủy, xem tiến độ và lý do dừng                  | US-11/T3, US-11/T4  | TODO
@@ -57,3 +57,15 @@ TỔ CHỨC THỰC HIỆN VÀ KIỂM THỬ
   Đối chiếu ảnh của phiên sau khi đổi sân và thử đọc phiên Sprint 6.
 - S07/ACCEPTANCE: Hồi quy Sprint 6 và ghi kết quả theo từng tiêu chí.
   Cả nhóm đối chiếu Definition of Done trước khi chuyển story sang XONG.
+
+KHẢO SÁT TỌA ĐỘ – US-11/T2
+--------------------------
+- Ảnh Gazebo 1400×1400. Yard dùng phạm vi Đông/Bắc ±34 m,
+  City dùng Đông −65..195 m, Bắc −135..125 m.
+- Đối chiếu mép tường bốn phía và mép dốc Yard: 0,017–0,357 m.
+  Đối chiếu mép đường ở bốn phía và đường giữa City: 0,014–0,557 m.
+  Sai số ở vật thể cao có thành phần phối cảnh do chiếu về mặt đất.
+- Gazebo và PX4 tại vị trí xuất phát: Yard 0,039 m và 0,061 m;
+  City 0,011 m và 0,031 m, theo thứ tự hai xe.
+- Dùng ngưỡng 0,75 m để đối chiếu ảnh và vị trí ở các mốc mặt đất
+  trong bước triển khai. Bán kính bám điểm giữ theo US-11.

@@ -211,9 +211,19 @@ class GazeboFleet:
         await camera .start ()
         return name
 
-    async def _start (self, slot: int) -> asyncio .subprocess .Process:
+    def spawn_origin (self, slot: int) -> tuple [float, float]:
         # Trên City phải tránh hàng cửa hàng phía bắc.
-        x, y = (-4 * (slot // 2), -2 * (slot % 2)) if self ._world == "city" else (0, 4 * slot)
+        return (-4 * (slot // 2), -2 * (slot % 2)) if self ._world == "city" else (0, 4 * slot)
+
+    def map_reference (self, slot):
+        try:
+            bounds = self ._overview_bounds ()
+        except ValueError:
+            return None
+        return self ._world, bounds, *self .spawn_origin (slot)
+
+    async def _start (self, slot: int) -> asyncio .subprocess .Process:
+        x, y = self .spawn_origin (slot)
         env = dict (self ._env, PX4_SIM_MODEL = "gz_" + self ._model, PX4_SYS_AUTOSTART = self ._autostart,
                     PX4_GZ_STANDALONE = "1", PX4_GZ_NO_FOLLOW = "1", PX4_GZ_MODEL_POSE = f"{x},{y},0.2")
         env .pop ("PX4_GZ_MODEL_NAME", None)

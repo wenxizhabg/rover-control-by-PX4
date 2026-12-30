@@ -1,6 +1,7 @@
 """Model của một xe web. Mỗi lần ngắt thao tác đều đổi epoch để loại lệnh cũ."""
 
 from collections import deque
+from dataclasses import dataclass
 from math import degrees, isfinite
 import time
 
@@ -13,11 +14,30 @@ COMMAND_TIMEOUT_S = 0.4
 MAX_REVERSE = 0.25
 
 
+@dataclass (frozen = True)
+class MapFrame:
+    """Gốc PX4 của xe và phạm vi ảnh sân trong hệ Gazebo Đông–Bắc."""
+
+    world: str
+    bounds: tuple [float, float, float, float]
+    east: float
+    north: float
+
+    def world_position (self, north: float, east: float) -> tuple [float, float]:
+        return self .east + east, self .north + north
+
+    def local_position (self, east: float, north: float) -> tuple [float, float]:
+        return north - self .north, east - self .east
+
+
 class VehicleModel:
     def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, *, history: DriveHistory | None = None):
         self .name = name
         self .history = history
         self .camera: CameraAim | None = None
+        self .map_frame: MapFrame | None = None
+        self ._position = None
+        self ._position_at = 0.0
         self ._end_reason = ""
         self ._track_at = 0.0
         self ._link = link
@@ -226,6 +246,11 @@ class VehicleModel:
             self ._speed = None
         if now - self ._attitude_at > 1 or state != LinkState .CONNECTED:
             self ._attitude = None
+        if position is not None:
+            self ._position = (position .x, position .y) if all (map (isfinite, (position .x, position .y))) else None
+            self ._position_at = now
+        if now - self ._position_at > 1 or state != LinkState .CONNECTED:
+            self ._position = None
         if (self .history is not None and self .driver is not None and self ._attitude is not None
                 and position is not None and now - self ._track_at >= 0.2
                 and all (map (isfinite, (position .x, position .y)))):
@@ -255,8 +280,11 @@ class VehicleModel:
     def snapshot (self) -> dict:
         roll, pitch, yaw = self ._attitude or (None, None, None)
         pan, tilt = self .camera .look if self .camera is not None else (None, None)
+        frame = self .map_frame
+        map_position = frame .world_position (*self ._position) if frame is not None and self ._position is not None else None
         return dict (roll = roll, pitch = pitch, heading = None if yaw is None else yaw % 360,
                      camera_pan = pan, camera_tilt = tilt,
+                     map_world = frame .world if frame is not None else None, map_position = map_position,
                      vehicle = self .name, driver = self .driver_name, link = self ._state .name,
                      armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
                      emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,

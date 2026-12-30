@@ -295,3 +295,20 @@ def test_gps_noise_for_view_and_history (speed, shown):
     assert model ._speed == speed
     samples = [call .args [3] for call in writer .put .call_args_list if call .args [0] == "track"]
     assert samples == [(1, 2, 0, shown)]
+
+
+def test_map_position_uses_each_rover_origin_and_expires (running):
+    from rover .core .model import LocalPosition
+    from rover .core .vehicle_model import MapFrame
+
+    model, _, link = running
+    model .map_frame = MapFrame ("yard", (-34, -34, 34, 34), east = 2, north = 4)
+    link .push (LocalPosition (3, -1, 0, 0, 0, 0))
+    model .tick (0.1)
+    state = model .snapshot ()
+    assert state ["map_world"] == "yard"
+    assert state ["map_position"] == (1, 7)
+    assert model .map_frame .local_position (*state ["map_position"]) == (3, -1)
+    link .push (Heartbeat (INFO, True))
+    model .tick (1.2)
+    assert model .snapshot () ["map_position"] is None

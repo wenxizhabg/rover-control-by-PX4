@@ -12,7 +12,7 @@ from aiohttp import web
 
 from rover .drivers .gazebo_fleet import GazeboFleet
 from rover .core .vehicle import DEFAULT_PROFILE, PROFILES
-from rover .core .vehicle_model import VehicleModel
+from rover .core .vehicle_model import MapFrame, VehicleModel
 from rover .drivers .mavlink import MavlinkVehicleLink
 from rover .drivers .mysql_history import HistoryReader, HistoryWriter, VehicleHistory, settings
 from rover .web .camera import add_camera_route
@@ -99,13 +99,19 @@ def build_app (profile_name: str, *, use_fleet: bool, use_db: bool) -> web .Appl
     reader = HistoryReader (config) if config is not None else None
     profile = PROFILES [profile_name]
     if use_fleet:
+        fleet = GazeboFleet (profile_name)
+
         def factory (slot):
             link = MavlinkVehicleLink (f"udpin:127.0.0.1:{14540 + slot}")
             name = f"Xe {slot + 1}"
             history = VehicleHistory (writer, name, profile_name) if writer is not None else None
-            return VehicleModel (name, link, profile, history = history)
+            model = VehicleModel (name, link, profile, history = history)
+            reference = getattr (type (fleet), "map_reference", None)
+            if reference is not None and (mapping := reference (fleet, slot)) is not None:
+                model .map_frame = MapFrame (*mapping)
+            return model
 
-        app = make_app (fleet = GazeboFleet (profile_name), factory = factory, reader = reader, writer = writer)
+        app = make_app (fleet = fleet, factory = factory, reader = reader, writer = writer)
     else:
         history = VehicleHistory (writer, "Xe 1", profile_name) if writer is not None else None
         app = make_app (VehicleModel ("Xe 1", MavlinkVehicleLink (), profile, history = history),
