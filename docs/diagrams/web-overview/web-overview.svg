@@ -1,19 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="326" viewBox="0 0 760 326" role="img" aria-labelledby="title">
-<title id="title">Tổng quan hệ thống web Sprint 6</title>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#31465c"/></marker></defs>
-<rect width="760" height="326" fill="#fff"/>
-<g font-family="Arial, sans-serif" font-size="20" fill="#132538">
-<rect x="20" y="16" width="438" height="54" rx="8" fill="#e4effb" stroke="#31465c"/>
-<text x="239" y="50" text-anchor="middle">1. View và Controller · Trình duyệt, aiohttp</text>
-<path d="M239 70 V97" stroke="#31465c" fill="none" marker-end="url(#arrow)"/>
-<rect x="20" y="98" width="438" height="54" rx="8" fill="#e4effb" stroke="#31465c"/>
-<text x="239" y="132" text-anchor="middle">2. Model · Quyền lái và an toàn</text>
-<path d="M239 152 V179" stroke="#31465c" fill="none" marker-end="url(#arrow)"/>
-<rect x="20" y="180" width="438" height="54" rx="8" fill="#e4effb" stroke="#31465c"/>
-<text x="239" y="214" text-anchor="middle">3. HAL · Interface</text>
-<path d="M239 234 V261" stroke="#31465c" fill="none" marker-end="url(#arrow)"/>
-<rect x="20" y="262" width="438" height="54" rx="8" fill="#e4effb" stroke="#31465c"/>
-<text x="239" y="296" text-anchor="middle">4. Driver · MAVLink, Gazebo, MySQL</text>
-<path d="M458 43 H727 V289 H460" stroke="#31465c" fill="none" marker-end="url(#arrow)"/>
-<text x="482" y="153">server.py khởi tạo driver</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="428" viewBox="0 0 1320 428" role="img" aria-labelledby="title" font-family="Arial, Liberation Sans, sans-serif" fill="#222">
+  <title id="title">Kiến trúc MVC và bốn tầng · Sprint 7</title>
+  <defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#333"/></marker>
+  <marker id="back" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0L0 5L10 10Z" fill="#333"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g transform="translate(0 -65)">
+  <rect x="30" y="96" width="300" height="108" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1"/>
+  <text x="180" y="132" text-anchor="middle" font-size="20" font-weight="400">1. View</text>
+  <text x="180" y="157" text-anchor="middle" font-size="17" font-weight="400">Màn hình lái, bản đồ</text>
+  <text x="180" y="182" text-anchor="middle" font-size="17" font-weight="400">và xem lại đường đi</text>
+  <rect x="475" y="96" width="330" height="108" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1"/>
+  <text x="640" y="132" text-anchor="middle" font-size="20" font-weight="400">1. Controller aiohttp</text>
+  <text x="640" y="157" text-anchor="middle" font-size="17" font-weight="400">Controller xe, camera, lịch sử</text>
+  <text x="640" y="182" text-anchor="middle" font-size="17" font-weight="400">Máy chủ ghép thành phần</text>
+  <rect x="960" y="96" width="320" height="108" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1"/>
+  <text x="1120" y="132" text-anchor="middle" font-size="20" font-weight="400">2. VehicleModel</text>
+  <text x="1120" y="157" text-anchor="middle" font-size="17" font-weight="400">Quyền lái, epoch, an toàn</text>
+  <text x="1120" y="182" text-anchor="middle" font-size="17" font-weight="400">Bám lộ trình, nhật ký</text>
+  <rect x="960" y="336" width="320" height="108" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1"/>
+  <text x="1120" y="372" text-anchor="middle" font-size="20" font-weight="400">3. HAL · Protocol</text>
+  <text x="1120" y="397" text-anchor="middle" font-size="17" font-weight="400">VehicleLink, CameraAim</text>
+  <text x="1120" y="422" text-anchor="middle" font-size="17" font-weight="400">DriveHistory và nguồn dữ liệu</text>
+  <rect x="435" y="336" width="410" height="108" rx="0" fill="#ececff" stroke="#9370db" stroke-width="1"/>
+  <text x="640" y="384" text-anchor="middle" font-size="20" font-weight="400">4. Driver và lưu trữ</text>
+  <text x="640" y="409" text-anchor="middle" font-size="17" font-weight="400">MAVLink, Gazebo, MySQL ngoài vòng lái</text>
+  <path d="M330 150 L475 150" stroke="#333" stroke-width="1.3" marker-end="url(#tip)" marker-start="url(#back)"/>
+  <path d="M805 150 L960 150" stroke="#333" stroke-width="1.3" marker-end="url(#tip)" marker-start="url(#back)"/>
+  <path d="M1120 204 L1120 336" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <path d="M960 390 L845 390" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <path d="M640 204 L640 336" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="402" y="136" text-anchor="middle" font-size="16" font-weight="400">Thao tác</text>
+  <text x="882" y="136" text-anchor="middle" font-size="16" font-weight="400">Theo xe</text>
+  <text x="1190" y="275" text-anchor="middle" font-size="16" font-weight="400">Gọi interface</text>
+  <text x="736" y="275" text-anchor="middle" font-size="16" font-weight="400">server.py ghép driver</text>
+  <text x="902" y="361" text-anchor="middle" font-size="16" font-weight="400">Driver</text>
+  <text x="902" y="380" text-anchor="middle" font-size="16" font-weight="400">triển khai</text>
+  </g>
+  </svg>

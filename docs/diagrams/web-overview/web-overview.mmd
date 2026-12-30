@@ -1,7 +1,18 @@
-flowchart TD
-    Web["1. View và Controller · Trình duyệt, aiohttp"]
-    Model["2. Model · Quyền lái và an toàn"]
-    HAL["3. HAL · Interface"]
-    Drivers["4. Driver · MAVLink, Gazebo, MySQL"]
-    Web --> Model --> HAL --> Drivers
-    Web -->|"server.py khởi tạo driver"| Drivers
+---
+config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+---
+flowchart LR
+    Drivers["4. Driver và lưu trữ<br/>MAVLink, Gazebo, MySQL ngoài vòng lái"]
+    HAL["3. HAL · Protocol<br/>VehicleLink, CameraAim<br/>DriveHistory và nguồn dữ liệu"]
+    Model["2. VehicleModel<br/>Quyền lái, epoch, an toàn<br/>Bám lộ trình, nhật ký"]
+    Controller["1. Controller aiohttp<br/>Controller xe, camera, lịch sử<br/>Máy chủ ghép thành phần"]
+    View["1. View<br/>Màn hình lái, bản đồ<br/>và xem lại đường đi"]
+    View <-->|"Thao tác"| Controller
+    Controller <-->|"Theo xe"| Model
+    Model -->|"Gọi interface"| HAL
+    HAL -->|"Driver triển khai"| Drivers
+    Controller -->|"server.py ghép driver"| Drivers

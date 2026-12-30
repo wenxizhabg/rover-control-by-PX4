@@ -39,3 +39,24 @@ Sửa .mmd thì cập nhật .svg trong cùng commit (docs/agile/definition-of-d
 - Năm ảnh xếp tay: sửa thẳng chữ, khối, mũi tên trong file .svg cho khớp .mmd. Nếu sơ đồ đổi nhiều thì xuất lại từ .mmd.
 Kích thước đổi thì sửa bảng trên (đo bằng thuộc tính width / height ở đầu file .svg).
 Kiểm tra sau khi sửa: mở ảnh xem chữ không bị ngắt; mũi tên tam giác (hiện thực interface) gắn vào ô interface ở tầng 3.
+
+SƠ ĐỒ WEB – SPRINT 7
+--------------------
+Sơ đồ                                    Kích thước SVG    Nội dung
+system-overview/system-overview-web       1240 x 432         Trình duyệt, máy chủ, PX4 SITL, Gazebo và MySQL
+web-overview/web-overview                 1320 x 428         MVC, bốn tầng và các thành phần web
+use-case/use-case-web                     1080 x 882         Tác nhân và các use case UC1–UC10
+sequence/sequence-web                     1760 x 1220        Luồng tự hành và xem lại hành trình
+
+Cách sử dụng các sơ đồ trong báo cáo
+- Phân tích yêu cầu: use-case-web trình bày tác nhân, phạm vi quyền hạn
+  và mười use case. Dùng mã UC để đối chiếu với đặc tả và kiểm thử.
+- Thiết kế hệ thống: system-overview-web mô tả giao tiếp với các hệ
+  thống bên ngoài. Tiếp theo, web-overview giải thích cách tổ chức mã
+  nguồn theo bốn tầng và phân chia trách nhiệm trong mô hình MVC.
+- Thiết kế hành vi: sequence-web minh họa cách các thành phần phối hợp
+  từ khi chọn điểm trên bản đồ đến khi phát lại hành trình.
+
+Mỗi sơ đồ có ba tệp cùng tên. Tệp .mmd mô tả các thành phần và quan hệ,
+.svg là hình minh họa được sắp bố cục thủ công, .txt là phần thuyết minh
+kèm nguồn đối chiếu. Khi thay đổi nội dung, cần đồng bộ cả ba tệp.

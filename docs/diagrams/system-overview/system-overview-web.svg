@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="432" viewBox="0 0 1240 432" role="img" aria-labelledby="title" font-family="Arial, Liberation Sans, sans-serif" fill="#222">
+  <title id="title">Tổng quan hệ thống web · Sprint 7</title>
+  <defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#333"/></marker>
+  <marker id="back" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0L0 5L10 10Z" fill="#333"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g transform="translate(0 -65)">
+  <rect x="30" y="96" width="290" height="108" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1"/>
+  <text x="175" y="132" text-anchor="middle" font-size="20" font-weight="400">Trình duyệt</text>
+  <text x="175" y="157" text-anchor="middle" font-size="17" font-weight="400">Người lái và người xem</text>
+  <text x="175" y="182" text-anchor="middle" font-size="17" font-weight="400">Máy tính hoặc điện thoại</text>
+  <rect x="475" y="96" width="300" height="108" rx="0" fill="#cfe2ff" stroke="#000" stroke-width="1"/>
+  <text x="625" y="132" text-anchor="middle" font-size="20" font-weight="400">Máy chủ rover · aiohttp</text>
+  <text x="625" y="157" text-anchor="middle" font-size="17" font-weight="400">Điều khiển và trạng thái xe</text>
+  <text x="625" y="182" text-anchor="middle" font-size="17" font-weight="400">Ảnh sân và lịch sử</text>
+  <rect x="930" y="96" width="280" height="108" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1"/>
+  <text x="1070" y="144" text-anchor="middle" font-size="20" font-weight="400">PX4 SITL</text>
+  <text x="1070" y="169" text-anchor="middle" font-size="17" font-weight="400">Ackermann</text>
+  <rect x="930" y="336" width="280" height="108" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1"/>
+  <text x="1070" y="372" text-anchor="middle" font-size="20" font-weight="400">Gazebo</text>
+  <text x="1070" y="397" text-anchor="middle" font-size="17" font-weight="400">Yard / City</text>
+  <text x="1070" y="422" text-anchor="middle" font-size="17" font-weight="400">Ảnh và hướng thân xe</text>
+  <rect x="475" y="336" width="300" height="108" rx="0" fill="#ffe8a3" stroke="#000" stroke-width="1"/>
+  <text x="625" y="372" text-anchor="middle" font-size="20" font-weight="400">MySQL</text>
+  <text x="625" y="397" text-anchor="middle" font-size="17" font-weight="400">Phiên, ảnh và mẫu</text>
+  <text x="625" y="422" text-anchor="middle" font-size="17" font-weight="400">Nhật ký hoạt động</text>
+  <path d="M320 150 L475 150" stroke="#333" stroke-width="1.3" marker-end="url(#tip)" marker-start="url(#back)"/>
+  <path d="M775 150 L930 150" stroke="#333" stroke-width="1.3" marker-end="url(#tip)" marker-start="url(#back)"/>
+  <path d="M1070 204 L1070 336" stroke="#333" stroke-width="1.3" marker-end="url(#tip)" marker-start="url(#back)"/>
+  <path d="M625 204 L625 336" stroke="#333" stroke-width="1.3" marker-end="url(#tip)" marker-start="url(#back)"/>
+  <path d="M740 204 V270 Q740 282 752 282 H958 Q970 282 970 294 V336" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#back)" marker-end="url(#tip)"/>
+  <text x="397" y="135" text-anchor="middle" font-size="16" font-weight="400">HTTP / WebSocket</text>
+  <text x="852" y="135" text-anchor="middle" font-size="16" font-weight="400">MAVLink UDP</text>
+  <text x="1130" y="274" text-anchor="middle" font-size="16" font-weight="400">Mô phỏng</text>
+  <text x="855" y="269" text-anchor="middle" font-size="16" font-weight="400">Gazebo Transport</text>
+  <text x="545" y="274" text-anchor="middle" font-size="16" font-weight="400">Đọc / ghi lịch sử</text>
+  </g>
+  </svg>

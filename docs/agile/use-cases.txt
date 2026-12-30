@@ -121,3 +121,70 @@ UC7  XEM LẠI LỊCH SỬ LÁI (US-09)
 Khi cấu hình MySQL, máy chủ ghi phiên, nhật ký và điểm hành trình. Sau khi
 rời xe, người dùng mở lịch sử, chọn phiên và xem chi tiết. Lỗi MySQL không
 chặn vòng điều khiển.
+
+
+USE CASE WEB – SPRINT 7
+=======================
+Các use case dưới đây mô tả phần web được triển khai trong Sprint 7.
+Sơ đồ use-case-web tổng hợp UC1–UC10 theo mục tiêu của người dùng.
+UC1–UC4 giữ mã của bản desktop. Trên web, người lái và người xem đều
+theo dõi trạng thái xe (UC1). Chỉ người lái được mở khóa, khóa, lái và
+dừng khẩn cấp (UC2–UC4). Các phím và điều kiện trong đặc tả desktop
+ở trên áp dụng cho bản desktop.
+UC5 mô tả cách tham gia và rời xe. Thao tác lái trong phiên dùng UC3.
+UC6 cho phép theo dõi ảnh, còn UC8 cho phép người lái đổi góc nhìn.
+UC7 trình bày thông tin và nhật ký phiên. UC10 phát lại vị trí theo thời gian.
+
+UC8  XOAY CAMERA THEO XE (US-10)
+Tác nhân   : Người lái. Người xem nhận ảnh của xe đã chọn.
+Tiền điều kiện: Xe Ackermann có camera và trang đang nhận ảnh.
+Luồng chính:
+1. Người lái kéo chuột hoặc chạm kéo trên ảnh. View gửi camera_look.
+2. Controller chuyển thao tác vào Model của xe. Model kiểm người lái.
+   Driver xoay ngang qua đủ vòng và giới hạn góc dọc trong ±30°.
+3. Người lái bấm Về phía trước để đưa camera về góc nhìn ngang sát nóc.
+4. Ảnh tiếp tục cập nhật qua luồng JPEG riêng. La bàn theo hướng đầu xe.
+Ngoại lệ:
+- Lệnh xoay từ người xem hoặc người đã rời xe không được áp dụng.
+- Mất ảnh được báo trên trang. Phanh và Dừng khẩn vẫn dùng qua /ws.
+
+UC9  CHỌN LỘ TRÌNH VÀ TỰ HÀNH (US-11)
+Tác nhân   : Người lái chỉnh và chạy lộ trình. Người xem theo dõi.
+Tiền điều kiện: Có ảnh đúng sân và thông tin quy đổi. Cần vị trí và hướng
+xe còn hiệu lực, xe đã mở khóa để bắt đầu. Lộ trình chọn trên đường trống.
+Luồng chính:
+1. Mở Bản đồ. View hiển thị ảnh trên xuống, vị trí và hướng xe.
+   Ảnh của Yard hoặc City được chụp một lần và dùng lại trong phiên máy chủ.
+2. Người lái thêm điểm bằng chuột hoặc cảm ứng. Có thể bỏ điểm cuối hoặc
+   xóa lộ trình. Các điểm được đánh số và nối theo thứ tự ở trên ảnh.
+3. Nếu xe còn khóa, người lái bấm Mở khóa xe và chờ PX4 xác nhận. Sau đó
+   bấm Bắt đầu. Model kiểm quyền, epoch, ảnh, vị trí và điểm hợp lệ.
+4. Model bám điểm, View chỉ điểm đang chạy. Bán kính điểm trung gian
+   1,3 m và điểm cuối 0,5 m. Tới đích, xe đưa ga/lái về 0 và yêu cầu khóa.
+5. GPS mới xác nhận tốc độ không quá 0,1 m/s và PX4 xác nhận đã khóa.
+   Người lái có thể mở khóa rồi bắt đầu lượt khác bằng thao tác mới.
+Ngoại lệ:
+- Thiếu ảnh, sai sân hoặc thiếu quy đổi thì báo lý do. Sửa đường chỉ cập
+  nhật các điểm. Người xem không được sửa hoặc bắt đầu lộ trình.
+- Phanh, hủy hoặc thao tác lái thủ công chủ động ngắt tự hành. Gói lái
+  trung tính duy trì phiên mà không hủy. Dừng khẩn đồng thời yêu cầu khóa.
+- Mất lệnh quá 0,4 s, chuyển tab, mất kết nối hoặc mất vị trí/hướng khiến
+  Model dừng và yêu cầu khóa. Xe kẹt ngoài bán kính tới điểm quá 5 s mà
+  không tiến gần thêm hơn 0,1 m cũng dừng, khóa và báo lý do.
+- Trạng thái lỗi không tự tiếp tục. Lệnh mang epoch cũ bị bỏ.
+
+UC10  XEM LẠI ĐƯỜNG ĐÃ ĐI (US-12)
+Tác nhân   : Người dùng trang web.
+Tiền điều kiện: Phiên đã kết thúc. Có ảnh, gốc và mẫu vị trí để vẽ đường.
+Luồng chính:
+1. Máy chủ lưu phiên, ảnh sân, phạm vi quy đổi, gốc xe, mẫu vị trí và
+   nhật ký hoạt động qua hàng đợi MySQL.
+2. Từ sảnh, mở Xem lại đường đi. Phiên kết thúc gần nhất được mở trước.
+   Người dùng có thể chọn phiên khác từ danh sách.
+3. Trang vẽ đường thực tế theo thời gian, đánh dấu điểm đầu và cuối.
+   Ảnh và gốc theo phiên vẫn đúng khi sân hiện tại đã đổi.
+4. Người dùng có thể phát lại, kéo thanh thời gian hoặc chuyển giữa ảnh
+   toàn sân và chế độ phóng vùng hành trình.
+Ngoại lệ:
+- Thiếu ảnh, gốc hoặc mẫu thì báo lý do trong chi tiết phiên.
+- Không đọc được MySQL thì báo lỗi lịch sử. Vòng điều khiển vẫn chạy.

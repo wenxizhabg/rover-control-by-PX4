@@ -21,25 +21,63 @@ Agile (Scrum kết hợp các thực hành XP):
 - Story mới chỉ được thêm vào product backlog sau sprint review và retrospective.
 
 ## Trạng thái hiện tại
-Sprint 6 đã tích hợp điều khiển rover qua web, camera và lịch sử lái. Kiểm thử chấp nhận được theo dõi trong Sprint Backlog.
+Sprint 7 đã tích hợp xoay camera theo xe (US-10), tự hành theo lộ trình trên
+ảnh sân Gazebo (US-11) và xem lại hành trình thực tế (US-12).
+Theo dõi trạng thái nghiệm thu trong [Sprint Backlog](docs/agile/sprints/sprint-07.txt).
 
-## Chạy bản web Sprint 6
+## Chạy bản web
 
-Trên máy có PX4 SITL và Gazebo đã build rover, chạy từ gốc repo:
+Chuẩn bị PX4 SITL đã build cho Ackermann, Gazebo Harmonic và môi trường
+Python của dự án theo [hướng dẫn cài đặt](#cài-đặt-lần-đầu-sau-khi-clone).
+Kết thúc phiên PX4 cũ trước khi mở sân. Chạy từ gốc repo:
 
 ```bash
 source venv/bin/activate
-pip install -r requirements.txt
-HEADLESS=1 CAMERAS=2 sim/sim.sh python -m rover.web.server
+bash sim/sim.sh python -m rover.web.server ackermann
 ```
 
 Mở `http://localhost:8000` trên máy chủ hoặc `http://<IP-máy-chủ>:8000`
-trên thiết bị cùng Wi-Fi. Xoay ngang điện thoại để lái. Yard là mặc định.
-Thêm `MAP=city` trước lệnh để mở City, hoặc dùng `CAMERAS=0` để tắt camera.
+trên thiết bị cùng Wi-Fi. Yard là mặc định. Dùng `MAP=city` để mở City,
+`HEADLESS=1` để chạy Gazebo ở chế độ máy chủ, hoặc `CAMERAS=0` để tắt
+camera. Lần đầu mở City có thể cần Internet để tải tài nguyên Gazebo Fuel.
+Khi đổi sân, khóa xe, dừng lệnh hiện tại bằng `Ctrl+C`, rồi chạy lại.
 
-Nhập tên và tạo xe hoặc chọn xe đang có. Người lái mở khóa và dùng hai cần
-hoặc W/A/S/D, Space để phanh và X để dừng khẩn. Người xem chọn cùng xe để xem
-camera và trạng thái. Nguồn ảnh Gazebo được cấu hình ở 30 FPS.
+Sân SDF tùy chỉnh dùng đường dẫn tuyệt đối trong `MAP`. Nếu tên sân chưa
+có phạm vi ảnh cấu hình sẵn, đặt `ROVER_MAP_BOUNDS` theo thứ tự
+tây, nam, đông, bắc, tính bằng mét trong hệ Gazebo. Ví dụ:
+
+```bash
+MAP=/duong/dan/san.sdf ROVER_MAP_BOUNDS=-30,-30,30,30 bash sim/sim.sh python -m rover.web.server ackermann
+```
+
+### Lái xe và xoay camera
+
+Nhập tên rồi tạo xe để lái, hoặc chọn xe đang có để xem. Người lái bấm
+**Mở khóa** rồi dùng hai cần hoặc W/A/S/D. Space để phanh, X để dừng khẩn.
+Trên điện thoại, dùng các nút trên màn hình. **Toàn màn hình** xuất hiện
+khi trình duyệt hỗ trợ.
+
+Kéo trực tiếp trên ảnh bằng chuột hoặc cảm ứng để xoay camera. Camera xoay
+ngang 360° và theo chiều dọc trong phạm vi ±30°. Bấm **Về phía trước**
+để đưa camera về góc nhìn ngang sát nóc. La bàn và mũi tên bản đồ
+theo hướng đầu xe, độc lập với góc camera. Nguồn camera Ackermann có độ
+phân giải 1600×900 và được cấu hình ở 30 FPS. Số ảnh nhận được tùy tốc độ
+mô phỏng và trình duyệt.
+
+### Tự hành trên bản đồ
+
+1. Mở **Bản đồ**, chạm hoặc bấm trên ảnh sân để thêm điểm. Dùng **Bỏ điểm
+   cuối** hoặc **Xóa lộ trình** để sửa đường.
+2. Chọn đoạn đường trống. Nếu xe đang khóa, bấm **Mở khóa xe** rồi chờ
+   PX4 xác nhận. Bấm **Bắt đầu** để chạy theo thứ tự các điểm.
+3. Theo dõi điểm đang bám và lý do dừng trên bản đồ. **Hủy tự hành** hoặc
+   **Phanh** đưa ga và lái về 0. **Dừng khẩn** đồng thời yêu cầu khóa xe.
+4. Khi tới đích, chờ xe khóa và GPS xác nhận đứng yên. Mở khóa lại rồi
+   bấm **Bắt đầu** để chạy lượt tiếp theo nếu cần.
+
+Khi mở bản đồ, đồng hồ và nhật ký nhường chỗ cho vùng ảnh. Các nút Phanh
+và Dừng khẩn vẫn có thể thao tác. Lộ trình tự hành dùng đường trống,
+không có chức năng tự tránh vật cản.
 
 ### Bật lịch sử MySQL
 
@@ -51,19 +89,29 @@ python -m rover.drivers.mysql_setup
 ```
 
 Sau đó chạy máy chủ web như bình thường. Máy chủ tự tạo hoặc nâng cấp bảng
-lịch sử. Nếu dùng MySQL đã cấu hình riêng, các biến `ROVER_DB_*` được ưu tiên.
+lịch sử. Cấu hình nằm trong `~/.config/rover-control/mysql.ini` hoặc thư mục
+`XDG_CONFIG_HOME` tương ứng. Khi dùng MySQL đã cấu hình riêng, các biến
+`ROVER_DB_*` được ưu tiên. Tài khoản cần quyền tạo hoặc sửa bảng nếu schema
+chưa đầy đủ.
 
-Lái rồi bấm **Rời xe**. Mở **Lịch sử lái xe** từ sảnh hoặc vào `/history`
-để xem phiên, nhật ký và đường chạy.
+Lái rồi bấm **Rời xe** và chờ hoàn tất phiên. Mở **Xem lại đường đi** từ
+sảnh hoặc vào `/history`. Trang mở phiên đã kết thúc mới nhất. Chọn phiên
+khác trong danh sách, bấm **Phát lại** hoặc kéo thanh thời gian. Đường ngắn
+được phóng trên ảnh sân của phiên. Bấm **Toàn sân** để xem toàn bộ ảnh.
+Phiên cũ thiếu ảnh, gốc hoặc mẫu hành trình vẫn xem được thông tin phiên.
 
-Dùng `sim/sim.sh python -m rover.web.server --no-db` khi chạy thử không ghi lịch sử.
+Dùng `bash sim/sim.sh python -m rover.web.server ackermann --no-db` khi
+chạy thử không ghi lịch sử.
 
 ## Tổng quan hệ thống web
 
 ![MVC và bốn tầng của bản web](docs/diagrams/web-overview/web-overview.svg)
 
-Xem [chú thích sơ đồ](docs/diagrams/web-overview/web-overview.txt) và
-[các use case](docs/agile/use-cases.txt).
+Xem [chú thích MVC](docs/diagrams/web-overview/web-overview.txt),
+[tổng quan hệ thống web](docs/diagrams/system-overview/system-overview-web.svg),
+[sơ đồ use case web](docs/diagrams/use-case/use-case-web.svg),
+[luồng tự hành và xem lại phiên](docs/diagrams/sequence/sequence-web.svg)
+và [mô tả use case](docs/agile/use-cases.txt).
 
 ## Quy trình làm việc theo Agile
 
@@ -143,10 +191,10 @@ Thư mục `docs/` chia theo người đọc:
 | `docs/agile/user-stories/US-xx.txt` | Chi tiết từng story: tiêu chí chấp nhận, task, yêu cầu test |
 | `docs/agile/sprints/sprint-xx.txt` | Mục tiêu sprint, sprint backlog, kết quả review và retrospective |
 | `docs/acceptance/US-xx-acceptance.txt` | Thủ tục kiểm thử chấp nhận từng story: lệnh chạy, kết quả mong đợi cho từng AC |
-| `docs/agile/use-cases.txt` | 4 use case gom từ các story: luồng chính, tiêu chí đang áp dụng, test tương ứng |
+| `docs/agile/use-cases.txt` | Use case ứng dụng desktop và bản web đến Sprint 7 |
 | `docs/diagrams/system-overview/` | Sơ đồ tổng quan hệ thống |
 | `docs/diagrams/use-case/` | Sơ đồ use case |
-| `docs/diagrams/class/` | Sơ đồ lớp theo 4 tầng; `class.txt` là hợp đồng API đầy đủ |
+| `docs/diagrams/class/` | Sơ đồ lớp theo 4 tầng và API contract đầy đủ trong `class.txt` |
 | `docs/diagrams/activity-main-loop/` | Sơ đồ hoạt động một vòng lặp của app |
 | `docs/diagrams/sequence/` | Sơ đồ tuần tự: mở khóa, lái, dừng khẩn |
 | `docs/diagrams/state/` | Sơ đồ trạng thái kết nối và lái xe |
@@ -154,7 +202,10 @@ Thư mục `docs/` chia theo người đọc:
 ## Môi trường
 - Ubuntu, VS Code
 - PX4-Autopilot (PX4 SITL + Gazebo)
-- Python 3
+- Python 3 với môi trường ảo. Driver camera và hướng mô phỏng dùng
+  `/usr/bin/python3` có Gazebo Transport; bộ đọc JPEG cần Pillow trong
+  Python hệ thống.
+- MySQL 8 nếu cần ghi và xem lịch sử phiên.
 
 ## Cài đặt (lần đầu sau khi clone)
 
@@ -164,16 +215,20 @@ Thư mục `docs/` chia theo người đọc:
     source venv/bin/activate
     pip install -r requirements.txt
 
+Nếu PX4 chưa được build cho Gazebo Ackermann, chạy
+`make px4_sitl gz_rover_ackermann` trong thư mục PX4-Autopilot. Thoát phiên
+mô phỏng đó sau khi build để bản web tự mở sân. Nếu mã nguồn PX4 ở vị trí
+khác `~/PX4-Autopilot`, đặt `PX4_DIR` trước lệnh chạy web.
 
 ## Chạy test
 
-    pytest          # tóm tắt: mỗi dấu . là một test pass, F là fail
+    pytest tests spikes/web -q
     pytest -v       # hiện tên từng test và PASSED/FAILED
 
 Kết quả đạt: dòng cuối báo toàn bộ `passed`, không có `failed`.
 
 
-## Bật và tắt mô phỏng
+## Bật và tắt mô phỏng cho ứng dụng desktop
 
 ### Bật
 Mở một terminal riêng cho mô phỏng (giữ nguyên terminal này trong suốt quá trình làm việc):
@@ -204,7 +259,7 @@ Nếu lần bật sau báo lỗi do Gazebo cũ vẫn còn chạy:
 
     pkill -9 -f "gz sim"
 
-## Chạy app điều khiển
+## Chạy ứng dụng desktop
 
 Kích hoạt môi trường ảo rồi chạy:
 
@@ -232,7 +287,14 @@ Lái kiểu game: **giữ** phím thì xe chạy, **nhả** thì xe chậm dần
 
 ## Cấu trúc code
 
-Code chia 4 tầng; tầng trên gọi tầng dưới, không gọi ngược lại. Chi tiết API: [docs/diagrams/class/class.txt](docs/diagrams/class/class.txt).
+Với bản web, `rover/web/static/` chứa View, `rover/web/controller.py` nhận
+thao tác và `rover/web/server.py` ghép driver. `VehicleModel` trong
+`rover/core/vehicle_model.py` giữ quyền lái, tự hành và các quy tắc an toàn.
+`rover/hal.py` định nghĩa interface; `rover/drivers/` triển khai MAVLink,
+Gazebo và MySQL.
+
+Ứng dụng desktop cũng chia bốn tầng. Xem
+[API contract của ứng dụng desktop](docs/diagrams/class/class.txt).
 
     rover/
     ├── __main__.py        python -m rover -> chạy app

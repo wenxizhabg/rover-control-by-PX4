@@ -1,0 +1,66 @@
+SƠ ĐỒ TUẦN TỰ TỰ HÀNH VÀ XEM LẠI ĐƯỜNG ĐI
+==========================================
+Nguồn: sequence-web.mmd. Ảnh: sequence-web.svg.
+
+Sơ đồ mô tả một phiên trong đó người lái chọn lộ trình, cho xe tự hành
+đến đích rồi rời xe. Sau đó, người dùng mở lịch sử để xem lại đường xe
+đã đi. Các thông điệp được đọc từ trên xuống. Hình gộp PX4 và Gazebo
+vào một cột để trình bày các trao đổi với môi trường mô phỏng.
+
+1. Mở bản đồ và chọn lộ trình (UC9)
+Khi người lái mở bản đồ, trình duyệt gửi GET /api/map. Nếu chưa có ảnh
+của sân đang mô phỏng, máy chủ lấy ảnh toàn cảnh từ Gazebo. Máy chủ trả
+về ảnh và phạm vi tọa độ của sân. Trình duyệt dùng phạm vi này để quy
+đổi điểm người lái nhấp hoặc chạm trên ảnh thành tọa độ trong sân.
+
+Mỗi lần sửa lộ trình, trình duyệt gửi route_edit qua /ws. Đường nối các
+điểm trên bản đồ biểu diễn lộ trình dự kiến. Việc chọn điểm chưa làm
+xe chuyển động.
+
+2. Bắt đầu và theo dõi tự hành (UC2, UC9)
+Nếu xe đang khóa, người lái mở khóa và chờ PX4 xác nhận. Khi người lái
+nhấn Bắt đầu, trình duyệt gửi route_start. Máy chủ chuyển yêu cầu đến
+VehicleModel của xe đã chọn.
+
+Model kiểm tra quyền lái, giá trị epoch của lệnh và trạng thái sẵn sàng
+của xe. Bản đồ phải có ảnh và thông tin quy đổi. Lộ trình phải có ít
+nhất một điểm và mọi điểm phải nằm trong sân. Dữ liệu vị trí và tư thế
+xe phải được cập nhật trong vòng một giây gần nhất.
+
+Khi đủ điều kiện, Model tính ga và lái để xe lần lượt đi tới các điểm.
+Máy chủ liên tục trả vị trí, hướng xe và tiến độ qua /ws. Sơ đồ chỉ vẽ
+một lượt trao đổi đại diện cho quá trình lặp này.
+
+3. Xác nhận xe đã dừng tại đích (UC9)
+Khi xe tới điểm cuối, Model đưa ga và lái về 0 rồi yêu cầu PX4 khóa xe.
+Ứng dụng chỉ thông báo xe đã đứng yên khi PX4 báo đã khóa và mẫu GPS
+nhận sau thời điểm tới đích cho biết vận tốc không quá 0,1 m/s. Lúc
+này người lái vẫn giữ quyền điều khiển và có thể lập lộ trình tiếp theo.
+
+4. Rời xe và kết thúc phiên (UC5)
+Khi người lái rời xe, Model chờ PX4 báo đã khóa và một mẫu GPS mới sau
+yêu cầu rời xe xác nhận vận tốc không quá 0,1 m/s. Khi đó, Model kết thúc
+phiên và nhả quyền lái. Trong suốt phiên, nhật ký và các mẫu hành trình
+được đưa vào hàng đợi để driver ghi MySQL. Hình gộp các lần ghi này vào
+bước lưu phiên.
+
+5. Tra cứu và phát lại hành trình (UC7, UC10)
+Từ sảnh, người dùng mở Xem lại đường đi. Trình duyệt lấy danh sách phiên
+qua GET /api/sessions và yêu cầu chi tiết qua GET /api/sessions/{id}.
+Máy chủ đọc thông tin phiên, nhật ký, ảnh sân, tọa độ gốc và các mẫu
+hành trình từ MySQL rồi trả về trình duyệt. Trình duyệt vẽ vị trí xe
+theo thời gian lấy mẫu. Vì vậy, đường phát lại phản ánh chuyển động thực
+tế của xe và có thể khác đường nối các điểm người lái đã chọn ở bước 1.
+
+Các trường hợp ngắt tự hành
+Sơ đồ trình bày luồng thành công. Phanh, hủy lộ trình hoặc chủ động lái
+thủ công sẽ ngắt tự hành. Khi dừng khẩn cấp, mất lệnh, mất kết nối hoặc
+không còn đủ dữ liệu để bám lộ trình, Model xử lý theo quy tắc an toàn.
+Các điều kiện và ngoại lệ được mô tả ở UC9 trong docs/agile/use-cases.txt.
+
+Đối chiếu triển khai
+- Bản đồ và lệnh: rover/web/static/route.js, rover/web/server.py,
+  rover/web/controller.py.
+- Điều khiển và kết thúc phiên: rover/core/vehicle_model.py.
+- Lưu và phát lại: rover/drivers/mysql_history.py, rover/web/history.py,
+  rover/web/static/history.js.

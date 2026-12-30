@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1220" viewBox="0 0 1760 1220" role="img" aria-labelledby="title" font-family="Arial, Liberation Sans, sans-serif" fill="#222">
+  <title id="title">Luồng tự hành và xem lại đường đi · Sprint 7</title>
+  <defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#333"/></marker>
+  <marker id="back" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0L0 5L10 10Z" fill="#333"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g transform="translate(0 -65)">
+  <rect x="15" y="74" width="180" height="56" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="105" y="108" text-anchor="middle" font-size="20" font-weight="400">Trình duyệt</text>
+  <path d="M105 130 V1208" stroke="#999"/>
+  <rect x="325" y="74" width="180" height="56" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="415" y="108" text-anchor="middle" font-size="20" font-weight="400">Máy chủ web</text>
+  <path d="M415 130 V1208" stroke="#999"/>
+  <rect x="635" y="74" width="180" height="56" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="725" y="108" text-anchor="middle" font-size="20" font-weight="400">Model từng xe</text>
+  <path d="M725 130 V1208" stroke="#999"/>
+  <rect x="945" y="74" width="180" height="56" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="1035" y="108" text-anchor="middle" font-size="20" font-weight="400">PX4 / Gazebo</text>
+  <path d="M1035 130 V1208" stroke="#999"/>
+  <rect x="1255" y="74" width="180" height="56" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="1345" y="108" text-anchor="middle" font-size="20" font-weight="400">Driver lịch sử</text>
+  <path d="M1345 130 V1208" stroke="#999"/>
+  <rect x="1565" y="74" width="180" height="56" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="1655" y="108" text-anchor="middle" font-size="20" font-weight="400">MySQL</text>
+  <path d="M1655 130 V1208" stroke="#999"/>
+  <path d="M105 190 L415 190" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="178" text-anchor="middle" font-size="18" font-weight="400">GET /api/map</text>
+  <path d="M415 252 L1035 252" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="570" y="240" text-anchor="middle" font-size="18" font-weight="400">Chụp ảnh nếu chưa có</text>
+  <path d="M415 314 L105 314" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="302" text-anchor="middle" font-size="18" font-weight="400">Ảnh sân và phạm vi</text>
+  <path d="M105 376 L415 376" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="364" text-anchor="middle" font-size="18" font-weight="400">Sửa đường, rồi Bắt đầu</text>
+  <path d="M415 438 L725 438" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="570" y="426" text-anchor="middle" font-size="18" font-weight="400">Kiểm quyền, epoch và dữ liệu xe</text>
+  <path d="M725 500 L1035 500" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="880" y="488" text-anchor="middle" font-size="18" font-weight="400">Gửi ga và lái theo điểm</text>
+  <path d="M725 562 L415 562" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="570" y="550" text-anchor="middle" font-size="18" font-weight="400">Trạng thái và tiến độ</text>
+  <path d="M415 624 L105 624" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="612" text-anchor="middle" font-size="18" font-weight="400">Trả trạng thái /ws</text>
+  <path d="M725 686 L1035 686" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="880" y="674" text-anchor="middle" font-size="18" font-weight="400">Tới đích, đưa ga/lái về 0 và khóa</text>
+  <path d="M1035 748 L725 748" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="880" y="736" text-anchor="middle" font-size="18" font-weight="400">Xác nhận đã khóa và GPS mới</text>
+  <path d="M105 810 L415 810" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="798" text-anchor="middle" font-size="18" font-weight="400">Rời xe / kết thúc phiên</text>
+  <path d="M725 872 L1345 872" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="880" y="860" text-anchor="middle" font-size="18" font-weight="400">Xếp hàng mẫu và kết thúc phiên</text>
+  <path d="M1345 934 L1655 934" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="1500" y="922" text-anchor="middle" font-size="18" font-weight="400">Ghi phiên qua luồng riêng</text>
+  <path d="M105 996 L415 996" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="984" text-anchor="middle" font-size="18" font-weight="400">GET /api/sessions/{id}</text>
+  <path d="M415 1058 L1345 1058" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="570" y="1046" text-anchor="middle" font-size="18" font-weight="400">Yêu cầu chi tiết phiên</text>
+  <path d="M1345 1120 L1655 1120" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="1500" y="1108" text-anchor="middle" font-size="18" font-weight="400">Đọc ảnh, gốc và mẫu</text>
+  <path d="M415 1182 L105 1182" stroke="#333" stroke-width="1.3" marker-end="url(#tip)"/>
+  <text x="260" y="1170" text-anchor="middle" font-size="18" font-weight="400">Phát lại đường thực tế đã lưu</text>
+  <rect x="15" y="1208" width="180" height="64" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="105" y="1246" text-anchor="middle" font-size="20" font-weight="400">Trình duyệt</text>
+  <rect x="325" y="1208" width="180" height="64" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="415" y="1246" text-anchor="middle" font-size="20" font-weight="400">Máy chủ web</text>
+  <rect x="635" y="1208" width="180" height="64" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="725" y="1246" text-anchor="middle" font-size="20" font-weight="400">Model từng xe</text>
+  <rect x="945" y="1208" width="180" height="64" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="1035" y="1246" text-anchor="middle" font-size="20" font-weight="400">PX4 / Gazebo</text>
+  <rect x="1255" y="1208" width="180" height="64" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="1345" y="1246" text-anchor="middle" font-size="20" font-weight="400">Driver lịch sử</text>
+  <rect x="1565" y="1208" width="180" height="64" rx="6" fill="#eaeaea" stroke="#666" stroke-width="1"/>
+  <text x="1655" y="1246" text-anchor="middle" font-size="20" font-weight="400">MySQL</text>
+  </g>
+  </svg>

@@ -1,0 +1,56 @@
+SƠ ĐỒ USE CASE CỦA ỨNG DỤNG ĐIỀU KHIỂN ROVER TRÊN WEB
+====================================================
+Nguồn: use-case-web.mmd. Ảnh: use-case-web.svg.
+
+Sơ đồ trình bày mười use case theo ba nhóm mục tiêu của người dùng:
+điều khiển xe, tham gia và theo dõi phiên lái, xem lại hành trình.
+Các hình bầu dục nằm trong phạm vi ứng dụng. Đường nối cho biết tác nhân
+tham gia một use case. Vị trí các use case trên hình được sắp theo tác
+nhân để hạn chế đường nối giao nhau. Số UC là mã tham chiếu, không quy
+định thứ tự thực hiện.
+
+Tác nhân
+- Người lái giữ quyền điều khiển một xe. Mỗi xe chỉ có một người lái
+  tại một thời điểm.
+- Người xem theo dõi xe đã chọn. Trong UC5, người xem có thể chọn và
+  rời xe. Trong UC9, người xem chỉ theo dõi bản đồ và tiến độ.
+- Người dùng web là người tra cứu lịch sử từ sảnh. Thao tác này không
+  yêu cầu giữ quyền lái xe.
+- PX4 SITL là tác nhân phụ nhận lệnh và cung cấp trạng thái xe.
+
+Theo dõi và điều khiển xe
+- UC1. Người lái và người xem theo dõi kết nối và trạng thái xe.
+- UC2. Người lái yêu cầu mở khóa hoặc khóa xe và chờ PX4 xác nhận.
+- UC3. Khi xe đã mở khóa và được phép chạy, người lái dùng bàn phím
+  hoặc cần điều khiển trên màn hình để điều chỉnh ga và hướng lái.
+- UC4. Người lái có thể dừng khẩn cấp cả khi đang tự hành. Ứng dụng
+  đưa ga và lái về 0, hủy tự hành và yêu cầu khóa xe.
+Trong UC4, ứng dụng trực tiếp đưa lệnh điều khiển về 0. Phần trao đổi
+với PX4 để khóa xe đã được biểu diễn ở UC2.
+
+Tham gia phiên lái và quan sát xe
+- UC5 (US-07a, US-07b). Người dùng tạo hoặc chọn xe. Nếu xe đã có người
+  lái, người tham gia sau chỉ xem. Khi người lái rời xe, ứng dụng chờ xe
+  khóa và đứng yên trước khi nhả quyền lái.
+- UC6 (US-08). Người lái và người xem theo dõi ảnh camera, vận tốc,
+  hướng và tư thế xe.
+- UC8 (US-10). Người lái xoay camera hoặc đưa góc nhìn về phía trước.
+  Thao tác này không làm thay đổi hướng đầu xe.
+- UC9 (US-11). Người lái chọn các điểm trên bản đồ, bắt đầu hoặc hủy
+  tự hành. Người xem chỉ theo dõi vị trí xe và tiến độ trên bản đồ.
+
+Xem lại phiên lái
+- UC7 (US-09). Người dùng chọn phiên để xem thông tin và nhật ký.
+- UC10 (US-12). Người dùng phát lại đường xe thực sự đã đi trên ảnh sân
+  của phiên, có thể kéo thanh thời gian để xem vị trí xe tại một thời điểm.
+
+Điều kiện thực hiện
+Người lái phải có quyền điều khiển và xe phải được mở khóa trước khi
+lái thủ công hoặc bắt đầu tự hành. Đây là điều kiện trước của UC3 và
+UC9. Người lái có thể mở khóa từ trước nên hình không biểu diễn UC2
+như một bước bắt buộc lặp lại mỗi lần bắt đầu lái.
+
+Đối chiếu tài liệu
+- UC1–UC4 giữ mã của Hình 4.1 và Bảng 4.4 trong báo cáo v7. Trên web,
+  vai trò người vận hành được phân theo quyền lái và quyền theo dõi.
+- Đặc tả, User Story và các ngoại lệ: docs/agile/use-cases.txt.

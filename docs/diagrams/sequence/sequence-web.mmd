@@ -1,0 +1,31 @@
+---
+config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+---
+sequenceDiagram
+    participant View as Trình duyệt
+    participant Server as Máy chủ web
+    participant Model as Model từng xe
+    participant Sim as PX4 / Gazebo
+    participant History as Driver lịch sử
+    participant DB as MySQL
+    View->>Server: GET /api/map
+    Server->>Sim: Chụp ảnh nếu chưa có
+    Server->>View: Ảnh sân và phạm vi
+    View->>Server: Sửa đường, rồi Bắt đầu
+    Server->>Model: Kiểm quyền, epoch và dữ liệu xe
+    Model->>Sim: Gửi ga và lái theo điểm
+    Model->>Server: Trạng thái và tiến độ
+    Server->>View: Trả trạng thái /ws
+    Model->>Sim: Tới đích, đưa ga/lái về 0 và khóa
+    Sim->>Model: Xác nhận đã khóa và GPS mới
+    View->>Server: Rời xe / kết thúc phiên
+    Model->>History: Xếp hàng mẫu và kết thúc phiên
+    History->>DB: Ghi phiên qua luồng riêng
+    View->>Server: GET /api/sessions/{id}
+    Server->>History: Yêu cầu chi tiết phiên
+    History->>DB: Đọc ảnh, gốc và mẫu
+    Server->>View: Phát lại đường thực tế đã lưu

@@ -1,0 +1,42 @@
+TỔNG QUAN HỆ THỐNG ĐIỀU KHIỂN ROVER TRÊN WEB
+============================================
+Nguồn: system-overview-web.mmd. Ảnh: system-overview-web.svg.
+
+Sơ đồ thể hiện cách trình duyệt, máy chủ web, PX4 SITL, Gazebo và MySQL
+trao đổi dữ liệu. Máy chủ web là đầu mối tiếp nhận thao tác của người
+dùng. Nhiều trình duyệt có thể cùng theo dõi một xe, nhưng tại mỗi thời
+điểm chỉ một người được quyền điều khiển xe đó.
+
+Giao tiếp giữa trình duyệt và máy chủ
+Trình duyệt dùng HTTP để tải giao diện, lấy ảnh toàn sân và tra cứu lịch
+sử. Trong phiên lái, trình duyệt duy trì hai kết nối WebSocket. Kết nối
+/ws chuyển thao tác lên máy chủ và trả trạng thái xe về trình duyệt.
+Kết nối /camera?vehicle=<id> truyền ảnh JPEG của xe đã chọn. Sau khi vẽ
+xong một ảnh, trình duyệt gửi lại thông báo ok. Việc tách hai kết nối
+giúp quá trình truyền ảnh không làm chậm việc gửi lệnh lái.
+
+Điều khiển và mô phỏng
+PX4 SITL là phần mềm điều khiển xe chạy trong môi trường mô phỏng.
+Máy chủ gửi lệnh đến PX4 và nhận trạng thái xe qua giao thức MAVLink
+trên UDP. Gazebo mô phỏng chuyển động của xe trong sân và cung cấp dữ
+liệu cảm biến cho PX4.
+
+Máy chủ còn dùng Gazebo Transport để nhận ảnh camera, ảnh toàn sân và
+hướng thân xe. Ảnh camera cho thấy cảnh vật từ góc nhìn trên xe. Ảnh
+toàn sân được chụp từ trên xuống và dùng lại làm nền bản đồ. La bàn và
+biểu tượng xe trên bản đồ lấy hướng thân xe, nên khi người lái xoay
+camera, hướng hiển thị của xe vẫn giữ nguyên nếu xe không đổi hướng.
+
+Lưu trữ và tra cứu
+Máy chủ ghi thông tin phiên lái, nhật ký, các mẫu vị trí và vận tốc vào
+MySQL qua hàng đợi riêng. Ảnh sân, phạm vi bản đồ và tọa độ gốc được lưu
+theo phiên để có thể dựng lại hành trình ngay cả khi Gazebo đã chuyển
+sang sân khác. Nếu MySQL không khả dụng, việc lưu hoặc tra cứu lịch sử
+có thể bị gián đoạn nhưng người lái vẫn điều khiển được xe.
+
+Đối chiếu triển khai
+- Máy chủ và giao tiếp web: rover/web/server.py, rover/web/controller.py,
+  rover/web/camera.py, rover/web/history.py.
+- Mô phỏng: sim/sim.sh, rover/drivers/gazebo_fleet.py,
+  rover/drivers/gazebo_heading.py.
+- Lưu trữ: rover/drivers/mysql_history.py.

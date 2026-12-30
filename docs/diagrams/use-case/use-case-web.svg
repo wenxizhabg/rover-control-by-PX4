@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="882" viewBox="0 0 1080 882" font-family="Arial, Liberation Sans, sans-serif" font-size="20" fill="#222" text-anchor="middle" role="img" aria-labelledby="title">
+<title id="title">Sơ đồ use case của ứng dụng điều khiển rover trên web</title>
+<rect width="1080" height="882" fill="white"/>
+<rect x="265" y="6" width="550" height="870" fill="#ffffde" stroke="#aaaa33"/>
+<text x="540" y="40">Ứng dụng điều khiển rover trên web</text>
+<rect x="15" y="314" width="190" height="64" fill="#ffe8a3" stroke="#000"/>
+<text x="110" y="353">Người lái</text>
+<rect x="875" y="98" width="190" height="64" fill="#ffe8a3" stroke="#000"/>
+<text x="970" y="137">PX4 SITL</text>
+<rect x="875" y="380" width="190" height="64" fill="#ffe8a3" stroke="#000"/>
+<text x="970" y="419">Người xem</text>
+<rect x="15" y="748" width="190" height="64" fill="#ffe8a3" stroke="#000"/>
+<text x="110" y="787">Người dùng web</text>
+<rect x="285" y="59" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="93">UC2 Mở khóa / khóa xe</text>
+<rect x="285" y="141" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="175">UC3 Lái xe</text>
+<rect x="285" y="223" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="257">UC1 Quan sát kết nối và trạng thái xe</text>
+<rect x="285" y="305" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="339">UC5 Tạo xe, chọn xe và rời xe</text>
+<rect x="285" y="387" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="421">UC6 Xem camera và tư thế xe</text>
+<rect x="285" y="469" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="503">UC9 Chọn lộ trình và tự hành</text>
+<rect x="285" y="551" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="585">UC8 Xoay camera và đặt lại góc nhìn</text>
+<rect x="285" y="633" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="667">UC4 Dừng khẩn cấp</text>
+<rect x="285" y="715" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="749">UC7 Xem lại lịch sử lái</text>
+<rect x="285" y="797" width="510" height="54" rx="27" fill="#cfe2ff" stroke="#000"/>
+<text x="540" y="831">UC10 Xem lại đường đã đi</text>
+<path d="M205 321 L285 86" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 328 L285 168" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 335 L285 250" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 342 L285 332" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 350 L285 414" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 357 L285 496" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 364 L285 578" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 371 L285 660" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 105 L795 86" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 130 L795 168" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 155 L793 240" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 387 L793 260" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 404 L795 332" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 420 L795 414" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M875 437 L795 496" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 755 L285 742" stroke="#333" stroke-width="1.3" fill="none"/>
+<path d="M205 805 L285 824" stroke="#333" stroke-width="1.3" fill="none"/>
+</svg>

@@ -1,0 +1,18 @@
+---
+config:
+  theme: default
+  htmlLabels: false
+  fontFamily: Arial, Liberation Sans, sans-serif
+  fontSize: 20
+---
+flowchart LR
+    DB["MySQL<br/>Phiên, ảnh và mẫu<br/>Nhật ký hoạt động"]
+    GZ["Gazebo<br/>Yard / City<br/>Ảnh và hướng thân xe"]
+    PX4["PX4 SITL<br/>Ackermann"]
+    Web["Máy chủ rover · aiohttp<br/>Điều khiển và trạng thái xe<br/>Ảnh sân và lịch sử"]
+    Browser["Trình duyệt<br/>Người lái và người xem<br/>Máy tính hoặc điện thoại"]
+    Browser <-->|"HTTP / WebSocket"| Web
+    Web <-->|"MAVLink UDP"| PX4
+    PX4 <-->|"Mô phỏng"| GZ
+    Web <-->|"Gazebo Transport"| GZ
+    Web <-->|"Đọc / ghi lịch sử"| DB

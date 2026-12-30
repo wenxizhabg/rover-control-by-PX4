@@ -30,7 +30,7 @@ US-11/T6       | Hoàng     | Kiểm thử tích hợp và an toàn trên Yard, 
 US-12/T1       | Dương     | Gắn ảnh sân và gốc xe với phiên, đọc mẫu MySQL và kiểm tương thích phiên cũ | US-11/T2            | DONE
 US-12/T2       | Dương     | Vẽ đường thực tế, điểm đầu và cuối, thử đổi sân và lỗi MySQL                | US-12/T1, US-11/T3  | DONE
 S07/INTEGRATE  | Cả nhóm   | Thử hai xe, đổi sân và xem lại phiên                                        | Các task triển khai | DONE
-S07/DOC        | Cả nhóm   | Cập nhật hướng dẫn, use case và sơ đồ                                       | S07/INTEGRATE       | TODO
+S07/DOC        | Cả nhóm   | Cập nhật hướng dẫn, use case và sơ đồ                                       | S07/INTEGRATE       | DONE
 S07/ACCEPTANCE | Cả nhóm   | Hồi quy Sprint 6, kiểm FIX, IMP và nghiệm thu ba US                         | S07/DOC             | TODO
 
 TỔ CHỨC THỰC HIỆN VÀ KIỂM THỬ

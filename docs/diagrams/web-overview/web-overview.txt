@@ -1,11 +1,52 @@
-TỔNG QUAN HỆ THỐNG WEB – SPRINT 6
-================================
-1. View hiển thị trạng thái và gửi thao tác. Controller nhận WebSocket /ws
-   và chuyển thao tác vào Model của xe tương ứng.
-2. Model giữ quyền lái, kiểm tra epoch và quyết định dừng hoặc khóa xe.
-3. HAL định nghĩa interface cho Model gọi xuống.
-4. Driver giao tiếp với PX4 qua MAVLink, Gazebo và MySQL.
+KIẾN TRÚC BỐN TẦNG VÀ MÔ HÌNH MVC CỦA ỨNG DỤNG WEB
+===================================================
+Nguồn: web-overview.mmd. Ảnh: web-overview.svg.
 
-server.py khởi tạo driver và chạy vòng điều khiển 30 Hz. Camera gửi JPEG
-qua /camera. Lịch sử được ghi qua hàng đợi MySQL và đọc qua HTTP. Vòng
-điều khiển không chờ camera, MySQL hoặc mạng trình duyệt.
+Sơ đồ thể hiện cách ứng dụng phân chia trách nhiệm giữa giao diện,
+nghiệp vụ, các interface và phần giao tiếp với hệ thống bên ngoài.
+Trong mô hình MVC (Model – View – Controller), View và Controller thuộc
+tầng 1. Model thuộc tầng 2 và quản lý trạng thái riêng của từng xe.
+
+Tầng 1. Giao diện và tiếp nhận thao tác
+View chạy trên trình duyệt, hiển thị dữ liệu và gửi thao tác của người
+dùng. Controller chạy trên máy chủ aiohttp, xác định xe mà trình duyệt
+đã chọn và chuyển yêu cầu đến Model của xe đó. Khi trả trạng thái,
+Controller phân biệt người lái và người xem để mỗi trình duyệt hiển thị
+các thao tác phù hợp với quyền của mình.
+
+Tầng 2. Nghiệp vụ điều khiển xe
+Mỗi xe có một VehicleModel quản lý quyền lái, trạng thái khóa, lộ trình
+và các điều kiện an toàn. Model kiểm tra quyền ngay cả khi giao diện đã
+ẩn nút điều khiển. Khi xảy ra sự cố, Model đưa ga và lái về 0 rồi tăng
+giá trị epoch. Nhờ đó, lệnh gửi trước sự cố nhưng đến muộn bị loại bỏ.
+Model cũng phân loại hoạt động của xe để nhật ký trên màn hình và lịch
+sử lưu trong MySQL dùng cùng nội dung sự kiện.
+
+Tầng 3. Lớp trừu tượng phần cứng (HAL)
+Các interface được khai báo bằng Protocol của Python. VehicleLink quy
+định cách gửi lệnh và nhận dữ liệu xe. Fleet quản lý các xe. CameraAim
+và CameraSource lần lượt phục vụ việc đổi góc nhìn và nhận ảnh.
+DriveHistory và HistoryReader tách việc ghi phiên khỏi việc tra cứu.
+Tầng này chỉ khai báo các thao tác mà tầng trên có thể sử dụng.
+
+Tầng 4. Các thành phần giao tiếp (driver)
+Các driver triển khai interface tương ứng để trao đổi dữ liệu với PX4
+qua MAVLink, nhận dữ liệu từ Gazebo và lưu lịch sử trong MySQL.
+Khi khởi động, server.py tạo các driver và chuyển chúng cho thành phần
+sử dụng. Đường nối từ máy chủ đến tầng 4 trên hình biểu diễn bước khởi
+tạo này. Khi xử lý lệnh lái, Model gọi các interface của tầng 3.
+
+Ví dụ về luồng xử lý
+Khi người lái nhấn Bắt đầu, View gửi yêu cầu qua WebSocket. Controller
+chuyển yêu cầu đến VehicleModel. Nếu đủ điều kiện, Model tính ga và góc
+lái theo điểm đích rồi gọi VehicleLink để gửi lệnh qua driver MAVLink.
+Trình duyệt nhận tiến độ từ máy chủ và cập nhật bản đồ. Vòng điều khiển
+có tần số mục tiêu 30 lần/giây, còn trạng thái được gửi tới trình duyệt
+15 lần/giây. Vòng điều khiển không chờ truyền ảnh hoặc ghi MySQL.
+
+Đối chiếu triển khai
+- Tầng 1: rover/web/static/ (drive.js, route.js, history.js),
+  rover/web/controller.py và rover/web/server.py.
+- Tầng 2: rover/core/vehicle_model.py và rover/core/activity.py.
+- Tầng 3: rover/hal.py.
+- Tầng 4: rover/drivers/.
