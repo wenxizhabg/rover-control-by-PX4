@@ -86,15 +86,51 @@ class GazeboFleet:
         directory = Path (self ._env ["PX4_DIR"]) / "Tools/simulation/gz/models"
         model = ET .parse (directory / self ._model / "model.sdf")
         model .find ("model") .set ("name", name)
-        model .find ("model/link[@name='base_link']") .append (ET .fromstring (f"""
-            <sensor name="front" type="camera">
-              <pose>0 0 0.55 0 0 0</pose>
-              <topic>{topic}</topic><update_rate>30</update_rate><always_on>1</always_on>
-              <camera><horizontal_fov>1.4</horizontal_fov>
-                <image><width>1600</width><height>900</height></image>
-                <clip><near>0.05</near><far>300</far></clip>
-              </camera>
-            </sensor>"""))
+        model .find ("model") .extend (ET .fromstring (f"""<gimbal>
+            <link name="camera_pan_link">
+              <!-- Đặt sát nóc và lùi nhẹ để thấy mép thân khi nhìn ngang. -->
+              <pose relative_to="base_link">-0.22 0 0.39 0 0 0</pose>
+              <inertial><mass>0.01</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
+            </link>
+            <!-- Gazebo Harmonic thay continuous bằng khớp cố định. Revolute không đặt giới hạn góc cho phép quay nhiều vòng. -->
+            <joint name="camera_pan_joint" type="revolute">
+              <parent>base_link</parent><child>camera_pan_link</child>
+              <axis><xyz>0 0 1</xyz><dynamics><damping>0.05</damping></dynamics></axis>
+            </joint>
+            <link name="camera_link">
+              <pose relative_to="camera_pan_link">0 0 0 0 0 0</pose>
+              <inertial><mass>0.01</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
+              <sensor name="camera" type="camera">
+                <topic>{topic}</topic><update_rate>30</update_rate><always_on>1</always_on>
+                <camera><horizontal_fov>1.4</horizontal_fov>
+                  <image><width>1600</width><height>900</height></image>
+                  <clip><near>0.05</near><far>300</far></clip></camera>
+              </sensor>
+            </link>
+            <joint name="camera_tilt_joint" type="revolute">
+              <parent>camera_pan_link</parent><child>camera_link</child>
+              <axis>
+                <xyz>0 1 0</xyz>
+                <limit><lower>-0.523599</lower><upper>0.523599</upper><effort>1</effort><velocity>4</velocity></limit>
+                <dynamics><damping>0.05</damping></dynamics>
+              </axis>
+            </joint>
+            <!-- Điều khiển bằng vận tốc góc để cụm camera nhẹ không bị rung lắc khi xe chạy đều. pan dương quay trái, tilt dương cúi xuống. -->
+            <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+              <joint_name>camera_pan_joint</joint_name>
+              <topic>{topic}/pan</topic>
+              <use_velocity_commands>true</use_velocity_commands>
+              <p_gain>8.0</p_gain><cmd_max>4.0</cmd_max><cmd_min>-4.0</cmd_min>
+              <initial_position>0.0</initial_position>
+            </plugin>
+            <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+              <joint_name>camera_tilt_joint</joint_name>
+              <topic>{topic}/tilt</topic>
+              <use_velocity_commands>true</use_velocity_commands>
+              <p_gain>8.0</p_gain><cmd_max>4.0</cmd_max><cmd_min>-4.0</cmd_min>
+              <initial_position>0.0</initial_position>
+            </plugin>
+        </gimbal>"""))
         sdf = json .dumps (ET .tostring (model .getroot (), encoding = "unicode"))
         output = await self ._gz (
             "service", "-s", f"/world/{self ._world}/create",

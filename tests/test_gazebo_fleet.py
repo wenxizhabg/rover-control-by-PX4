@@ -50,6 +50,9 @@ def test_slots (fleet, monkeypatch):
 
 
 def test_camera_resolution (fleet, monkeypatch, tmp_path):
+    import json
+    import xml.etree.ElementTree as ET
+
     directory = tmp_path / "Tools/simulation/gz/models/rover_ackermann"
     directory .mkdir (parents = True)
     (directory / "model.sdf") .write_text ('<sdf><model><link name="base_link"/></model></sdf>')
@@ -60,7 +63,15 @@ def test_camera_resolution (fleet, monkeypatch, tmp_path):
 
     asyncio .run (fleet ._create_camera_model (0, 0, 0))
 
-    assert "<image><width>1600</width><height>900</height></image>" in create .await_args .args [-1]
+    request = create .await_args .args [-1]
+    sdf, _ = json .JSONDecoder () .raw_decode (request .removeprefix ("sdf: "))
+    model = ET .fromstring (sdf) .find ("model")
+    mount = model .find ("link[@name='camera_pan_link']/pose")
+    sensor = model .find ("link[@name='camera_link']/sensor")
+    assert mount .get ("relative_to") == "base_link" and mount .text == "-0.22 0 0.39 0 0 0"
+    assert sensor .find ("pose") is None
+    assert sensor .findtext ("camera/image/width") == "1600"
+    assert sensor .findtext ("camera/image/height") == "900"
 
 
 def test_start_failure (fleet, monkeypatch):

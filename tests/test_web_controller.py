@@ -250,3 +250,43 @@ def test_history_routes ():
             assert (await client .get ("/history")) .status == 200
 
     asyncio .run (run ())
+
+
+def test_camera_look_is_scoped_to_driver_and_vehicle ():
+    from rover .drivers .gazebo_camera import GazeboCamera
+    from rover .web .controller import Client
+
+    async def run ():
+        models = [VehicleModel (name, FakeVehicleLink (), PROFILES ["ackermann"]) for name in ("A", "B")]
+        first, second = models
+        first .camera = GazeboCamera ("/camera/0", {})
+        second .camera = GazeboCamera ("/camera/1", {})
+        driver = Client (None)
+        viewer = Client (None)
+        first .take (driver, "An", 0)
+        initial_controls = (first .throttle, first .steer, first .epoch)
+        driver .model = viewer .model = first
+        controller = VehicleController (first)
+
+        async def look (client, pan, tilt):
+            await controller .dispatch (client, dict (type = "camera_look", pan = pan, tilt = tilt))
+
+        await look (viewer, 90, 15)
+        assert first .snapshot () ["camera_pan"] == 0
+        await look (driver, 179, 45)
+        await look (driver, -179, -45)
+        assert first .camera .look == (-179, -30)
+        assert first .camera ._target == (181, -30)
+        assert second .camera .look == (0, 0)
+        assert (first .throttle, first .steer, first .epoch) == initial_controls
+        for invalid in (True, "90", float ("nan"), 10 ** 400):
+            await look (driver, invalid, 0)
+            assert first .camera .look == (-179, -30)
+        await look (driver, 0, 0)
+        await look (driver, 0, 0)
+        assert first .camera ._target == (360, 0)
+        first .leave (driver, "Rời xe", 1)
+        await look (driver, 90, 0)
+        assert first .camera .look == (0, 0)
+
+    asyncio .run (run ())

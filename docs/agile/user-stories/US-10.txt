@@ -23,5 +23,5 @@ AC5. Ngắt nguồn ảnh. Trang báo mất hình, không giữ ảnh cũ như �
 ----------------------
 Mã       | Người làm | Trạng thái | Tiêu chí | Phụ thuộc | Công việc và cách kiểm tra
 ---------+-----------+------------+----------+-----------+--------------------------------------------
-US-10/T1 | Hoàng     | TODO       | AC1–5    | –         | Nối điều khiển camera theo xe và kiểm quyền
+US-10/T1 | Hoàng     | DONE       | AC1–5    | –         | Nối điều khiển camera theo xe và kiểm quyền
 US-10/T2 | Phương    | TODO       | AC1–5    | US-10/T1  | Thêm kéo chuột, cảm ứng và đặt lại góc nhìn

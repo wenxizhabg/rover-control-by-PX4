@@ -8,6 +8,7 @@ import time
 from aiohttp import WSMsgType, web
 
 from rover .core .vehicle_model import VehicleModel
+from rover .hal import CameraAim
 
 
 class Client:
@@ -103,6 +104,8 @@ class VehicleController:
                 model .away (client, "Trang bị ẩn", now)
             elif kind == "estop":
                 model .emergency_stop (client, now)
+            elif kind == "camera_look":
+                model .camera_look (client, data .get ("pan"), data .get ("tilt"))
         if kind in ("ping", "drive", "keys"):
             await client .ws .send_json (dict (type = "echo", t = data .get ("t")))
 
@@ -188,6 +191,10 @@ class FleetController (VehicleController):
             model = self .factory (slot)
             await self .fleet .spawn (slot)
             spawned = True
+            if hasattr (self .fleet, "camera"):
+                source = self .fleet .camera (slot)
+                if isinstance (source, CameraAim):
+                    model .camera = source
             deadline = time .monotonic () + 30
             while time .monotonic () < deadline:
                 if self .closing or self .pending .get (client) != vehicle:

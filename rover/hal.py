@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 # Protocol: khai báo interface chỉ gồm chữ ký hàm. Lớp nào có đủ các hàm đúng tên và tham số thì dùng thay được, không cần kế thừa; giống một struct gồm các con trỏ hàm trong C.
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from rover .core .model import InputState, VehicleEvent
 
@@ -71,6 +71,16 @@ class Fleet (Protocol):
 
     async def remove (self, slot: int) -> None:
         """Chỉ hoàn tất khi môi trường đã xác nhận hủy xe."""
+        ...
+
+
+@runtime_checkable
+class CameraAim (Protocol):
+    @property
+    def look (self) -> tuple [float, float]:
+        ...
+
+    def set_look (self, pan: float, tilt: float) -> None:
         ...
 
 

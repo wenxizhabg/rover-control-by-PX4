@@ -1,6 +1,7 @@
 """Nguồn JPEG riêng của một xe Gazebo."""
 
 import asyncio
+from math import remainder
 import time
 from pathlib import Path
 
@@ -13,6 +14,13 @@ class GazeboCamera:
         self ._latest = (0.0, b"")
         self ._fresh = asyncio .Event ()
         self ._closed = False
+        self .look = (0.0, 0.0)
+        self ._target = self .look
+
+    def set_look (self, pan: float, tilt: float) -> None:
+        # Qua biên ±180° vẫn đi tiếp theo cung ngắn.
+        self ._target = (self ._target [0] + remainder (pan - self .look [0], 360), tilt)
+        self .look = (pan, tilt)
 
     async def start (self):
         self ._task = asyncio .create_task (self ._read ())
@@ -22,13 +30,18 @@ class GazeboCamera:
         try:
             proc = await asyncio .create_subprocess_exec (
                 "/usr/bin/python3", str (Path (__file__) .with_name ("gazebo_camera_reader.py")),
-                self .topic, env = self .env, stdout = asyncio .subprocess .PIPE)
+                self .topic, env = self .env, stdin = asyncio .subprocess .PIPE, stdout = asyncio .subprocess .PIPE)
+            sent = (0.0, 0.0)
             while True:
                 size = int .from_bytes (await proc .stdout .readexactly (4), "little")
                 frame = await proc .stdout .readexactly (size)
                 self ._latest = (time .monotonic (), frame)
                 self ._fresh .set ()
                 self ._fresh = asyncio .Event ()
+                if self ._target != sent:
+                    sent = self ._target
+                    proc .stdin .write (f"{sent [0]} {sent [1]}\n" .encode ())
+                    await proc .stdin .drain ()
         except (OSError, asyncio .IncompleteReadError):
             pass
         finally:

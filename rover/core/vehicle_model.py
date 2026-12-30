@@ -6,7 +6,7 @@ import time
 
 from rover .core .model import ArmAck, Attitude, GpsSpeed, Heartbeat, LinkState, LocalPosition
 from rover .core .vehicle import ArmControl, DriveController, LinkMonitor, VehicleProfile
-from rover .hal import DriveHistory, VehicleLink
+from rover .hal import CameraAim, DriveHistory, VehicleLink
 
 
 COMMAND_TIMEOUT_S = 0.4
@@ -17,6 +17,7 @@ class VehicleModel:
     def __init__ (self, name: str, link: VehicleLink, profile: VehicleProfile, *, history: DriveHistory | None = None):
         self .name = name
         self .history = history
+        self .camera: CameraAim | None = None
         self ._end_reason = ""
         self ._track_at = 0.0
         self ._link = link
@@ -162,6 +163,12 @@ class VehicleModel:
         self ._set_drive (max (-MAX_REVERSE, throttle), steer)
         return True
 
+    def camera_look (self, who, pan, tilt) -> None:
+        if self .driver is not who or self .leaving or self .camera is None:
+            return
+        if all (type (angle) in (int, float) and -1e9 <= angle <= 1e9 for angle in (pan, tilt)):
+            self .camera .set_look ((pan + 180) % 360 - 180, max (-30, min (30, tilt)))
+
     def drive_keys (self, who, epoch, throttle_dir, steer_dir, brake, now: float) -> bool:
         if type (brake) is not bool or not all (type (v) is int and -1 <= v <= 1 for v in (throttle_dir, steer_dir)):
             return False
@@ -247,7 +254,9 @@ class VehicleModel:
 
     def snapshot (self) -> dict:
         roll, pitch, yaw = self ._attitude or (None, None, None)
+        pan, tilt = self .camera .look if self .camera is not None else (None, None)
         return dict (roll = roll, pitch = pitch, heading = None if yaw is None else yaw % 360,
+                     camera_pan = pan, camera_tilt = tilt,
                      vehicle = self .name, driver = self .driver_name, link = self ._state .name,
                      armed = self ._arm .armed if self ._state == LinkState .CONNECTED else None,
                      emergency = self .emergency, can_drive = self .can_drive (), epoch = self .epoch,
